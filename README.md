@@ -13,7 +13,18 @@ Mở trực tiếp file `index.html` bằng trình duyệt. Không cần cài đ
 ## Trung tâm CSKH (`index.html`)
 
 Màn hình mở đầu chỉ có **một nút "Trung tâm CSKH"** ở giữa, viền gradient chuyển động (xanh dương → xanh trời → xanh ngọc).
-Bấm vào thì **8 nút phòng ban** tỏa ra xung quanh, mỗi nút có số việc đang chờ:
+Điều hướng **theo nhánh**, mỗi lần chọn là đi sâu một cấp:
+
+```
+Trung tâm CSKH ──▶ Phòng ban ──▶ Chức năng ──▶ Bảng chi tiết
+```
+
+- **Cấp 1 – Phòng ban:** bấm nút trung tâm, 8 phòng ban tỏa ra thành vòng tròn, có số việc đang chờ.
+- **Cấp 2 – Chức năng:** chọn một phòng ban, phòng ban trượt vào giữa; Trung tâm thu thành chấm nhỏ trên nhánh; các chức năng nở ra bên phải: *Việc cần xử lý*, *Tin chờ duyệt* (nếu có) và từng *kịch bản tự động*.
+- **Cấp 3 – Chi tiết:** chọn một chức năng, bảng chi tiết trượt ra ở cuối nhánh: danh sách việc (đánh dấu kết quả), tin chờ duyệt (duyệt / bỏ qua) hoặc kịch bản (bật/tắt, chỉnh con số, xem tin nhắn mẫu).
+- **Quay lại:** bấm chấm của cấp trước trên nhánh, bấm đường dẫn ở góc trên, nút *Quay lại* hoặc phím Esc.
+- Chuyển động dùng đường cong kiểu Apple `cubic-bezier(.32,.72,0,1)`: nút được chọn trượt mềm vào giữa, nút anh em mờ và nhòe dần, cấp con nở ra lần lượt, đường nhánh mọc theo.
+- Màn hình hẹp (dưới 1000px): nhánh chạy dọc như cây thư mục.
 
 | Phòng ban | Phụ trách | Nhóm kịch bản |
 |---|---|---|
@@ -26,10 +37,7 @@ Bấm vào thì **8 nút phòng ban** tỏa ra xung quanh, mỗi nút có số v
 | Báo cáo | Kết quả 30 ngày, tin gửi gần đây | |
 | Cài đặt chung | Mở trang cài đặt trong Bảng quản lý | |
 
-Bấm một phòng ban sẽ mở bảng chi tiết gồm: việc cần xử lý hôm nay (đánh dấu kết quả), tin chờ duyệt, và các kịch bản tự động của phòng ban (bật/tắt).
-Trên màn hình nhỏ, các phòng ban xếp thành lưới 2 cột.
-
-Danh sách phòng ban khai báo ở đầu file `assets/js/hub.js` (biến `DEPTS`).
+Cây chức năng khai báo trong `assets/js/hub.js` (biến `DEPTS` và hàm `getNode`).
 
 ## Bảng quản lý chi tiết (`quan-ly.html`)
 

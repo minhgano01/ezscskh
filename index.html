@@ -15,34 +15,28 @@
 <div class="aura" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
 <div class="stage" id="stage">
-  <div class="hub-top" id="hubTop">
-    <div>
-      <b>Thứ Tư, 02/12/2026</b>
-      <span id="todayLine">Hôm nay</span>
-    </div>
-    <a class="btn ghost sm" href="quan-ly.html">Bảng quản lý chi tiết</a>
+  <div class="hub-top" id="hubTop"></div>
+
+  <div class="layer" id="layer">
+    <svg class="edges" id="edges" aria-hidden="true"></svg>
+
+    <button class="node core" id="core" data-node="root" type="button" aria-label="Trung tâm CSKH">
+      <span class="core-glow"></span>
+      <span class="core-ring"></span>
+      <span class="core-in">
+        <svg class="spark" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".55" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>
+          <path fill="url(#sg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/>
+        </svg>
+        <b>Trung tâm CSKH</b>
+        <small id="coreSub">Bấm để mở</small>
+      </span>
+      <span class="mlabel">Trung tâm CSKH</span>
+    </button>
+
+    <section class="panel" id="panel" aria-live="polite"></section>
   </div>
-
-  <svg class="links" id="links" aria-hidden="true"></svg>
-
-  <button class="core" id="core" type="button" aria-expanded="false" aria-controls="orbit">
-    <span class="core-glow"></span>
-    <span class="core-ring"></span>
-    <span class="core-in">
-      <svg class="spark" viewBox="0 0 24 24" aria-hidden="true">
-        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".55" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>
-        <path fill="url(#sg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/>
-      </svg>
-      <b>Trung tâm CSKH</b>
-      <small id="coreSub">Bấm để mở</small>
-    </span>
-  </button>
-
-  <div class="orbit" id="orbit" role="group" aria-label="Các phòng ban"></div>
 </div>
-
-<div class="sheet-bg" id="sheetBg" hidden></div>
-<section class="sheet" id="sheet" hidden aria-label="Chi tiết phòng ban"></section>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="assets/js/data.js"></script>

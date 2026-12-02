@@ -1,11 +1,11 @@
-/* Trung tâm CSKH – một nút ở giữa, bấm để mở các phòng ban. Dùng dữ liệu mẫu trong data.js. */
+/* Trung tâm CSKH – điều hướng theo nhánh: Trung tâm → Phòng ban → Chức năng → Chi tiết.
+   Mỗi nút là một phần tử cố định (theo id), chỉ đổi vị trí --x/--y nên chuyển động liền mạch. */
 {
   const D = window.CSKH_DATA;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const initials = n => String(n).split(' ').filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase();
   const num = v => String(v).replace('.', ',');
-  const sentence = r => r.when.map(x => typeof x === 'string' ? esc(x) : `<b class="pv">${esc(x.type === 'time' ? x.v : `${num(x.v)} ${x.u}`)}</b>`).join(' ');
   const fill = (txt, vars) => esc(txt).replace(/\{(\w+)\}/g, (m, k) => vars[k] != null ? `<span class="var">${esc(vars[k])}</span>` : m);
 
   const P = {
@@ -28,10 +28,11 @@
     userplus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
     gift: 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z',
     bag: 'M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0',
-    clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2'
+    clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',
+    inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z'
   };
   const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.sparkle}"/></svg>`;
-  const MODES = { auto: ['Tự động gửi', 'm-auto'], approve: ['Duyệt trước khi gửi', 'm-approve'], staff: ['Giao nhân viên', 'm-staff'] };
+  const MODES = { auto: ['Tự động gửi', 'm-auto'], approve: ['Duyệt trước khi gửi', 'm-approve'], staff: ['Giao nhân viên gọi', 'm-staff'] };
   const CH = { zalo: 'Zalo', sms: 'SMS', call: 'Gọi điện' };
 
   const DEPTS = [
@@ -41,11 +42,9 @@
     { id: 'giu-chan', name: 'Giữ chân khách', desc: 'Khách mới, khách lâu chưa quay lại, sinh nhật', groups: ['moi', 'ngudong', 'dacbiet'], staff: 'Quản lý Diệp', i: 'heart' },
     { id: 'khieu-nai', name: 'Phản hồi & khiếu nại', desc: 'Đánh giá sau dịch vụ, xử lý khách chưa hài lòng', groups: ['danhgia'], staff: 'Quản lý Diệp', i: 'alert' },
     { id: 'thu-ngan', name: 'Thu ngân & bán hàng', desc: 'Công nợ, đặt cọc, nhắc mua lại sản phẩm', groups: ['mualai'], staff: 'Thu ngân', i: 'wallet' },
-    { id: 'bao-cao', name: 'Báo cáo', desc: 'Kết quả CSKH và nhật ký gửi tin', i: 'chart', report: true },
+    { id: 'bao-cao', name: 'Báo cáo', desc: 'Kết quả CSKH và tin gửi gần đây', i: 'chart', report: true },
     { id: 'cai-dat', name: 'Cài đặt chung', desc: 'Xưng hô, giờ gửi tin, giới hạn', i: 'sliders', href: 'quan-ly.html#cai-dat' }
   ];
-  const st = { open: false, dept: null };
-  const stage = $('#stage');
 
   /* ---------- Dữ liệu theo phòng ban ---------- */
   const ruleByName = n => D.rules.find(r => r.name === n);
@@ -55,8 +54,47 @@
   const deptTasks = d => D.tasks.filter(t => inDept(d, groupOfTask(t)));
   const deptAppr = d => D.approvals.filter(a => inDept(d, groupOfAppr(a)));
   const deptRules = d => D.rules.filter(r => inDept(d, r.g));
-  const pending = d => deptTasks(d).filter(t => !t.res).length + deptAppr(d).filter(a => !a.res).length;
+  const openTasks = d => deptTasks(d).filter(t => !t.res).length;
+  const openAppr = d => deptAppr(d).filter(a => !a.res).length;
   const totalPending = () => D.tasks.filter(t => !t.res).length + D.approvals.filter(a => !a.res).length;
+
+  /* ---------- Cây chức năng ---------- */
+  function getNode(id) {
+    if (id === 'root') return { id, label: 'Trung tâm CSKH', kids: () => DEPTS.map(d => 'd:' + d.id) };
+    const p = id[0], key = id.slice(2);
+    if (p === 'd') {
+      const d = DEPTS.find(x => x.id === key);
+      const n = { id, label: d.name, icon: d.i, dept: d };
+      if (d.report) { n.kind = 'report'; n.sub = 'Kết quả và nhật ký'; return n; }
+      if (d.href) { n.kind = 'link'; n.sub = 'Mở trang cài đặt'; return n; }
+      const c = openTasks(d) + openAppr(d);
+      n.kind = 'dept';
+      n.badge = c;
+      n.sub = `${c ? `${c} việc chờ` : 'Không có việc chờ'} · ${deptRules(d).filter(r => r.on).length} kịch bản`;
+      n.kids = () => {
+        const k = ['t:' + d.id];
+        if (deptAppr(d).length) k.push('a:' + d.id);
+        deptRules(d).forEach(r => k.push('r:' + r.id));
+        return k;
+      };
+      return n;
+    }
+    if (p === 't') {
+      const d = DEPTS.find(x => x.id === key), c = openTasks(d);
+      return { id, kind: 'tasks', label: 'Việc cần xử lý', icon: 'phone', badge: c, sub: c ? `${c} việc chờ hôm nay` : 'Đã xong hết', dept: d };
+    }
+    if (p === 'a') {
+      const d = DEPTS.find(x => x.id === key), c = openAppr(d);
+      return { id, kind: 'appr', label: 'Tin chờ duyệt', icon: 'inbox', badge: c, sub: c ? `${c} tin cần bạn duyệt` : 'Đã duyệt hết', dept: d };
+    }
+    const r = D.rules.find(x => x.id === key);
+    return { id, kind: 'rule', label: r.name, icon: r.icon, off: !r.on, sub: r.on ? `Đang bật · ${MODES[r.mode][0]}` : 'Đang tắt', rule: r };
+  }
+
+  const st = { open: false, path: ['root'] };
+  const stage = $('#stage'), layer = $('#layer'), svg = $('#edges'), panel = $('#panel');
+  const els = new Map([['root', $('#core')]]);
+  let edges = [], edgeUntil = 0, mode = 'wide';
 
   function toast(msg) {
     const t = $('#toast');
@@ -66,54 +104,259 @@
     toast.h = setTimeout(() => { t.hidden = true; }, 2600);
   }
 
-  /* ---------- Vòng phòng ban ---------- */
-  function deptSub(d) {
-    if (d.report) return 'Kết quả và nhật ký';
-    if (d.href) return 'Mở trang cài đặt';
-    const n = pending(d), on = deptRules(d).filter(r => r.on).length;
-    return `${n ? `${n} việc chờ` : 'Không có việc chờ'} · ${on} kịch bản`;
-  }
-  function renderOrbit() {
-    $('#orbit').innerHTML = DEPTS.map((d, i) => {
-      const n = d.groups ? pending(d) : 0;
-      return `<button class="dept" data-dept="${d.id}" type="button" style="--d:${(i * 0.05).toFixed(2)}s" tabindex="${st.open ? 0 : -1}">
-        <span class="dicon">${ic(d.i)}</span><span class="tx"><b>${esc(d.name)}</b><span>${esc(deptSub(d))}</span></span>${n ? `<em class="badge">${n}</em>` : ''}</button>`;
-    }).join('');
-    const total = totalPending();
-    $('#coreSub').textContent = st.open ? (total ? `${total} việc cần xử lý` : 'Bấm để thu gọn') : 'Bấm để mở';
-    const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
-    $('#todayLine').textContent = `${sent} tin đã tự gửi · ${D.tasks.filter(t => !t.res).length} việc cần gọi · ${D.approvals.filter(a => !a.res).length} tin chờ duyệt`;
-    layout();
-  }
+  /* ---------- Bố cục ---------- */
+  function computeLayout() {
+    const W = stage.clientWidth;
+    const H = window.innerHeight;
+    mode = (W < 1000 || H < 640) ? 'tree' : 'wide';
+    const path = st.path, n = path.length, cur = getNode(path[n - 1]);
+    const kids = st.open && cur.kids ? cur.kids() : null;
+    const leaf = st.open && n > 1 && !kids;
+    const L = { nodes: {}, edges: [], panel: null, W, H };
+    const put = (id, o) => { L.nodes[id] = o; };
 
-  function layout() {
-    const grid = window.innerWidth < 760 || window.innerHeight < 640;
-    stage.classList.toggle('grid', grid);
-    const svg = $('#links');
-    if (grid) { svg.innerHTML = ''; return; }
-    const W = stage.clientWidth, H = stage.clientHeight;
-    const rx = Math.max(180, Math.min(W / 2 - 144, 420));
-    const ry = Math.max(170, Math.min(H / 2 - 96, 290));
-    const items = [...document.querySelectorAll('.dept')];
-    const cx = W / 2, cy = H / 2;
-    let lines = '';
-    items.forEach((el, i) => {
-      const a = (-90 + i * 360 / items.length) * Math.PI / 180;
-      const x = Math.round(rx * Math.cos(a)), y = Math.round(ry * Math.sin(a));
-      el.style.setProperty('--x', x + 'px');
-      el.style.setProperty('--y', y + 'px');
-      lines += `<line x1="${cx}" y1="${cy}" x2="${cx + x}" y2="${cy + y}" pathLength="1"/>`;
+    if (!st.open) {
+      put('root', { x: W / 2, y: H / 2, size: mode === 'tree' ? 176 : 210 });
+      return L;
+    }
+
+    if (mode === 'wide') {
+      if (n === 1) {
+        put('root', { x: W / 2, y: H / 2, size: 156, small: true });
+        const rx = Math.max(200, Math.min(W / 2 - 150, 420)), ry = Math.max(180, Math.min(H / 2 - 110, 290));
+        kids.forEach((id, i) => {
+          const a = (-90 + i * 360 / kids.length) * Math.PI / 180;
+          put(id, { x: W / 2 + rx * Math.cos(a), y: H / 2 + ry * Math.sin(a), w: 264, from: 'root', delay: 0.12 + i * 0.035 });
+          L.edges.push(['root', id, 'line']);
+        });
+        return L;
+      }
+      const y = H / 2 + 20;
+      let curX = leaf ? Math.min(W * 0.3, 440) : Math.max(W * 0.34, 420);
+      const step = 170;
+      let lastX = curX - 132 - 92;
+      let first = lastX - (n - 2) * step;
+      if (first < 90) { curX += 90 - first; lastX += 90 - first; first = 90; }
+      path.slice(0, -1).forEach((id, i) => {
+        put(id, id === 'root' ? { x: first + i * step, y, size: 64, mini: true } : { x: first + i * step, y, w: 264, mini: true });
+        L.edges.push([id, path[i + 1], 'curve']);
+      });
+      put(cur.id, { x: curX, y, w: 264, cur: true });
+      if (kids) {
+        const k = kids.length, gap = Math.min(100, (H - 210) / Math.max(k - 1, 1));
+        const baseX = Math.min(380, W - curX - 160);
+        kids.forEach((id, j) => {
+          const t = k > 1 ? (j - (k - 1) / 2) / ((k - 1) / 2) : 0;
+          put(id, { x: curX + baseX - 46 * t * t, y: y + (j - (k - 1) / 2) * gap, w: 264, from: cur.id, delay: 0.18 + j * 0.04 });
+          L.edges.push([cur.id, id, 'curve']);
+        });
+      } else if (leaf) {
+        const left = curX + 132 + 56, top = 96;
+        L.panel = { left, top, width: Math.min(820, W - left - 28), height: H - top - 28 };
+        L.edges.push([cur.id, 'panel', 'curve']);
+      }
+      /* Canh giữa cả nhánh theo chiều ngang */
+      const xs = Object.values(L.nodes).map(o => [o.x - (o.mini ? 80 : 132), o.x + (o.mini ? 80 : 132)]);
+      const lo = Math.min(...xs.map(v => v[0])), hi = Math.max(...xs.map(v => v[1]), L.panel ? L.panel.left + L.panel.width : 0);
+      const shift = Math.max(0, (W - lo - hi) / 2);
+      if (shift > 4) {
+        Object.values(L.nodes).forEach(o => { o.x += shift; });
+        if (L.panel) L.panel.left += shift;
+      }
+      return L;
+    }
+
+    /* Màn hình hẹp: nhánh chạy dọc như cây thư mục */
+    const pad = 16, top = $('#hubTop').offsetHeight + 20;
+    if (n === 1) {
+      put('root', { x: W / 2, y: top + 70, size: 140, small: true });
+      const cols = W >= 520 ? 2 : 2, gap = 12, colW = (W - pad * 2 - gap) / cols, vert = colW < 230, h = vert ? 128 : 84;
+      kids.forEach((id, i) => {
+        const c = i % cols, r = Math.floor(i / cols);
+        put(id, { x: pad + colW / 2 + c * (colW + gap), y: top + 170 + h / 2 + r * (h + gap), w: colW, vert, from: 'root', delay: 0.1 + i * 0.035 });
+        L.edges.push(['root', id, 'drop']);
+      });
+      L.bottom = top + 170 + Math.ceil(kids.length / cols) * (h + gap) + 24;
+      return L;
+    }
+    let y = top + 10;
+    path.slice(0, -1).forEach((id, i) => {
+      put(id, id === 'root' ? { x: pad + 32, y: y + 32, size: 64, mini: true } : { x: pad + 32, y: y + 32, w: 264, mini: true });
+      L.edges.push([id, path[i + 1], 'spine']);
+      y += 64 + 22;
     });
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = `<defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="${H}"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".5" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>${lines}`;
+    const cw = W - pad * 2;
+    put(cur.id, { x: pad + cw / 2, y: y + 42, w: cw, cur: true });
+    y += 84 + 20;
+    if (kids) {
+      kids.forEach((id, j) => {
+        const kw = cw - 40;
+        put(id, { x: pad + 40 + kw / 2, y: y + 42, w: kw, from: cur.id, delay: 0.15 + j * 0.04 });
+        L.edges.push([cur.id, id, 'branch']);
+        y += 84 + 12;
+      });
+      L.bottom = y + 24;
+    } else if (leaf) {
+      L.panel = { left: pad, top: y, width: cw };
+      L.edges.push([cur.id, 'panel', 'spine']);
+    }
+    return L;
   }
 
-  function setOpen(v) {
-    st.open = v;
-    stage.classList.toggle('open', v);
-    document.body.classList.toggle('is-open', v);
-    $('#core').setAttribute('aria-expanded', String(v));
-    renderOrbit();
+  /* ---------- Vẽ nút ---------- */
+  function nodeHTML(n) {
+    return `<span class="dicon">${ic(n.icon)}</span><span class="tx"><b>${esc(n.label)}</b><span>${esc(n.sub || '')}</span></span>${n.badge ? `<em class="badge">${n.badge}</em>` : ''}<span class="mlabel">${esc(n.label)}</span>`;
+  }
+  function ensureEl(id) {
+    let el = els.get(id);
+    if (!el) {
+      el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'node cn';
+      el.dataset.node = id;
+      layer.appendChild(el);
+      els.set(id, el);
+    }
+    return el;
+  }
+  const setXY = (el, x, y) => { el.style.setProperty('--x', Math.round(x) + 'px'); el.style.setProperty('--y', Math.round(y) + 'px'); };
+
+  function render() {
+    const L = computeLayout();
+    stage.classList.toggle('open', st.open);
+    stage.classList.toggle('tree', mode === 'tree');
+    document.body.classList.toggle('is-open', st.open);
+    renderTop();
+
+    const seen = new Set();
+    for (const [id, p] of Object.entries(L.nodes)) {
+      seen.add(id);
+      const fresh = !els.has(id) || els.get(id).classList.contains('exit');
+      const el = ensureEl(id);
+      if (id === 'root') {
+        el.style.setProperty('--size', p.size + 'px');
+        el.classList.toggle('small', !!p.small);
+        $('#coreSub').textContent = st.open ? `${totalPending()} việc cần xử lý` : 'Bấm để mở';
+      } else {
+        const n = getNode(id), html = nodeHTML(n);
+        if (el._html !== html) { el.innerHTML = html; el._html = html; }
+        el.classList.toggle('off', !!n.off);
+        el.classList.toggle('vert', !!p.vert);
+        el.style.setProperty('--w', Math.round(p.w) + 'px');
+        el.setAttribute('aria-label', n.label + (n.sub ? '. ' + n.sub : ''));
+      }
+      el.classList.toggle('mini', !!p.mini);
+      el.classList.toggle('cur', !!p.cur);
+      el.classList.remove('exit');
+      el.tabIndex = 0;
+      if (fresh && p.from) {
+        const f = L.nodes[p.from];
+        el.classList.add('enter');
+        el.style.setProperty('--d', '0s');
+        setXY(el, f.x, f.y);
+        void el.offsetWidth;
+        el.classList.remove('enter');
+        el.style.setProperty('--d', (p.delay || 0) + 's');
+      } else {
+        el.style.setProperty('--d', '0s');
+      }
+      setXY(el, p.x, p.y);
+    }
+    for (const [id, el] of els) {
+      if (seen.has(id) || id === 'root' || el.classList.contains('exit')) continue;
+      el.classList.add('exit');
+      el.style.setProperty('--d', '0s');
+      el.tabIndex = -1;
+      setTimeout(() => { if (el.classList.contains('exit')) { el.remove(); els.delete(id); } }, 460);
+    }
+
+    if (L.panel) {
+      const wasShown = panel.classList.contains('show');
+      renderPanel(getNode(st.path[st.path.length - 1]));
+      Object.assign(panel.style, { left: L.panel.left + 'px', top: L.panel.top + 'px', width: L.panel.width + 'px', maxHeight: L.panel.height ? L.panel.height + 'px' : 'none' });
+      if (!wasShown) { panel.scrollTop = 0; void panel.offsetWidth; panel.classList.add('show'); }
+      if (mode === 'tree') L.bottom = L.panel.top + panel.offsetHeight + 32;
+    } else {
+      panel.classList.remove('show');
+    }
+    stage.style.height = mode === 'tree' && L.bottom ? Math.max(L.bottom, window.innerHeight) + 'px' : '';
+
+    edges = L.edges;
+    syncEdges(L);
+    edgeUntil = performance.now() + 1100;
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Đường nhánh: đọc vị trí thật của nút trong lúc chuyển động ---------- */
+  const paths = new Map();
+  function syncEdges(L) {
+    if (!svg.querySelector('#eg')) {
+      svg.innerHTML = '<defs><linearGradient id="eg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="900"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".5" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>';
+      paths.clear();
+    }
+    const g = svg.querySelector('#eg');
+    g.setAttribute('x2', L.W);
+    g.setAttribute('y2', stage.offsetHeight || L.H);
+    const keys = new Set(edges.map(e => e[0] + '>' + e[1]));
+    for (const [k, p] of paths) if (!keys.has(k)) { p.remove(); paths.delete(k); }
+    edges.forEach(e => {
+      const k = e[0] + '>' + e[1];
+      if (!paths.has(k)) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.setAttribute('pathLength', '1');
+        p.setAttribute('class', 'grow');
+        svg.appendChild(p);
+        paths.set(k, p);
+      }
+    });
+  }
+  function box(id) {
+    const el = id === 'panel' ? panel : els.get(id);
+    if (!el) return null;
+    const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return { l: r.left - s.left, t: r.top - s.top, r: r.right - s.left, b: r.bottom - s.top, cx: (r.left + r.right) / 2 - s.left, cy: (r.top + r.bottom) / 2 - s.top };
+  }
+  function drawEdges() {
+    edges.forEach(([a, b, type]) => {
+      const p = paths.get(a + '>' + b), A = box(a), B = box(b);
+      if (!p || !A || !B) return;
+      let d;
+      if (type === 'line') d = `M${A.cx},${A.cy} L${B.cx},${B.cy}`;
+      else if (type === 'curve') {
+        const x2 = b === 'panel' ? B.l : B.cx, y2 = b === 'panel' ? Math.min(Math.max(A.cy, B.t + 40), B.b - 40) : B.cy, m = (A.cx + x2) / 2;
+        d = `M${A.cx},${A.cy} C${m},${A.cy} ${m},${y2} ${x2},${y2}`;
+      } else if (type === 'drop') {
+        const m = (A.cy + B.cy) / 2;
+        d = `M${A.cx},${A.cy} C${A.cx},${m} ${B.cx},${m} ${B.cx},${B.cy}`;
+      } else if (type === 'spine') {
+        const x = 16 + 32;
+        d = `M${x},${A.cy} L${x},${b === 'panel' ? B.t : B.cy}`;
+      } else {
+        const x = 16 + 32, y = B.cy;
+        d = `M${x},${A.b - 4} L${x},${y - 14} Q${x},${y} ${x + 14},${y} L${B.l},${y}`;
+      }
+      p.setAttribute('d', d);
+    });
+  }
+  function tick() {
+    drawEdges();
+    if (performance.now() < edgeUntil) requestAnimationFrame(tick);
+  }
+
+  /* ---------- Thanh trên cùng ---------- */
+  function renderTop() {
+    const top = $('#hubTop');
+    const right = `<div class="ht-r">${st.path.length > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}<a class="btn ghost sm" href="quan-ly.html">Bảng quản lý chi tiết</a></div>`;
+    if (st.path.length === 1) {
+      const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
+      top.innerHTML = `<div><b>Thứ Tư, 02/12/2026</b><span class="sum">${sent} tin đã tự gửi · ${D.tasks.filter(t => !t.res).length} việc cần gọi · ${D.approvals.filter(a => !a.res).length} tin chờ duyệt</span></div>${right}`;
+      return;
+    }
+    const parts = st.path.map((id, i) => {
+      const n = getNode(id);
+      return i === st.path.length - 1 ? `<span class="now">${esc(n.label)}</span>` : `<button type="button" data-crumb="${i}">${esc(n.label)}</button><span class="sep">›</span>`;
+    }).join('');
+    top.innerHTML = `<nav class="crumbs" aria-label="Đường dẫn">${parts}</nav>${right}`;
   }
 
   /* ---------- Bảng chi tiết ---------- */
@@ -129,101 +372,99 @@
   }
   function apprHTML(a) {
     const r = D.rules.find(x => x.id === a.rule);
-    const vars = { ...D.samples[0].vars, ...a.vars };
     return `<div class="sappr ${a.res ? 'done' : ''}">
-      <div class="t-who"><span class="av">${initials(a.cust)}</span><div><h3>${esc(a.cust)} <span class="pill s-wait">Tin chờ duyệt</span></h3><p>${esc(a.why)} · ${esc(r.name)}</p></div></div>
-      <div class="bub">${fill(r.msg, vars)}</div>
+      <div class="t-who"><span class="av">${initials(a.cust)}</span><div><h3>${esc(a.cust)}</h3><p>${esc(a.why)} · ${esc(r.name)}</p></div></div>
+      <div class="bub">${fill(r.msg, { ...D.samples[0].vars, ...a.vars })}</div>
       <div class="sbtns">${a.res
         ? `<span class="pill ${a.res === 'ok' ? 's-done' : ''}">${a.res === 'ok' ? 'Đã duyệt · gửi lúc 14:00' : 'Đã bỏ qua'}</span><button class="btn link" data-aundo="${a.id}" type="button">Hoàn tác</button>`
         : `<button class="btn teal sm" data-aok="${a.id}" type="button">${ic('check')}Duyệt gửi</button><button class="btn ghost sm" data-askip="${a.id}" type="button">Bỏ qua</button>`}</div>
     </div>`;
   }
-  function ruleHTML(r) {
-    return `<div class="srule ${r.on ? '' : 'off'}"><span class="ricon">${ic(r.icon)}</span>
-      <div class="tx"><b>${esc(r.name)}</b><p>${sentence(r)}</p><span class="pill ${MODES[r.mode][1]}">${MODES[r.mode][0]}</span><span class="pill">${CH[r.ch]}</span>
-        <p>${esc(r.on ? (r.stat || 'Chưa có số liệu') : 'Đang tắt')}</p></div>
-      <input type="checkbox" class="sw" data-toggle="${r.id}" ${r.on ? 'checked' : ''} aria-label="Bật hoặc tắt ${esc(r.name)}"></div>`;
-  }
+  const head = (icon, title, sub, extra = '') => `<div class="pn-head"><span class="dicon">${ic(icon)}</span><div class="tx"><h2>${esc(title)}</h2><p>${sub}</p></div>${extra}</div>`;
 
-  function headHTML(d, kpis) {
-    return `<div class="sh-head">
-      <div class="sh-bar"><button class="btn ghost sm" data-back type="button">${ic('left')}Trung tâm CSKH</button>
-        <div class="sh-chips">${DEPTS.filter(x => !x.href).map(x => `<button class="chip ${x.id === d.id ? 'on' : ''}" data-dept="${x.id}" type="button">${esc(x.name)}</button>`).join('')}</div></div>
-      <div class="sh-title"><span class="dicon lg">${ic(d.i)}</span><div><h1>${esc(d.name)}</h1><p class="sub">${esc(d.desc)}${d.staff ? ` · Phụ trách: <b>${esc(d.staff)}</b>` : ''}</p></div></div>
-      <div class="sh-kpis">${kpis.map(k => `<div><b class="${k[2] || ''}">${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div></div>`;
-  }
-
-  function renderSheet() {
-    const d = DEPTS.find(x => x.id === st.dept);
-    const sh = $('#sheet');
-    if (d.report) {
+  function renderPanel(n) {
+    let html = '';
+    if (n.kind === 'tasks') {
+      const order = t => (t.res ? 10 : 0) + ({ khan: 0, cao: 1 }[t.pri] ?? 2);
+      const list = [...deptTasks(n.dept)].sort((a, b) => order(a) - order(b));
+      html = head('phone', 'Việc cần xử lý hôm nay', `${esc(n.dept.name)} · Phụ trách: ${esc(n.dept.staff)}`) +
+        `<div class="pn-body">${list.map(taskHTML).join('') || '<div class="empty">Không có việc nào. Hệ thống đang tự chăm sóc khách.</div>'}</div>`;
+    } else if (n.kind === 'appr') {
+      html = head('inbox', 'Tin chờ duyệt', `${esc(n.dept.name)} · Tin có ưu đãi hoặc công nợ chỉ gửi khi được duyệt`) +
+        `<div class="pn-body">${deptAppr(n.dept).map(apprHTML).join('')}</div>`;
+    } else if (n.kind === 'rule') {
+      const r = n.rule;
+      const when = r.when.map((x, i) => typeof x === 'string' ? `<span>${esc(x)}</span>`
+        : x.type === 'time' ? `<b class="pv">${esc(x.v)}</b>`
+        : `<span class="stepper"><button type="button" data-step="-1" data-pi="${i}" aria-label="Giảm">−</button><output>${num(x.v)}</output><span class="u">${esc(x.u)}</span><button type="button" data-step="1" data-pi="${i}" aria-label="Tăng">+</button></span>`).join(' ');
+      html = head(r.icon, r.name, r.on ? esc(r.stat || 'Đang chạy') : 'Đang tắt, không gửi cho ai',
+        `<label class="swl"><span>${r.on ? 'Đang bật' : 'Đang tắt'}</span><input type="checkbox" class="sw" data-toggle="${r.id}" ${r.on ? 'checked' : ''} aria-label="Bật hoặc tắt kịch bản"></label>`) +
+        `<div class="pn-body">
+          <div class="pn-sec"><h3>Khi nào chạy</h3><p class="pn-when">${when}</p></div>
+          ${r.conds.length ? `<div class="pn-sec"><h3>Áp dụng cho khách</h3><div class="pn-row">${r.conds.map(c => `<span class="pill s-next">${esc(c.join(' '))}</span>`).join('')}</div></div>` : ''}
+          <div class="pn-sec"><h3>Hệ thống sẽ làm</h3><div class="pn-row"><span class="pill ${MODES[r.mode][1]}">${MODES[r.mode][0]}</span><span class="pill">${CH[r.ch]}</span><span>${esc(r.act)}</span></div></div>
+          <div class="pn-sec"><h3>${r.mode === 'staff' ? 'Gợi ý lời nói cho nhân viên' : 'Tin nhắn mẫu (khách: Nguyễn Thị Lan)'}</h3>
+            <div class="bub">${fill(r.msg, D.samples[0].vars)}${r.btn.length && r.mode !== 'staff' ? `<div class="bub-btns">${r.btn.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}</div></div>
+          <a class="btn link" href="quan-ly.html#kich-ban">Chỉnh sửa đầy đủ trong Bảng quản lý ${ic('chevron')}</a>
+        </div>`;
+    } else if (n.kind === 'report') {
       const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
-      sh.innerHTML = headHTML(d, [[D.kpi.back, 'Khách quay lại nhờ CSKH (30 ngày)'], [D.kpi.money + 'đ', 'Doanh thu từ khách quay lại'], [sent, 'Tin đã tự gửi hôm nay']]) +
-        `<div class="sh-body"><div class="sh-col"><h2>So với trước khi bật CSKH tự động</h2><div class="card">${D.results.map(x => `<div class="res" style="margin-bottom:18px"><h3>${esc(x.l)}</h3>
+      html = head('chart', 'Báo cáo CSKH', `${D.kpi.back} khách quay lại nhờ CSKH · ${D.kpi.money}đ trong 30 ngày · ${sent} tin đã gửi hôm nay`) +
+        `<div class="pn-body"><div class="pn-sec"><h3>So với trước khi bật CSKH tự động</h3>${D.results.map(x => `<div class="res" style="margin-bottom:14px"><h3 style="color:var(--ink)">${esc(x.l)}</h3>
           <div class="bar-row"><span>Trước</span><span class="bar"><i style="width:${x.b}%"></i></span><b>${x.b}%</b></div>
           <div class="bar-row"><span>Hiện tại</span><span class="bar after"><i style="width:${x.a}%"></i></span><b>${x.a}%</b></div>
-          <p class="res-ch">${x.a < x.b ? 'Giảm' : 'Tăng'} ${Math.abs(x.a - x.b)} điểm %</p></div>`).join('')}</div></div>
-        <div class="sh-col"><h2>Tin gửi gần đây</h2><div class="card">${D.logs.map(l => { const r = D.rules.find(x => x.id === l.rule); const S = D.logStatus[l.s];
+          <p class="res-ch">${x.a < x.b ? 'Giảm' : 'Tăng'} ${Math.abs(x.a - x.b)} điểm %</p></div>`).join('')}</div>
+        <div class="pn-sec"><h3>Tin gửi gần đây</h3>${D.logs.map(l => { const r = D.rules.find(x => x.id === l.rule), S = D.logStatus[l.s];
           return `<div class="log-row"><b class="nw">${esc(l.t.replace('Hôm qua ', ''))}</b><span>${esc(l.c)}<small>${esc(r ? r.name : '')}${l.rep ? ` · “${esc(l.rep)}”` : ''}</small></span><span class="pill ${S[1]}">${S[0]}</span></div>`; }).join('')}</div>
-          <a class="btn link" href="quan-ly.html#nhat-ky">Xem toàn bộ nhật ký ${ic('chevron')}</a></div></div>`;
-      return;
+        <a class="btn link" href="quan-ly.html#nhat-ky">Xem toàn bộ nhật ký ${ic('chevron')}</a></div>`;
     }
-    const tasks = deptTasks(d), appr = deptAppr(d), rules = deptRules(d);
-    const tl = tasks.filter(t => !t.res).length, al = appr.filter(a => !a.res).length;
-    const urgent = tasks.some(t => !t.res && t.pri === 'khan');
-    const order = t => (t.res ? 10 : 0) + ({ khan: 0, cao: 1 }[t.pri] ?? 2);
-    sh.innerHTML = headHTML(d, [[tl, 'Việc cần xử lý', urgent ? 'warn' : ''], [al, 'Tin chờ duyệt'], [`${rules.filter(r => r.on).length}/${rules.length}`, 'Kịch bản đang bật']]) +
-      `<div class="sh-body">
-        <div class="sh-col"><h2>Cần xử lý hôm nay</h2>
-          ${[...tasks].sort((a, b) => order(a) - order(b)).map(taskHTML).join('')}${appr.map(apprHTML).join('')}
-          ${!tasks.length && !appr.length ? '<div class="empty">Không có việc nào. Hệ thống đang tự chăm sóc khách của phòng ban này.</div>' : ''}</div>
-        <div class="sh-col"><h2>Kịch bản tự động</h2>${rules.map(ruleHTML).join('')}
-          <a class="btn link" href="quan-ly.html#kich-ban">Chỉnh sửa chi tiết trong Bảng quản lý ${ic('chevron')}</a></div>
-      </div>`;
+    if (panel._html !== html) { panel.innerHTML = html; panel._html = html; }
   }
 
-  function openDept(id) {
-    const d = DEPTS.find(x => x.id === id);
-    if (!d) return;
-    if (d.href) { location.href = d.href; return; }
-    if (!st.open) setOpen(true);
-    st.dept = id;
-    renderSheet();
-    const sh = $('#sheet');
-    if (sh.hidden) { sh.hidden = false; $('#sheetBg').hidden = false; }
-    sh.scrollTop = 0;
-    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  /* ---------- Điều hướng ---------- */
+  function go(path, open = true) {
+    st.open = open;
+    st.path = path;
+    render();
   }
-  function closeSheet() {
-    st.dept = null;
-    $('#sheet').hidden = true;
-    $('#sheetBg').hidden = true;
-    history.replaceState(null, '', location.pathname + location.search);
-    renderOrbit();
+  function up() {
+    if (st.path.length > 1) go(st.path.slice(0, -1));
+    else if (st.open) go(['root'], false);
   }
-  const refresh = () => { renderOrbit(); if (st.dept) renderSheet(); };
 
-  /* ---------- Sự kiện ---------- */
   document.addEventListener('click', e => {
-    if (e.target.id === 'sheetBg') { closeSheet(); return; }
     const t = e.target.closest('button');
     if (!t) return;
     const d = t.dataset;
-    if (t.id === 'core') { setOpen(!st.open); return; }
-    if (d.dept) { openDept(d.dept); return; }
-    if (d.back !== undefined) { closeSheet(); return; }
+    if (d.node) {
+      const id = d.node, idx = st.path.indexOf(id);
+      if (id === 'root') { if (!st.open) go(['root']); else if (st.path.length > 1) go(['root']); else go(['root'], false); return; }
+      if (idx === st.path.length - 1) return;
+      if (idx >= 0) { go(st.path.slice(0, idx + 1)); return; }
+      const n = getNode(id);
+      if (n.kind === 'link') { location.href = n.dept.href; return; }
+      go([...st.path, id]);
+      return;
+    }
+    if (d.crumb) { go(st.path.slice(0, +d.crumb + 1)); return; }
+    if (d.up !== undefined) { up(); return; }
     if (d.done) {
       const k = D.tasks.find(x => x.id === d.done);
       k.res = d.r;
       toast(d.r === 'Đã xử lý xong' ? `Đã ghi nhận: ${k.name}` : `Đã ghi nhận "${d.r}". Hệ thống sẽ nhắc gọi lại sau 2 giờ`);
-      refresh();
+      render();
       return;
     }
-    if (d.undo) { D.tasks.find(x => x.id === d.undo).res = null; refresh(); return; }
+    if (d.undo) { D.tasks.find(x => x.id === d.undo).res = null; render(); return; }
     const A = id => D.approvals.find(x => x.id === id);
-    if (d.aok) { A(d.aok).res = 'ok'; toast(`Đã duyệt tin gửi ${A(d.aok).cust}`); refresh(); return; }
-    if (d.askip) { A(d.askip).res = 'skip'; toast('Đã bỏ qua tin này'); refresh(); return; }
-    if (d.aundo) { A(d.aundo).res = null; refresh(); }
+    if (d.aok) { A(d.aok).res = 'ok'; toast(`Đã duyệt tin gửi ${A(d.aok).cust}`); render(); return; }
+    if (d.askip) { A(d.askip).res = 'skip'; toast('Đã bỏ qua tin này'); render(); return; }
+    if (d.aundo) { A(d.aundo).res = null; render(); return; }
+    if (d.step) {
+      const r = getNode(st.path[st.path.length - 1]).rule, p = r.when[+d.pi], s = p.step || 1;
+      p.v = Math.min(p.max, Math.max(p.min, Math.round((p.v + (+d.step) * s) * 10) / 10));
+      render();
+    }
   });
   document.addEventListener('change', e => {
     const t = e.target;
@@ -231,16 +472,11 @@
     const r = D.rules.find(x => x.id === t.dataset.toggle);
     r.on = t.checked;
     toast(`${r.on ? 'Đã bật' : 'Đã tắt'} kịch bản "${r.name}"`);
-    refresh();
+    render();
   });
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape') return;
-    if (st.dept) closeSheet(); else if (st.open) setOpen(false);
-  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') up(); });
   let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 80); });
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 90); });
 
-  renderOrbit();
-  const start = location.hash.slice(1);
-  if (DEPTS.some(d => d.id === start && !d.href)) { setOpen(true); openDept(start); }
+  render();
 }
