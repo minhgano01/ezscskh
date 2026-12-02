@@ -1,6 +1,6 @@
 /* Dữ liệu mẫu cho bản AI Agent. Khi tích hợp: thay bằng dữ liệu từ API. */
 window.AGENT_DATA = {
-  agent: { name: 'Mây', role: 'Trợ lý CSKH của Hương Spa' },
+  agent: { name: 'EZ Bot', role: 'Trợ lý CSKH của Hương Spa' },
 
   kpi: { conv: 132, auto: 87, booked: 24, bookedMoney: '14,600,000', speed: '8 giây' },
 
@@ -34,11 +34,11 @@ window.AGENT_DATA = {
 
   asks: ['Khách nào sắp hết gói tuần này?', 'Soạn tin chúc Giáng sinh cho khách VIP', 'Hôm qua có ai phàn nàn không?'],
 
-  /* status: human = cần người, approve = chờ duyệt, ai = Mây đang xử lý, staff = nhân viên đang trả lời, done = đã xong */
+  /* status: human = cần người, approve = chờ duyệt, ai = EZ Bot đang xử lý, staff = nhân viên đang trả lời, done = đã xong */
   convs: [
     { id: 'c1', name: 'Nguyễn Thị Lan', ch: 'Zalo', status: 'human', time: '09:15', tag: 'Báo đỏ rát sau Laser',
       cust: { phone: '0912 ••• 318', rank: 'Thân thiết', pkg: 'Trị nám Laser 10 buổi · còn 6 buổi', debt: '0', last: 'Hôm qua 15:30 · KTV Hương Lan', note: 'Da nhạy cảm, dị ứng tinh dầu sả' },
-      why: 'Khách mô tả phản ứng sau Laser, thuộc nhóm "luôn chuyển cho người". Mây chỉ trấn an và đưa hướng dẫn chuẩn trong "Chăm sóc sau Laser", không tự tư vấn y khoa.',
+      why: 'Khách mô tả phản ứng sau Laser, thuộc nhóm "luôn chuyển cho người". EZ Bot chỉ trấn an và đưa hướng dẫn chuẩn trong "Chăm sóc sau Laser", không tự tư vấn y khoa.',
       used: ['Hồ sơ khách', 'Hướng dẫn chăm sóc sau Laser', 'Quy tắc chuyển người'],
       msgs: [
         { f: 'kh', t: '09:12', x: 'Em ơi da chị sau laser hôm qua vẫn còn đỏ rát, hơi nóng' },
@@ -49,7 +49,7 @@ window.AGENT_DATA = {
       ] },
     { id: 'c6', name: 'Vũ Thị Hằng', ch: 'Zalo', status: 'approve', time: '11:05', tag: 'Xin giảm 20% khi gia hạn',
       cust: { phone: '0915 ••• 491', rank: 'Thân thiết', pkg: 'Gội đầu dưỡng sinh 20 buổi · còn 1 buổi', debt: '0', last: '28/11 · KTV Hà Phương', note: 'Thích khung giờ trưa' },
-      why: 'Khách xin giảm 20%, vượt quyền tối đa 10% bạn đã cho phép. Mây giữ cuộc trò chuyện và hỏi ý bạn trước khi trả lời.',
+      why: 'Khách xin giảm 20%, vượt quyền tối đa 10% bạn đã cho phép. EZ Bot giữ cuộc trò chuyện và hỏi ý bạn trước khi trả lời.',
       used: ['Hồ sơ khách', 'Bảng giá gói', 'Quyền hạn ưu đãi'],
       msgs: [
         { f: 'ai', t: '10:58', x: 'Dạ chị Hằng ơi, gói Gội đầu dưỡng sinh của chị còn 1 buổi. Nếu gia hạn gói 20 buổi trước 15/12, chị được giảm 10% ạ.' },
@@ -60,7 +60,7 @@ window.AGENT_DATA = {
       ] },
     { id: 'c4', name: 'Trần Minh Tuấn', ch: 'Zalo', status: 'human', time: '10:20', tag: 'Chấm 2 sao: phòng lạnh, chờ lâu',
       cust: { phone: '0988 ••• 102', rank: 'Thân thiết', pkg: 'Massage body 10 buổi · còn 2 buổi', debt: '0', last: 'Hôm nay 10:05 · KTV Tuệ Minh', note: 'Hay đến sau giờ làm' },
-      why: 'Khách không hài lòng. Mây đã xin lỗi và chuyển quản lý. Mây đề xuất tặng 1 buổi massage cổ vai gáy nhưng cần quản lý quyết định.',
+      why: 'Khách không hài lòng. EZ Bot đã xin lỗi và chuyển quản lý. EZ Bot đề xuất tặng 1 buổi massage cổ vai gáy nhưng cần quản lý quyết định.',
       used: ['Hồ sơ khách', 'Chính sách xử lý khiếu nại'],
       msgs: [
         { f: 'ai', t: '10:07', x: 'Cảm ơn anh Tuấn đã ghé Hương Spa hôm nay. Anh thấy buổi massage thế nào ạ?' },
@@ -70,7 +70,7 @@ window.AGENT_DATA = {
       ] },
     { id: 'c2', name: 'Lý Gia Hân', ch: 'Messenger', status: 'ai', time: '11:18', tag: 'Đặt lịch massage tối nay',
       cust: { phone: '0901 ••• 664', rank: 'Khách mới', pkg: 'Chưa có gói', debt: '0', last: 'Hôm nay 10:05 · lần đầu', note: '—' },
-      why: 'Đặt lịch nằm trong quyền "Tự làm". Mây kiểm tra lịch trống của KTV và phòng trước khi đề xuất giờ.',
+      why: 'Đặt lịch nằm trong quyền "Tự làm". EZ Bot kiểm tra lịch trống của KTV và phòng trước khi đề xuất giờ.',
       used: ['Lịch trống KTV & phòng', 'Bảng giá dịch vụ'],
       msgs: [
         { f: 'kh', t: '11:14', x: 'Spa mình còn lịch massage tối nay không ạ, 2 người' },
@@ -81,8 +81,8 @@ window.AGENT_DATA = {
         { f: 'ai', t: '11:18', x: 'Em đã giữ chỗ 19:00 tối nay cho chị Hân và bạn rồi ạ. Em sẽ nhắn nhắc trước 1 tiếng nha chị!' }
       ] },
     { id: 'c5', name: 'Khách mới · 0909 ••• 771', ch: 'Messenger', status: 'ai', time: '11:09', tag: 'Hỏi về trị mụn',
-      cust: { phone: '0909 ••• 771', rank: 'Khách tiềm năng', pkg: 'Chưa có', debt: '0', last: 'Chưa đến spa', note: 'Mây đã tạo hồ sơ tiềm năng' },
-      why: 'Khách mới hỏi về tình trạng da. Mây hỏi thêm để hiểu, không chẩn đoán, và mời soi da miễn phí theo chương trình của spa.',
+      cust: { phone: '0909 ••• 771', rank: 'Khách tiềm năng', pkg: 'Chưa có', debt: '0', last: 'Chưa đến spa', note: 'EZ Bot đã tạo hồ sơ tiềm năng' },
+      why: 'Khách mới hỏi về tình trạng da. EZ Bot hỏi thêm để hiểu, không chẩn đoán, và mời soi da miễn phí theo chương trình của spa.',
       used: ['Bảng giá dịch vụ', 'Chương trình khách mới', 'FAQ'],
       msgs: [
         { f: 'kh', t: '11:06', x: 'Bên mình trị mụn bao nhiêu tiền vậy ạ' },
@@ -105,7 +105,7 @@ window.AGENT_DATA = {
       ] },
     { id: 'c7', name: 'Đỗ Mai Anh', ch: 'Zalo', status: 'done', time: '10:31', tag: 'Khách VIP quay lại',
       cust: { phone: '0977 ••• 263', rank: 'VIP', pkg: 'Thẻ tiền 5,000,000 · còn 1,800,000', debt: '0', last: '29/10 · KTV Hương Lan', note: 'Thích trà gừng sau buổi làm' },
-      why: 'Mây chủ động hỏi thăm vì khách đã quá 2 lần chu kỳ quen thuộc (thường 14 ngày, đã 34 ngày).',
+      why: 'EZ Bot chủ động hỏi thăm vì khách đã quá 2 lần chu kỳ quen thuộc (thường 14 ngày, đã 34 ngày).',
       used: ['Hồ sơ khách', 'Mục tiêu: Đưa khách lâu chưa đến quay lại'],
       msgs: [
         { f: 'ai', t: '10:00', x: 'Chị Mai Anh ơi, lâu rồi Hương Spa chưa được gặp chị. Dạo này chị khỏe không ạ? Trời hanh khô rồi, bên em mới có liệu trình cấp ẩm chị Hương Lan rất muốn giới thiệu với chị ạ.' },
@@ -160,7 +160,7 @@ window.AGENT_DATA = {
     { x: 'Hoàn tiền, hủy gói, chuyển nhượng gói', v: 'no' },
     { x: 'Tư vấn khi khách báo phản ứng da hoặc vấn đề sức khỏe', v: 'no', lock: true }
   ],
-  handoff: ['Khách báo phản ứng sau dịch vụ', 'Khách tức giận hoặc dọa đăng bài', 'Hỏi về bệnh lý, thai kỳ, thuốc', 'Đòi hoàn tiền, hủy gói', 'Khách muốn gặp nhân viên', 'Mây không chắc câu trả lời'],
+  handoff: ['Khách báo phản ứng sau dịch vụ', 'Khách tức giận hoặc dọa đăng bài', 'Hỏi về bệnh lý, thai kỳ, thuốc', 'Đòi hoàn tiền, hủy gói', 'Khách muốn gặp nhân viên', 'EZ Bot không chắc câu trả lời'],
 
   tests: ['Chào em', 'Giá triệt lông nách bao nhiêu?', 'Tối nay còn lịch massage không em?', 'Chị còn mấy buổi nhỉ?', 'Da chị bị đỏ rát sau laser', 'Giảm cho chị 20% nhé']
 };

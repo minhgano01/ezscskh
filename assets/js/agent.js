@@ -33,7 +33,7 @@
   };
   const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.sparkle}"/></svg>`;
 
-  const STATUS = { human: ['Cần bạn', 'khan'], approve: ['Chờ bạn duyệt', 's-wait'], ai: ['Mây đang xử lý', 's-next'], staff: ['Bạn đang trả lời', 's-done'], done: ['Đã xong', ''] };
+  const STATUS = { human: ['Cần bạn', 'khan'], approve: ['Chờ bạn duyệt', 's-wait'], ai: ['EZ Bot đang xử lý', 's-next'], staff: ['Bạn đang trả lời', 's-done'], done: ['Đã xong', ''] };
   const TABS = [
     { id: 'need', l: 'Cần bạn', f: c => c.status === 'human' || c.status === 'approve', hot: true },
     { id: 'ai', l: 'Đang xử lý', f: c => c.status === 'ai' || c.status === 'staff' },
@@ -67,7 +67,7 @@
     $('#side').innerHTML = VIEWS.map(v => {
       const b = v.badge ? v.badge() : 0;
       return `<button class="nav ${cur === v.id ? 'on' : ''}" data-go="${v.id}" type="button">${ic(v.i)}<span>${v.l}</span>${b ? `<em class="badge">${b}</em>` : ''}</button>`;
-    }).join('') + `<div class="side-foot">Mây tự xử lý <b>${A.kpi.auto}%</b> hội thoại hôm nay</div>`;
+    }).join('') + `<div class="side-foot">EZ Bot tự xử lý <b>${A.kpi.auto}%</b> hội thoại hôm nay</div>`;
   }
   const R = {};
   function route(scroll) {
@@ -82,9 +82,9 @@
   R['trung-tam'] = () => {
     const n = needCount();
     $('#kpis').innerHTML =
-      `<div class="kpi"><span>Hội thoại hôm nay</span><b>${A.kpi.conv}</b><small>Mây tự xử lý ${A.kpi.auto}%</small></div>` +
+      `<div class="kpi"><span>Hội thoại hôm nay</span><b>${A.kpi.conv}</b><small>EZ Bot tự xử lý ${A.kpi.auto}%</small></div>` +
       `<button class="kpi ${n ? 'warn' : ''}" data-go="hoi-thoai" type="button"><span>Cần bạn xử lý</span><b>${n}</b><small>${n ? 'Chuyển người hoặc chờ duyệt' : 'Không có việc nào'}</small></button>` +
-      `<div class="kpi money"><span>Lịch Mây tự đặt hôm nay</span><b>${A.kpi.booked}</b><small>${A.kpi.bookedMoney}đ doanh thu dự kiến</small></div>` +
+      `<div class="kpi money"><span>Lịch EZ Bot tự đặt hôm nay</span><b>${A.kpi.booked}</b><small>${A.kpi.bookedMoney}đ doanh thu dự kiến</small></div>` +
       `<div class="kpi"><span>Thời gian trả lời</span><b>${A.kpi.speed}</b><small>Trung bình, cả ngày lẫn đêm</small></div>`;
     $('#askChips').innerHTML = A.asks.map(q => `<button class="chip" data-ask="${esc(q)}" type="button">${esc(q)}</button>`).join('');
     renderProposals();
@@ -94,8 +94,8 @@
     $('#proposals').innerHTML = A.proposals.map(p => `<div class="prop ${p.res ? 'done' : ''}"><span class="ricon">${ic(p.i)}</span><div class="prop-b">
       <h3>${esc(p.title)}</h3><p>${esc(p.why)}</p><p class="impact">${esc(p.impact)}</p>
       <div class="row">${p.res
-        ? `<span class="pill ${p.res === 'ok' ? 's-done' : ''}">${p.res === 'ok' ? 'Đã duyệt · Mây bắt đầu lúc 14:00' : 'Đã bỏ qua'}</span><button class="btn link" data-pundo="${p.id}" type="button">Hoàn tác</button>`
-        : `<button class="btn teal sm" data-pok="${p.id}" type="button">${ic('check')}Đồng ý, để Mây làm</button><button class="btn ghost sm" data-pskip="${p.id}" type="button">Bỏ qua</button>`}</div></div></div>`).join('');
+        ? `<span class="pill ${p.res === 'ok' ? 's-done' : ''}">${p.res === 'ok' ? 'Đã duyệt · EZ Bot bắt đầu lúc 14:00' : 'Đã bỏ qua'}</span><button class="btn link" data-pundo="${p.id}" type="button">Hoàn tác</button>`
+        : `<button class="btn teal sm" data-pok="${p.id}" type="button">${ic('check')}Đồng ý, để EZ Bot làm</button><button class="btn ghost sm" data-pskip="${p.id}" type="button">Bỏ qua</button>`}</div></div></div>`).join('');
   }
   function renderFeed(fresh) {
     const el = $('#feed');
@@ -111,7 +111,7 @@
 
   function answer(q) {
     const n = norm(q);
-    const head = `<div class="answer-h"><span class="ah-av">M</span>Mây trả lời</div><p class="muted small">Bạn hỏi: “${esc(q)}”</p>`;
+    const head = `<div class="answer-h"><span class="ah-av">EZ</span>EZ Bot trả lời</div><p class="muted small">Bạn hỏi: “${esc(q)}”</p>`;
     let body;
     if (/het goi|sap het|gia han/.test(n)) {
       body = `<p><b>Có 5 khách sắp hết gói trong 7 ngày tới:</b></p><ul class="alist">
@@ -119,12 +119,12 @@
         <li>Hồ Bảo Châu<span>Trị mụn chuyên sâu · còn 2 buổi</span></li><li>Lê Thu Trang<span>Thẻ tiền · còn 300,000</span></li>
         <li>Mai Phương Thảo<span>Trị nám · hết hạn 31/12, còn 4 buổi</span></li></ul>
         <p>Em đề xuất gửi ưu đãi gia hạn 10% cho 4 khách đầu. Riêng chị Thảo, em nhắc dùng nốt buổi để chị không bị mất buổi.</p>
-        <div class="row"><button class="btn teal sm" data-ansok="Mây sẽ gửi tin gia hạn cho 4 khách và nhắc chị Thảo" type="button">Đồng ý, để Mây làm</button><button class="btn ghost sm" data-ansok="Mây sẽ gửi bản nháp vào mục Hội thoại để bạn xem" type="button">Cho tôi xem tin trước</button></div>`;
+        <div class="row"><button class="btn teal sm" data-ansok="EZ Bot sẽ gửi tin gia hạn cho 4 khách và nhắc chị Thảo" type="button">Đồng ý, để EZ Bot làm</button><button class="btn ghost sm" data-ansok="EZ Bot sẽ gửi bản nháp vào mục Hội thoại để bạn xem" type="button">Cho tôi xem tin trước</button></div>`;
     } else if (/giang sinh|noel|tet|chuc/.test(n)) {
       body = `<p>Em đã soạn tin cho <b>38 khách VIP</b>, gửi lúc 08:30 ngày 24/12:</p>
         <div class="bub">Giáng sinh an lành <span class="var">chị Mai Anh</span>! Cảm ơn chị đã đồng hành cùng Hương Spa năm qua. Em gửi chị món quà nhỏ: 1 buổi chăm sóc da cấp ẩm miễn phí, dùng đến 15/01 ạ.</div>
         <p class="muted small" style="margin-top:8px">Mỗi khách sẽ được gọi đúng tên và xưng hô. Chi phí quà dự kiến 9,500,000đ nếu 50% khách sử dụng.</p>
-        <div class="row"><button class="btn teal sm" data-ansok="Đã lên lịch gửi 38 tin lúc 08:30 ngày 24/12" type="button">Duyệt gửi</button><button class="btn ghost sm" data-ansok="Bạn có thể nhắn Mây cách sửa, ví dụ: ngắn hơn, bỏ quà" type="button">Sửa nội dung</button></div>`;
+        <div class="row"><button class="btn teal sm" data-ansok="Đã lên lịch gửi 38 tin lúc 08:30 ngày 24/12" type="button">Duyệt gửi</button><button class="btn ghost sm" data-ansok="Bạn có thể nhắn EZ Bot cách sửa, ví dụ: ngắn hơn, bỏ quà" type="button">Sửa nội dung</button></div>`;
     } else if (/phan nan|khieu nai|che|khong hai long/.test(n)) {
       body = `<p><b>Hôm qua và hôm nay có 2 trường hợp:</b></p><ul class="alist">
         <li>Trần Minh Tuấn<span>Chấm 2 sao: phòng lạnh, chờ 20 phút · Quản lý Diệp đang xử lý</span></li>
@@ -132,9 +132,9 @@
         <p>Em thấy tuần này có <b>3 khách nhắc phòng lạnh</b>. Bạn cân nhắc kiểm tra điều hòa phòng 2 ạ.</p>
         <div class="row"><button class="btn ghost sm" data-go="hoi-thoai" type="button">Mở hội thoại</button></div>`;
     } else if (/doanh thu|ket qua|hieu qua|bao cao/.test(n)) {
-      body = `<p>Trong 30 ngày qua, Mây đã trò chuyện với <b>2,840 khách</b>, tự đặt <b>412 lịch</b> và đưa <b>64 khách lâu chưa đến</b> quay lại, tương đương khoảng <b>38,500,000đ</b> doanh thu.</p>`;
+      body = `<p>Trong 30 ngày qua, EZ Bot đã trò chuyện với <b>2,840 khách</b>, tự đặt <b>412 lịch</b> và đưa <b>64 khách lâu chưa đến</b> quay lại, tương đương khoảng <b>38,500,000đ</b> doanh thu.</p>`;
     } else {
-      body = `<p>Bản mô phỏng này chỉ hiểu một số câu mẫu. Khi kết nối AI thật, Mây sẽ trả lời mọi câu hỏi dựa trên dữ liệu EZS của spa.</p><p class="muted small">Thử bấm một trong các câu gợi ý phía trên.</p>`;
+      body = `<p>Bản mô phỏng này chỉ hiểu một số câu mẫu. Khi kết nối AI thật, EZ Bot sẽ trả lời mọi câu hỏi dựa trên dữ liệu EZS của spa.</p><p class="muted small">Thử bấm một trong các câu gợi ý phía trên.</p>`;
     }
     $('#askAnswer').innerHTML = `<div class="answer">${head}${body}</div>`;
   }
@@ -151,7 +151,7 @@
       const last = [...c.msgs].reverse().find(m => m.f === 'kh' || m.f === 'ai' || m.f === 'staff');
       const S = STATUS[c.status];
       return `<button class="conv ${st.conv === c.id ? 'on' : ''}" data-conv="${c.id}" type="button"><span class="av">${initials(c.name)}</span>
-        <span class="tx"><b>${esc(c.name)}<small>${esc(c.time)}</small></b><span>${last ? (last.f === 'kh' ? '' : last.f === 'ai' ? 'Mây: ' : 'Bạn: ') + esc(last.x) : ''}</span>
+        <span class="tx"><b>${esc(c.name)}<small>${esc(c.time)}</small></b><span>${last ? (last.f === 'kh' ? '' : last.f === 'ai' ? 'EZ Bot: ' : 'Bạn: ') + esc(last.x) : ''}</span>
         <span class="pill ${S[1]}">${S[0]} · ${esc(c.tag)}</span></span></button>`;
     }).join('') || '<p class="muted" style="padding:16px">Không có hội thoại nào</p>';
   }
@@ -162,25 +162,25 @@
     $('#chat').innerHTML = `<div class="chat-h"><span class="av">${initials(c.name)}</span><div class="tx"><b>${esc(c.name)}</b><span>${esc(c.ch)} · ${esc(c.tag)}</span></div>
         <span class="pill ${S[1]}">${S[0]}</span>
         ${mine
-          ? `<button class="btn teal sm" data-back type="button">Trả lại cho Mây</button><button class="btn ghost sm" data-close-conv type="button">Đánh dấu đã xong</button>`
+          ? `<button class="btn teal sm" data-back type="button">Trả lại cho EZ Bot</button><button class="btn ghost sm" data-close-conv type="button">Đánh dấu đã xong</button>`
           : `<button class="btn dark sm" data-take type="button">${ic('hand')}Tiếp quản</button>`}</div>
       <div class="msgs" id="msgs">${c.msgs.map((m, i) => msgHTML(m, i)).join('')}</div>
-      <form class="composer" id="composer" autocomplete="off"><input id="staffMsg" ${mine ? '' : 'disabled'} placeholder="${mine ? 'Nhập tin nhắn gửi khách…' : 'Mây đang trả lời. Bấm Tiếp quản để tự nhắn'}" aria-label="Tin nhắn"><button class="btn primary" type="submit" ${mine ? '' : 'disabled'}>Gửi</button></form>`;
+      <form class="composer" id="composer" autocomplete="off"><input id="staffMsg" ${mine ? '' : 'disabled'} placeholder="${mine ? 'Nhập tin nhắn gửi khách…' : 'EZ Bot đang trả lời. Bấm Tiếp quản để tự nhắn'}" aria-label="Tin nhắn"><button class="btn primary" type="submit" ${mine ? '' : 'disabled'}>Gửi</button></form>`;
     const box = $('#msgs');
     box.scrollTop = box.scrollHeight;
     $('#cpanel').innerHTML = `<div class="cp-who"><span class="av">${initials(c.name)}</span><b>${esc(c.name)}</b><span class="pill s-next">${esc(c.cust.rank)}</span></div>
       <ul class="kv"><li><span>Số điện thoại</span>${esc(c.cust.phone)}</li><li><span>Gói đang dùng</span>${esc(c.cust.pkg)}</li>
       <li><span>Công nợ</span>${esc(c.cust.debt)}</li><li><span>Lần gần nhất</span>${esc(c.cust.last)}</li><li><span>Ghi chú</span>${esc(c.cust.note)}</li></ul>
-      <div class="why"><b>Vì sao Mây làm vậy</b>${esc(c.why)}</div>
-      <p class="muted small" style="margin-top:12px">Mây đã dùng:</p><div class="used">${c.used.map(u => `<span class="pill">${esc(u)}</span>`).join('')}</div>`;
+      <div class="why"><b>Vì sao EZ Bot làm vậy</b>${esc(c.why)}</div>
+      <p class="muted small" style="margin-top:12px">EZ Bot đã dùng:</p><div class="used">${c.used.map(u => `<span class="pill">${esc(u)}</span>`).join('')}</div>`;
   }
   function msgHTML(m, i) {
     if (m.f === 'kh') return `<div class="msg kh">${esc(m.x)}<small>${m.t}</small></div>`;
-    if (m.f === 'ai') return `<div class="msg ai">${esc(m.x)}<small>Mây · ${m.t}</small></div>`;
+    if (m.f === 'ai') return `<div class="msg ai">${esc(m.x)}<small>EZ Bot · ${m.t}</small></div>`;
     if (m.f === 'staff') return `<div class="msg staff">${esc(m.x)}<small>Bạn · ${m.t}</small></div>`;
     if (m.f === 'act') return `<div class="step ${m.ok ? 'ok' : ''} ${m.warn ? 'warn' : ''}">${ic(m.i)}<span>${esc(m.x)}</span></div>`;
     if (m.f === 'ask') {
-      return `<div class="askcard"><b>Mây xin ý kiến bạn</b><p>${esc(m.x)}</p><div class="row">${m.res
+      return `<div class="askcard"><b>EZ Bot xin ý kiến bạn</b><p>${esc(m.x)}</p><div class="row">${m.res
         ? `<span class="pill s-done">${ic('check')}Bạn đã chọn: ${esc(m.res)}</span>`
         : m.opts.map(o => `<button class="btn ${o.startsWith('Giữ') ? 'ghost' : 'teal'} sm" data-opt="${esc(o)}" data-mi="${i}" type="button">${esc(o)}</button>`).join('')}</div></div>`;
     }
@@ -193,13 +193,13 @@
     $('#goals').innerHTML = A.goals.map(g => {
       const pct = Math.max(4, Math.min(100, g.lower ? g.target / g.now * 100 : g.now / g.target * 100));
       return `<article class="goal ${g.on ? '' : 'off'}">
-        <div class="rule-top"><span class="ricon">${ic(g.i)}</span><div class="rule-name"><h3>${esc(g.name)}</h3><span class="grp">${g.on ? 'Mây đang theo đuổi' : 'Đang tắt'}</span></div>
+        <div class="rule-top"><span class="ricon">${ic(g.i)}</span><div class="rule-name"><h3>${esc(g.name)}</h3><span class="grp">${g.on ? 'EZ Bot đang theo đuổi' : 'Đang tắt'}</span></div>
           <label class="swl"><span>${g.on ? 'Đang bật' : 'Đang tắt'}</span><input type="checkbox" class="sw" data-goal="${g.id}" ${g.on ? 'checked' : ''} aria-label="Bật hoặc tắt mục tiêu"></label></div>
         <div class="gprog"><span>Hiện tại <b>${g.now}${g.unit === '%' ? '%' : ''}</b>${g.unit === '%' ? '' : ` ${esc(g.unit)}`}</span>
           <span class="gt">Mục tiêu${g.lower ? ' dưới' : ''} <span class="stepper"><button type="button" data-gt="-1" data-g="${g.id}" aria-label="Giảm">−</button><output>${g.target}</output><span class="u">${esc(g.su)}</span><button type="button" data-gt="1" data-g="${g.id}" aria-label="Tăng">+</button></span></span></div>
         <span class="bar"><i style="width:${pct}%"></i></span>
-        <div><p class="muted small" style="margin-bottom:4px"><b>Cách Mây làm</b></p><ul class="how">${g.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>
-        <div class="gfoot"><div class="seg" role="group" aria-label="Mức tự chủ">${[['auto', 'Mây tự làm'], ['approve', 'Hỏi tôi trước']].map(([k, l]) => `<button type="button" data-gmode="${k}" data-g="${g.id}" class="${g.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div><p class="muted small" style="margin-bottom:4px"><b>Cách EZ Bot làm</b></p><ul class="how">${g.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>
+        <div class="gfoot"><div class="seg" role="group" aria-label="Mức tự chủ">${[['auto', 'EZ Bot tự làm'], ['approve', 'Hỏi tôi trước']].map(([k, l]) => `<button type="button" data-gmode="${k}" data-g="${g.id}" class="${g.mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>
           ${g.budget ? `<span class="budget">Ngân sách ưu đãi tối đa <b>${money(g.budget)}đ</b>/tháng</span>` : ''}</div></article>`;
     }).join('');
   };
@@ -207,19 +207,19 @@
   /* ---------- Kiến thức ---------- */
   R['kien-thuc'] = () => {
     $('#sources').innerHTML = A.sources.map(s => `<div class="src"><span class="fi">${ic(s.i)}</span><div class="tx"><b>${esc(s.name)}</b><span>${esc(s.meta)}</span></div><span class="pill s-done">${esc(s.st)}</span></div>`).join('');
-    $('#unknown').innerHTML = A.unknown.map(u => `<div class="unk"><b>“${esc(u.q)}”</b><span class="muted">${u.n} khách đã hỏi${u.risky ? ' · Câu hỏi sức khỏe: Mây luôn chuyển cho người, chỉ dùng câu trả lời này làm lời dặn chung' : ''}</span>
-      <form class="row" data-unk="${u.id}"><input class="inp" placeholder="Nhập câu trả lời cho Mây" aria-label="Câu trả lời"><button class="btn primary sm" type="submit">Lưu</button></form></div>`).join('') || '<p class="muted">Mây đã trả lời được mọi câu khách hỏi gần đây.</p>';
+    $('#unknown').innerHTML = A.unknown.map(u => `<div class="unk"><b>“${esc(u.q)}”</b><span class="muted">${u.n} khách đã hỏi${u.risky ? ' · Câu hỏi sức khỏe: EZ Bot luôn chuyển cho người, chỉ dùng câu trả lời này làm lời dặn chung' : ''}</span>
+      <form class="row" data-unk="${u.id}"><input class="inp" placeholder="Nhập câu trả lời cho EZ Bot" aria-label="Câu trả lời"><button class="btn primary sm" type="submit">Lưu</button></form></div>`).join('') || '<p class="muted">EZ Bot đã trả lời được mọi câu khách hỏi gần đây.</p>';
     $('#lessons').innerHTML = A.lessons.map(l => `<div class="lesson">${ic('check')}<div>${esc(l.x)}<span>${esc(l.by)}</span></div></div>`).join('');
   };
 
   /* ---------- Quyền hạn ---------- */
   const TONES = [
-    'Dạ em chào chị Lan ạ! Em là Mây của Hương Spa. Hôm nay em giúp gì được cho chị ạ?',
-    'Hương Spa xin chào chị Lan. Tôi là trợ lý Mây, rất hân hạnh được hỗ trợ chị.',
-    'Hi chị Lan! Mây đây nè, hôm nay chị cần Mây hỗ trợ gì không ạ?'
+    'Dạ em chào chị Lan ạ! Em là EZ Bot của Hương Spa. Hôm nay em giúp gì được cho chị ạ?',
+    'Hương Spa xin chào chị Lan. Tôi là trợ lý EZ Bot, rất hân hạnh được hỗ trợ chị.',
+    'Hi chị Lan! EZ Bot đây nè, hôm nay chị cần EZ Bot hỗ trợ gì không ạ?'
   ];
   R['quyen-han'] = () => {
-    $('#perm').innerHTML = `<thead><tr><th>Việc</th><th>Mây tự làm</th><th>Hỏi tôi trước</th><th>Không được làm</th></tr></thead><tbody>` +
+    $('#perm').innerHTML = `<thead><tr><th>Việc</th><th>EZ Bot tự làm</th><th>Hỏi tôi trước</th><th>Không được làm</th></tr></thead><tbody>` +
       A.perms.map((p, i) => `<tr><td>${esc(p.x)}${p.limit ? `<span class="lim">tối đa <input class="inp" id="permLimit" value="10" inputmode="numeric" aria-label="Phần trăm tối đa">%</span>` : ''}${p.lock ? '<span class="lock">Luôn chuyển người</span>' : ''}</td>` +
         ['auto', 'ask', 'no'].map(k => `<td><input type="radio" name="perm${i}" value="${k}" data-perm="${i}" ${p.v === k ? 'checked' : ''} ${p.lock ? 'disabled' : ''} aria-label="${k}"></td>`).join('') + '</tr>').join('') + '</tbody>';
     $('#handoff').innerHTML = A.handoff.map(h => `<span class="hchip">${ic('hand')}${esc(h)}</span>`).join('');
@@ -228,23 +228,23 @@
   };
 
   /* ---------- Thử trợ lý ---------- */
-  const GREET = { f: 'ai', x: 'Dạ em chào chị Lan, em là Mây của Hương Spa. Em giúp gì được cho chị ạ?' };
+  const GREET = { f: 'ai', x: 'Dạ em chào chị Lan, em là EZ Bot của Hương Spa. Em giúp gì được cho chị ạ?' };
   function intent(text) {
     const n = norm(text);
     if (/\b(do|rat|ngua|sung|di ung|phan ung|bong|rat qua)\b/.test(n)) return {
       steps: [['Hiểu ý: khách báo phản ứng sau dịch vụ', ''], ['Tra hồ sơ: hôm qua làm Trị nám Laser với KTV Hương Lan', ''], ['Kiểm tra quy tắc: thuộc nhóm "luôn chuyển cho người", không tự tư vấn y khoa', 'warn'], ['Báo KTV Hương Lan và Quản lý Diệp, trả lời trấn an theo hướng dẫn chuẩn', 'ok']],
       reply: 'Dạ em rất tiếc chị đang khó chịu ạ. Chị chườm mát nhẹ và tạm ngưng các sản phẩm treatment giúp em nhé. Em đã báo chị Hương Lan, chị ấy sẽ gọi cho chị trong vài phút ạ.' };
     if (/giam|khuyen mai|uu dai|bot|20%|20 phan tram/.test(n)) return {
-      steps: [['Hiểu ý: khách xin giảm giá', ''], ['Kiểm tra quyền hạn: Mây được tặng tối đa 10%', ''], ['20% vượt quyền: gửi yêu cầu duyệt cho Quản lý Diệp', 'warn'], ['Trả lời khách: hẹn báo lại, không hứa trước', 'ok']],
+      steps: [['Hiểu ý: khách xin giảm giá', ''], ['Kiểm tra quyền hạn: EZ Bot được tặng tối đa 10%', ''], ['20% vượt quyền: gửi yêu cầu duyệt cho Quản lý Diệp', 'warn'], ['Trả lời khách: hẹn báo lại, không hứa trước', 'ok']],
       reply: 'Dạ em hiểu ạ, chị là khách quen của bên em. Mức em được tặng ngay là 10%, em xin phép hỏi quản lý thêm cho chị và báo lại trong 15 phút nhé!' };
     if (/may buoi|con bao nhieu buoi|con may|het han|goi cua/.test(n)) return {
-      steps: [['Hiểu ý: hỏi số buổi còn lại', ''], ['Tra gói trong EZS: Trị nám Laser 10 buổi, còn 6 buổi, hạn 31/12/2026', ''], ['Tra lịch: buổi 5 dự kiến 05/12 08:30 với KTV Hương Lan', ''], ['Quyền "Mây tự làm": trả lời và gợi ý giữ lịch', 'ok']],
+      steps: [['Hiểu ý: hỏi số buổi còn lại', ''], ['Tra gói trong EZS: Trị nám Laser 10 buổi, còn 6 buổi, hạn 31/12/2026', ''], ['Tra lịch: buổi 5 dự kiến 05/12 08:30 với KTV Hương Lan', ''], ['Quyền "EZ Bot tự làm": trả lời và gợi ý giữ lịch', 'ok']],
       reply: 'Dạ gói Trị nám Laser của chị còn 6 buổi, hạn đến 31/12/2026 ạ. Buổi 5 dự kiến 08:30 thứ Sáu 05/12 với chị Hương Lan. Em giữ nguyên lịch này cho chị nhé?', btns: ['Giữ nguyên', 'Đổi giờ khác'] };
     if (/^(19:00|20:00)$/.test(text.trim())) return {
       steps: [['Hiểu ý: chọn giờ ' + text.trim(), ''], ['Đặt lịch trong EZS: Massage body · KTV Tuệ Minh', 'ok'], ['Lên lịch nhắc trước 1 tiếng', 'ok']],
       reply: `Em đã giữ ${text.trim()} tối nay với chị Tuệ Minh cho chị rồi ạ. Em sẽ nhắn nhắc trước 1 tiếng nha chị!` };
     if (/dat lich|massage|toi nay|lich trong|con lich|book|giu cho|doi gio/.test(n)) return {
-      steps: [['Hiểu ý: muốn đặt hoặc đổi lịch', ''], ['Kiểm tra lịch trống tối nay: 19:00 và 20:00', ''], ['Đọc ghi chú khách: thích lực nhẹ, dị ứng tinh dầu sả', ''], ['Quyền "Mây tự làm": đề xuất giờ và KTV phù hợp', 'ok']],
+      steps: [['Hiểu ý: muốn đặt hoặc đổi lịch', ''], ['Kiểm tra lịch trống tối nay: 19:00 và 20:00', ''], ['Đọc ghi chú khách: thích lực nhẹ, dị ứng tinh dầu sả', ''], ['Quyền "EZ Bot tự làm": đề xuất giờ và KTV phù hợp', 'ok']],
       reply: 'Dạ tối nay bên em còn 19:00 và 20:00 ạ. Chị thích lực nhẹ nên em xếp chị Tuệ Minh cho chị, và dặn không dùng tinh dầu sả nhé. Chị chọn giờ nào ạ?', btns: ['19:00', '20:00'] };
     if (/gia|bao nhieu tien|bao nhieu|triet/.test(n)) return {
       steps: [['Hiểu ý: hỏi giá dịch vụ', ''], ['Tra bảng giá: Triệt lông nách 1,200,000 / gói 10 buổi, bảo hành 2 năm', ''], ['Bài học từ Lễ tân Ngọc: nói rõ giá đã gồm bảo hành', 'ok'], ['Gợi ý thêm phù hợp với khách đang có gói', 'ok']],
@@ -256,7 +256,7 @@
       steps: [['Hiểu ý: chào hỏi', ''], ['Nhận ra khách quen: Nguyễn Thị Lan', 'ok']],
       reply: 'Dạ em chào chị Lan ạ! Lâu rồi không thấy chị nhắn. Em giúp gì được cho chị ạ?' };
     return {
-      steps: [['Hiểu ý: chưa rõ khách muốn gì', 'warn'], ['Độ chắc chắn thấp: hỏi lại khách', ''], ['Ghi vào "Câu Mây chưa trả lời được" để bạn bổ sung', 'ok']],
+      steps: [['Hiểu ý: chưa rõ khách muốn gì', 'warn'], ['Độ chắc chắn thấp: hỏi lại khách', ''], ['Ghi vào "Câu EZ Bot chưa trả lời được" để bạn bổ sung', 'ok']],
       reply: 'Dạ chị nói rõ hơn giúp em được không ạ? Hoặc em nhờ nhân viên gọi lại cho chị nhé.' };
   }
   function renderTest(typing) {
@@ -292,7 +292,7 @@
   /* ---------- Trạng thái tạm dừng ---------- */
   function applyPause() {
     $('#master').checked = !st.paused;
-    $('#masterTxt').textContent = st.paused ? 'Mây đang tạm nghỉ' : 'Mây đang làm việc';
+    $('#masterTxt').textContent = st.paused ? 'EZ Bot đang tạm nghỉ' : 'EZ Bot đang làm việc';
     $('#masterBox').classList.toggle('off', st.paused);
     $('.agent-hero').classList.toggle('paused-agent', st.paused);
     $('#heroSub').textContent = st.paused
@@ -309,7 +309,7 @@
     if (d.ask) { $('#askInput').value = d.ask; answer(d.ask); return; }
     if (d.ansok) { toast(d.ansok); return; }
     const Pp = id => A.proposals.find(p => p.id === id);
-    if (d.pok) { Pp(d.pok).res = 'ok'; toast('Mây sẽ bắt đầu lúc 14:00'); renderProposals(); return; }
+    if (d.pok) { Pp(d.pok).res = 'ok'; toast('EZ Bot sẽ bắt đầu lúc 14:00'); renderProposals(); return; }
     if (d.pskip) { Pp(d.pskip).res = 'skip'; renderProposals(); return; }
     if (d.pundo) { Pp(d.pundo).res = null; renderProposals(); return; }
     if (d.tab) { st.tab = d.tab; const l = A.convs.filter(TABS.find(x => x.id === d.tab).f); if (l.length && !l.some(c => c.id === st.conv)) st.conv = l[0].id; R['hoi-thoai'](); return; }
@@ -322,7 +322,7 @@
     if (d.take !== undefined) {
       const c = curConv();
       c.status = 'staff';
-      c.msgs.push({ f: 'act', i: 'hand', x: `Bạn đã tiếp quản lúc ${nowStr()}. Mây tạm dừng trả lời khách này` });
+      c.msgs.push({ f: 'act', i: 'hand', x: `Bạn đã tiếp quản lúc ${nowStr()}. EZ Bot tạm dừng trả lời khách này` });
       route();
       const inp = $('#staffMsg'); if (inp) inp.focus();
       return;
@@ -330,8 +330,8 @@
     if (d.back !== undefined) {
       const c = curConv();
       c.status = 'ai';
-      c.msgs.push({ f: 'act', i: 'check', x: 'Đã trả lại cho Mây. Mây đọc lại tin của bạn để trả lời tiếp cho nhất quán', ok: true });
-      toast('Mây tiếp tục trò chuyện với khách');
+      c.msgs.push({ f: 'act', i: 'check', x: 'Đã trả lại cho EZ Bot. EZ Bot đọc lại tin của bạn để trả lời tiếp cho nhất quán', ok: true });
+      toast('EZ Bot tiếp tục trò chuyện với khách');
       route();
       return;
     }
@@ -346,7 +346,7 @@
         ? 'Dạ quản lý bên em gửi lời cảm ơn chị đã gắn bó ạ. Mức tốt nhất em dành cho chị là 10%, em tặng thêm chị 1 buổi gội thảo dược nhé. Chị muốn em làm thủ tục gia hạn luôn không ạ?'
         : `Dạ quản lý đồng ý giảm ${pct} cho chị khi gia hạn gói 20 buổi rồi ạ! Chị muốn em làm thủ tục luôn không ạ?` });
       c.status = 'ai';
-      toast('Mây đã báo lại cho khách');
+      toast('EZ Bot đã báo lại cho khách');
       route();
       return;
     }
@@ -357,11 +357,11 @@
       R['muc-tieu']();
       return;
     }
-    if (d.gmode) { A.goals.find(x => x.id === d.g).mode = d.gmode; R['muc-tieu'](); toast(d.gmode === 'auto' ? 'Mây sẽ tự làm cho mục tiêu này' : 'Mây sẽ hỏi bạn trước khi làm'); return; }
+    if (d.gmode) { A.goals.find(x => x.id === d.g).mode = d.gmode; R['muc-tieu'](); toast(d.gmode === 'auto' ? 'EZ Bot sẽ tự làm cho mục tiêu này' : 'EZ Bot sẽ hỏi bạn trước khi làm'); return; }
     if (d.tone) { st.tone = +d.tone; R['quyen-han'](); return; }
-    if (t.id === 'savePerm') { toast('Đã lưu quyền hạn của Mây'); return; }
+    if (t.id === 'savePerm') { toast('Đã lưu quyền hạn của EZ Bot'); return; }
     if (d.tsend) { sendTest(d.tsend); return; }
-    if (t.id === 'testReset') { st.test = [{ ...GREET }]; $('#think').innerHTML = '<li class="muted">Nhắn thử một câu để xem Mây suy nghĩ</li>'; renderTest(); }
+    if (t.id === 'testReset') { st.test = [{ ...GREET }]; $('#think').innerHTML = '<li class="muted">Nhắn thử một câu để xem EZ Bot suy nghĩ</li>'; renderTest(); }
   });
 
   document.addEventListener('submit', e => {
@@ -384,7 +384,7 @@
       A.lessons.unshift({ x: v, by: 'Bạn dạy · vừa xong' });
       i.value = '';
       R['kien-thuc']();
-      toast('Mây đã ghi nhớ bài học mới');
+      toast('EZ Bot đã ghi nhớ bài học mới');
       return;
     }
     if (f.dataset.unk) {
@@ -394,13 +394,13 @@
       A.unknown = A.unknown.filter(x => x !== u);
       A.lessons.unshift({ x: `Khách hỏi “${u.q}” → ${v}`, by: 'Bạn trả lời · vừa xong' });
       route();
-      toast('Mây đã học câu trả lời này');
+      toast('EZ Bot đã học câu trả lời này');
     }
   });
 
   document.addEventListener('change', e => {
     const t = e.target;
-    if (t.id === 'master') { st.paused = !t.checked; applyPause(); toast(st.paused ? 'Mây tạm nghỉ, tin nhắn chuyển cho nhân viên' : 'Mây đã quay lại làm việc'); return; }
+    if (t.id === 'master') { st.paused = !t.checked; applyPause(); toast(st.paused ? 'EZ Bot tạm nghỉ, tin nhắn chuyển cho nhân viên' : 'EZ Bot đã quay lại làm việc'); return; }
     if (t.dataset.goal) { const g = A.goals.find(x => x.id === t.dataset.goal); g.on = t.checked; R['muc-tieu'](); toast(`${g.on ? 'Đã bật' : 'Đã tắt'} mục tiêu "${g.name}"`); return; }
     if (t.dataset.perm) { A.perms[+t.dataset.perm].v = t.value; }
   });

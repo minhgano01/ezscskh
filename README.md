@@ -70,3 +70,18 @@ Các trường `base`, `w` và `stat` trong `data.js` chỉ dùng để minh h�
    - Áp dụng giới hạn chống làm phiền và thứ tự ưu tiên
    - Gửi qua Zalo ZNS (dự phòng SMS), tạo việc hoặc tin chờ duyệt
 3. Lưu đồng ý nhận tin và danh sách khách từ chối nhận tin, theo quy định bảo vệ dữ liệu cá nhân.
+
+## Bản AI Agent (`agent.html`)
+
+Giao diện song song để hình dung khi dùng trợ lý AI **EZ Bot** thay cho bộ khung điều kiện. Hai trang chuyển qua lại bằng nút **Bản điều kiện / Bản AI Agent** ở góc trên.
+
+| Màn hình | Nội dung |
+|---|---|
+| **Trung tâm** | Hỏi hoặc giao việc cho EZ Bot bằng câu bình thường; EZ Bot đề xuất việc cần làm; hoạt động trực tiếp |
+| **Hội thoại** | Hộp thư các cuộc trò chuyện; hiện các bước EZ Bot đã làm; tiếp quản / trả lại; duyệt yêu cầu vượt quyền |
+| **Mục tiêu chăm sóc** | Đặt mục tiêu thay cho kịch bản, chọn "EZ Bot tự làm" hoặc "Hỏi tôi trước" |
+| **Kiến thức** | Nguồn dữ liệu, câu EZ Bot chưa trả lời được, bài học từ nhân viên |
+| **Quyền hạn** | Việc được tự làm / hỏi trước / không được làm; tình huống luôn chuyển cho người; giọng nói |
+| **Thử trợ lý** | Đóng vai khách nhắn thử và xem các bước EZ Bot suy nghĩ |
+
+Trong bản này EZ Bot trả lời theo kịch bản mẫu (`assets/js/agent.js`, hàm `intent`), chưa kết nối AI thật. Dữ liệu mẫu nằm trong `assets/js/agent-data.js`.
