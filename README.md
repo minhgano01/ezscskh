@@ -10,6 +10,29 @@ Chưa dùng AI. Trang được làm độc lập để sau này nhúng vào CRM.
 
 Mở trực tiếp file `index.html` bằng trình duyệt. Không cần cài đặt gì.
 
+## Trung tâm CSKH (`index.html`)
+
+Màn hình mở đầu chỉ có **một nút "Trung tâm CSKH"** ở giữa, viền gradient chuyển động (xanh dương → xanh trời → xanh ngọc).
+Bấm vào thì **8 nút phòng ban** tỏa ra xung quanh, mỗi nút có số việc đang chờ:
+
+| Phòng ban | Phụ trách | Nhóm kịch bản |
+|---|---|---|
+| Lễ tân & lịch hẹn | Nhắc lịch, xác nhận, giảm bỏ hẹn | Sắp đến hẹn |
+| Chăm sóc sau dịch vụ | Hỏi thăm, phát hiện phản ứng | Vừa làm dịch vụ |
+| Liệu trình & gói | Nhắc buổi tiếp, gói sắp hết, gia hạn | Đang theo liệu trình, Sắp hết gói |
+| Giữ chân khách | Khách mới, lâu chưa quay lại, sinh nhật | Khách mới, Lâu chưa quay lại, Dịp đặc biệt |
+| Phản hồi & khiếu nại | Đánh giá, khách chưa hài lòng | Đánh giá & khiếu nại |
+| Thu ngân & bán hàng | Công nợ, đặt cọc, mua lại sản phẩm | Mua lại & công nợ |
+| Báo cáo | Kết quả 30 ngày, tin gửi gần đây | |
+| Cài đặt chung | Mở trang cài đặt trong Bảng quản lý | |
+
+Bấm một phòng ban sẽ mở bảng chi tiết gồm: việc cần xử lý hôm nay (đánh dấu kết quả), tin chờ duyệt, và các kịch bản tự động của phòng ban (bật/tắt).
+Trên màn hình nhỏ, các phòng ban xếp thành lưới 2 cột.
+
+Danh sách phòng ban khai báo ở đầu file `assets/js/hub.js` (biến `DEPTS`).
+
+## Bảng quản lý chi tiết (`quan-ly.html`)
+
 ## Các màn hình
 
 | Màn hình | Nội dung |
@@ -25,10 +48,13 @@ Mở trực tiếp file `index.html` bằng trình duyệt. Không cần cài đ
 ## Cấu trúc thư mục
 
 ```
-index.html            Khung trang
-assets/css/cskh.css   Giao diện (màu theo style EZS, hỗ trợ màn hình điện thoại và chế độ tối)
+index.html            Trung tâm CSKH (màn hình một nút, các phòng ban)
+quan-ly.html          Bảng quản lý chi tiết
+assets/css/cskh.css   Giao diện chung (màu theo style EZS, hỗ trợ điện thoại và chế độ tối)
+assets/css/hub.css    Hiệu ứng gradient và bố cục của Trung tâm
 assets/js/data.js     Dữ liệu mẫu: kịch bản, khách, việc, tin chờ duyệt, nhật ký
-assets/js/app.js      Logic tương tác (JavaScript thuần, không thư viện)
+assets/js/hub.js      Logic Trung tâm CSKH
+assets/js/app.js      Logic Bảng quản lý (JavaScript thuần, không thư viện)
 ```
 
 ## Cấu trúc một kịch bản (để đội lập trình làm backend)
@@ -70,18 +96,3 @@ Các trường `base`, `w` và `stat` trong `data.js` chỉ dùng để minh h�
    - Áp dụng giới hạn chống làm phiền và thứ tự ưu tiên
    - Gửi qua Zalo ZNS (dự phòng SMS), tạo việc hoặc tin chờ duyệt
 3. Lưu đồng ý nhận tin và danh sách khách từ chối nhận tin, theo quy định bảo vệ dữ liệu cá nhân.
-
-## Bản AI Agent (`agent.html`)
-
-Giao diện song song để hình dung khi dùng trợ lý AI **EZ Bot** thay cho bộ khung điều kiện. Hai trang chuyển qua lại bằng nút **Bản điều kiện / Bản AI Agent** ở góc trên.
-
-| Màn hình | Nội dung |
-|---|---|
-| **Trung tâm** | Hỏi hoặc giao việc cho EZ Bot bằng câu bình thường; EZ Bot đề xuất việc cần làm; hoạt động trực tiếp |
-| **Hội thoại** | Hộp thư các cuộc trò chuyện; hiện các bước EZ Bot đã làm; tiếp quản / trả lại; duyệt yêu cầu vượt quyền |
-| **Mục tiêu chăm sóc** | Đặt mục tiêu thay cho kịch bản, chọn "EZ Bot tự làm" hoặc "Hỏi tôi trước" |
-| **Kiến thức** | Nguồn dữ liệu, câu EZ Bot chưa trả lời được, bài học từ nhân viên |
-| **Quyền hạn** | Việc được tự làm / hỏi trước / không được làm; tình huống luôn chuyển cho người; giọng nói |
-| **Thử trợ lý** | Đóng vai khách nhắn thử và xem các bước EZ Bot suy nghĩ |
-
-Trong bản này EZ Bot trả lời theo kịch bản mẫu (`assets/js/agent.js`, hàm `intent`), chưa kết nối AI thật. Dữ liệu mẫu nằm trong `assets/js/agent-data.js`.

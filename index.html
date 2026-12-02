@@ -3,184 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EZS CSKH tự động</title>
+<title>Trung tâm CSKH</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/cskh.css">
+<link rel="stylesheet" href="assets/css/hub.css">
 </head>
-<body>
-<header class="top">
-  <div class="brand">
-    <nav class="verswitch" aria-label="Chọn phiên bản">
-      <a href="index.html" class="on" aria-current="page">Bản điều kiện</a>
-      <a href="agent.html">Bản AI Agent</a>
-    </nav>
-  </div>
-</header>
+<body class="hub">
+<div class="aura" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
-<div class="shell">
-  <nav class="side" id="side" aria-label="Chức năng CSKH"></nav>
-
-  <main class="main">
-    <div class="paused" id="paused" hidden>
-      <span>Đã tạm dừng toàn bộ tin nhắn tự động. Danh sách việc cho nhân viên vẫn hoạt động.</span>
-      <button class="btn dark sm" id="resume" type="button">Bật lại</button>
+<div class="stage" id="stage">
+  <div class="hub-top" id="hubTop">
+    <div>
+      <b>Thứ Tư, 02/12/2026</b>
+      <span id="todayLine">Hôm nay</span>
     </div>
+    <a class="btn ghost sm" href="quan-ly.html">Bảng quản lý chi tiết</a>
+  </div>
 
-    <!-- TỔNG QUAN -->
-    <section class="view" id="v-tong-quan">
-      <div class="vhead">
-        <div>
-          <h1>Tổng quan hôm nay</h1>
-          <p class="sub" id="ovSub">Thứ Tư, 02/12/2026</p>
-        </div>
-        <label class="master" id="masterBox">
-          <span id="masterTxt">Đang tự động chăm sóc</span>
-          <input type="checkbox" class="sw" id="master" checked aria-label="Bật hoặc tạm dừng toàn bộ">
-        </label>
-      </div>
-      <div class="kpis" id="kpis"></div>
-      <div class="card">
-        <div class="card-h">
-          <h2>Hành trình khách hàng</h2>
-          <p>Bấm vào từng chặng để xem khách đang ở đó và hệ thống sẽ tự làm gì</p>
-        </div>
-        <div class="track" id="track"></div>
-        <div class="stage-detail" id="stageDetail"></div>
-      </div>
-      <div class="grid2">
-        <div class="card"><div class="card-h"><h2>Cần xử lý ngay</h2><p>Những việc hệ thống không tự làm thay được</p></div><div id="urgent"></div></div>
-        <div class="card"><div class="card-h"><h2>Lịch gửi hôm nay</h2><p>Bây giờ là 11:20</p></div><ol class="timeline" id="timeline"></ol></div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Kết quả 30 ngày gần nhất</h2><p>So với 30 ngày trước khi bật CSKH tự động</p></div>
-        <div class="results" id="results"></div>
-      </div>
-      <p class="note">Toàn bộ khách hàng và số liệu trên trang là dữ liệu mẫu để minh họa.</p>
-    </section>
+  <svg class="links" id="links" aria-hidden="true"></svg>
 
-    <!-- KỊCH BẢN -->
-    <section class="view" id="v-kich-ban" hidden>
-      <div class="vhead">
-        <div>
-          <h1>Kịch bản tự động</h1>
-          <p class="sub">Bộ mẫu <b>Spa chăm sóc da &amp; body</b>, soạn sẵn từ kinh nghiệm vận hành spa. Bật, tắt hoặc chỉnh con số cho hợp với spa của bạn.</p>
-        </div>
-        <button class="btn primary" id="newRule" type="button">+ Tạo kịch bản</button>
-      </div>
-      <div class="filters">
-        <div class="chips" id="chips"></div>
-        <label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="Tìm kịch bản" aria-label="Tìm kịch bản"></label>
-      </div>
-      <div class="rules" id="rules"></div>
-    </section>
+  <button class="core" id="core" type="button" aria-expanded="false" aria-controls="orbit">
+    <span class="core-glow"></span>
+    <span class="core-ring"></span>
+    <span class="core-in">
+      <svg class="spark" viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".55" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>
+        <path fill="url(#sg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/>
+      </svg>
+      <b>Trung tâm CSKH</b>
+      <small id="coreSub">Bấm để mở</small>
+    </span>
+  </button>
 
-    <!-- VIỆC HÔM NAY -->
-    <section class="view" id="v-viec-hom-nay" hidden>
-      <div class="vhead">
-        <div>
-          <h1>Việc cần làm hôm nay</h1>
-          <p class="sub">Hệ thống tự lập danh sách khách cần gọi, kèm lý do và gợi ý nên nói gì.</p>
-        </div>
-        <select id="staffSel" aria-label="Lọc theo nhân viên"></select>
-      </div>
-      <div class="prog" id="taskProg"></div>
-      <div class="list" id="tasks"></div>
-    </section>
-
-    <!-- CHỜ DUYỆT -->
-    <section class="view" id="v-cho-duyet" hidden>
-      <div class="vhead">
-        <div>
-          <h1>Tin chờ duyệt</h1>
-          <p class="sub">Tin có ưu đãi, gia hạn hoặc công nợ được giữ lại để bạn xem trước. Chỉ gửi khi bạn bấm duyệt.</p>
-        </div>
-        <button class="btn teal" id="apprAll" type="button">Duyệt tất cả</button>
-      </div>
-      <div class="list" id="approvals"></div>
-    </section>
-
-    <!-- NHẬT KÝ -->
-    <section class="view" id="v-nhat-ky" hidden>
-      <div class="vhead">
-        <div>
-          <h1>Nhật ký gửi tin</h1>
-          <p class="sub">Mọi tin hệ thống đã gửi và phản hồi của khách.</p>
-        </div>
-        <select id="logF" aria-label="Lọc trạng thái">
-          <option value="all">Tất cả trạng thái</option>
-          <option value="reply">Khách đã trả lời</option>
-          <option value="seen">Đã xem</option>
-          <option value="sent">Đã gửi</option>
-          <option value="err">Có lỗi</option>
-        </select>
-      </div>
-      <div class="card flush">
-        <div class="scroll">
-          <table class="stack">
-            <thead><tr><th>Giờ</th><th>Khách</th><th>Kịch bản</th><th>Kênh</th><th>Trạng thái</th><th>Khách phản hồi</th></tr></thead>
-            <tbody id="logBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- CÀI ĐẶT -->
-    <section class="view" id="v-cai-dat" hidden>
-      <div class="vhead">
-        <div>
-          <h1>Cài đặt chung</h1>
-          <p class="sub">Áp dụng cho tất cả kịch bản.</p>
-        </div>
-        <button class="btn primary" id="saveSet" type="button">Lưu cài đặt</button>
-      </div>
-      <div class="set-grid">
-        <div class="card">
-          <div class="card-h"><h2>Cách xưng hô với khách</h2></div>
-          <label class="field"><span>Tên hiển thị khi nhắn tin</span><input class="inp" id="setName" value="Hương Spa"></label>
-          <label class="field"><span>Xưng hô</span>
-            <select id="setCall"><option>Em – chị/anh (thân mật)</option><option>Spa – quý khách (trang trọng)</option><option>Mình – bạn (trẻ trung)</option></select>
-          </label>
-          <label class="field"><span>Lời ký cuối tin</span><input class="inp" id="setSign" value="Hương Spa – 0243 555 0188"></label>
-        </div>
-        <div class="card">
-          <div class="card-h"><h2>Không làm phiền khách</h2></div>
-          <div class="field"><span>Giờ yên lặng (không gửi tin)</span>
-            <div class="row">Từ <input type="time" id="qFrom" value="21:00"> đến <input type="time" id="qTo" value="08:00"></div>
-          </div>
-          <div class="field"><span>Tin khuyến mãi tối đa mỗi khách</span>
-            <div class="row"><span class="stepper"><button type="button" data-sstep="-1" data-t="maxWeek" aria-label="Giảm">−</button><output id="maxWeek">2</output><span class="u">tin/tuần</span><button type="button" data-sstep="1" data-t="maxWeek" aria-label="Tăng">+</button></span></div>
-          </div>
-          <div class="field"><span>Tổng số tin tối đa mỗi khách</span>
-            <div class="row"><span class="stepper"><button type="button" data-sstep="-1" data-t="maxDay" aria-label="Giảm">−</button><output id="maxDay">1</output><span class="u">tin/ngày</span><button type="button" data-sstep="1" data-t="maxDay" aria-label="Tăng">+</button></span></div>
-          </div>
-          <p class="muted small">Khách đã bấm “Không nhận tin”: <b>12 khách</b>, hệ thống tự bỏ qua.</p>
-        </div>
-        <div class="card">
-          <div class="card-h"><h2>Thứ tự ưu tiên khi trùng</h2><p>Nếu cùng ngày một khách đủ điều kiện nhiều kịch bản, chỉ gửi tin có thứ tự cao hơn</p></div>
-          <ol class="prio" id="prio"></ol>
-        </div>
-        <div class="card">
-          <div class="card-h"><h2>Kênh gửi và cảnh báo</h2></div>
-          <label class="line"><span><b>Zalo OA / ZNS</b><small>Kênh chính, có nút bấm cho khách</small></span><input type="checkbox" class="sw" checked></label>
-          <label class="line"><span><b>SMS dự phòng</b><small>Gửi SMS khi khách không dùng Zalo hoặc Zalo lỗi</small></span><input type="checkbox" class="sw" checked></label>
-          <div class="usage"><span class="muted small">Tin đã dùng tháng này: <b>3,240 / 5,000</b></span><span class="bar"><i style="width:65%"></i></span></div>
-          <div class="field"><span>Người nhận cảnh báo khẩn</span>
-            <div class="row"><span class="pill s-next">Quản lý Diệp</span><span class="pill s-next">KTV phụ trách khách</span><button class="btn ghost sm" type="button">+ Thêm</button></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+  <div class="orbit" id="orbit" role="group" aria-label="Các phòng ban"></div>
 </div>
 
-<div class="drawer-bg" id="drawerBg" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-label="Sửa kịch bản"></aside>
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<section class="sheet" id="sheet" hidden aria-label="Chi tiết phòng ban"></section>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/hub.js"></script>
 </body>
 </html>

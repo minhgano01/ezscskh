@@ -58,12 +58,9 @@ a{color:var(--blue)}
 .me small{color:var(--muted);font-size:13px}
 .av{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--soft);color:var(--muted);font-weight:600;font-size:14px;flex:none}
 
-/* Chuyển phiên bản */
-.verswitch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
-.verswitch a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
-.verswitch a:hover{color:var(--ink)}
-.verswitch a.on{background:var(--card);color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
-
+/* Quay về Trung tâm */
+.backhub{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--blue);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+.backhub:hover{background:var(--blue-soft)}
 /* Shell */
 .shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;max-width:1520px;margin:0 auto;padding:20px max(16px,1.5vw,env(safe-area-inset-right,0px)) 48px max(16px,1.5vw,env(safe-area-inset-left,0px))}
 .side{position:sticky;top:84px;align-self:start;display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -359,7 +356,6 @@ textarea{width:100%;min-height:140px;resize:vertical;line-height:1.55}
   .modes{grid-template-columns:minmax(0,1fr)}
   .me>span:last-child{display:none}
   .search{min-width:0;width:100%}
-  .verswitch a{padding:0 10px;font-size:13px}
   .branch{display:none}
 }
 @media (max-width:600px){
