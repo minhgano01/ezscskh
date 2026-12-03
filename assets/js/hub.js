@@ -195,7 +195,7 @@
         L.edges.push([cur.id, id, 'branch']);
         y += 84 + 12;
       });
-      L.bottom = y + 24;
+      L.bottom = y + 80;
     } else if (leaf) {
       L.panel = { left: pad, top: y, width: cw };
       L.edges.push([cur.id, 'panel', 'spine']);
@@ -275,7 +275,7 @@
       renderPanel(getNode(st.path[st.path.length - 1]));
       Object.assign(panel.style, { left: L.panel.left + 'px', top: L.panel.top + 'px', width: L.panel.width + 'px', maxHeight: L.panel.height ? L.panel.height + 'px' : 'none' });
       if (!wasShown) { panel.scrollTop = 0; void panel.offsetWidth; panel.classList.add('show'); }
-      if (mode === 'tree') L.bottom = L.panel.top + panel.offsetHeight + 32;
+      if (mode === 'tree') L.bottom = L.panel.top + panel.offsetHeight + 90;
     } else {
       panel.classList.remove('show');
     }

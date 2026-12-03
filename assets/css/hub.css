@@ -135,3 +135,39 @@ body.hub{overflow-x:clip}
   .node,.panel,.panel.show{transition-duration:.01s!important;transition-delay:0s!important}
   .edges path.grow{animation:none;stroke-dashoffset:0}
 }
+
+/* Nút chuyển phiên bản V1 / V2 ở góc dưới bên phải */
+.vswitch{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:3px;padding:3px;border:1.5px solid transparent;border-radius:14px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;box-shadow:0 10px 30px color-mix(in srgb,var(--g1) 22%,transparent)}
+.vswitch a{display:grid;place-items:center;min-width:52px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--muted);font-size:15px;font-weight:700;text-decoration:none}
+.vswitch a:hover{color:var(--ink)}
+.vswitch a.on{background:var(--grad);color:#fff}
+.vswitch small{display:block;margin-top:-2px;font-size:11px;font-weight:500;opacity:.9}
+
+/* Bổ sung cho V2 */
+.legend{display:flex;gap:6px;flex-wrap:wrap}
+.pn-head p .pill{margin-right:6px}
+.tip.ok{background:var(--green-soft)}
+.tip.ok .ic{color:var(--green)}
+.fstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fstats div{padding:12px 14px;border-radius:14px;background:var(--soft)}
+.fstats b{display:block;font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.fstats span{font-size:13px;color:var(--muted)}
+.staffrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.staffrow:last-child{border-bottom:0}
+.staffrow .tx{flex:1}
+.staffrow .tx b{display:block;font-size:15px;margin-bottom:6px}
+.staffrow .bar i{background:var(--grad)}
+.staffrow .nums{text-align:right;font-size:14px;white-space:nowrap}
+.staffrow .nums small{color:var(--muted)}
+.camp{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.camp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.camp-h b{font-size:16px}
+.camp-prog{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.camp-prog .bar{height:8px}
+.camp-prog .bar i{background:var(--grad)}
+.warnrow{grid-template-columns:24px minmax(0,1fr) auto}
+.warnrow .ic{color:var(--amber)}
+@media (max-width:600px){
+  .fstats{grid-template-columns:minmax(0,1fr)}
+  .vswitch a{min-width:44px;padding:0 10px}
+}
