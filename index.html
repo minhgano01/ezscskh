@@ -11,39 +11,68 @@
 <link rel="stylesheet" href="assets/css/cskh.css">
 <link rel="stylesheet" href="assets/css/hub.css">
 </head>
-<body class="hub">
+<body class="hub" data-ver="v1">
 <div class="aura" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
 
-<div class="stage" id="stage">
-  <div class="hub-top" id="hubTop"></div>
-
-  <div class="layer" id="layer">
-    <svg class="edges" id="edges" aria-hidden="true"></svg>
-
-    <button class="node core" id="core" data-node="root" type="button" aria-label="Trung tâm CSKH">
+<!-- Bản V1 -->
+<div class="stage" data-ver="v1">
+  <div class="hub-top"></div>
+  <div class="layer">
+    <svg class="edges" aria-hidden="true"></svg>
+    <button class="node core" data-node="root" type="button" aria-label="Trung tâm CSKH">
       <span class="core-glow"></span>
       <span class="core-ring"></span>
       <span class="core-in">
         <svg class="spark" viewBox="0 0 24 24" aria-hidden="true">
-          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".55" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>
-          <path fill="url(#sg)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/>
+          <defs><linearGradient id="sg-v1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".55" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>
+          <path fill="url(#sg-v1)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/>
         </svg>
         <b>Trung tâm CSKH</b>
-        <small id="coreSub">Bấm để mở</small>
+        <small class="core-sub">Bấm để mở</small>
       </span>
       <span class="mlabel">Trung tâm CSKH</span>
     </button>
-
-    <section class="panel" id="panel" aria-live="polite"></section>
+    <section class="panel" aria-live="polite"></section>
   </div>
 </div>
+
+<!-- Bản V2: bám theo chức năng EZS -->
+<div class="stage" data-ver="v2" hidden>
+  <div class="hub-top"></div>
+  <div class="layer">
+    <svg class="edges" aria-hidden="true"></svg>
+    <button class="node core" data-node="root" type="button" aria-label="Trung tâm CSKH">
+      <span class="core-glow"></span>
+      <span class="core-ring"></span>
+      <span class="core-in">
+        <svg class="spark" viewBox="0 0 24 24" aria-hidden="true">
+          <defs><linearGradient id="sg-v2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".55" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>
+          <path fill="url(#sg-v2)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z"/>
+        </svg>
+        <b>Trung tâm CSKH</b>
+        <small class="core-sub">Bấm để mở</small>
+      </span>
+      <span class="mlabel">Trung tâm CSKH</span>
+    </button>
+    <section class="panel" aria-live="polite"></section>
+  </div>
+</div>
+
 <nav class="vswitch" aria-label="Chọn phiên bản giao diện">
-  <a href="index.html" class="on" aria-current="page">V1</a>
-  <a href="v2.html">V2</a>
+  <button type="button" data-ver="v1" class="on" aria-pressed="true">V1</button>
+  <button type="button" data-ver="v2" aria-pressed="false">V2</button>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="assets/js/data.js"></script>
+<script src="assets/js/data-v2.js"></script>
+<script>
+/* Chọn bản hiển thị trước khi vẽ: mở trang với #v2 để vào thẳng V2 */
+document.body.dataset.ver = location.hash === '#v2' ? 'v2' : 'v1';
+document.querySelectorAll('.stage').forEach(s => { s.hidden = s.dataset.ver !== document.body.dataset.ver; });
+</script>
 <script src="assets/js/hub.js"></script>
+<script src="assets/js/hub-v2.js"></script>
+<script src="assets/js/switch.js"></script>
 </body>
 </html>

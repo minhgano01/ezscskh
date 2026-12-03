@@ -2,7 +2,10 @@
    Mỗi nút là một phần tử cố định (theo id), chỉ đổi vị trí --x/--y nên chuyển động liền mạch. */
 {
   const D = window.CSKH_DATA;
-  const $ = (s, el = document) => el.querySelector(s);
+  const VER = 'v1';
+  const ROOT = document.querySelector(`.stage[data-ver="${VER}"]`);
+  const $ = (s, el = ROOT) => el.querySelector(s);
+  const active = () => document.body.dataset.ver === VER;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const initials = n => String(n).split(' ').filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase();
   const num = v => String(v).replace('.', ',');
@@ -92,12 +95,12 @@
   }
 
   const st = { open: false, path: ['root'] };
-  const stage = $('#stage'), layer = $('#layer'), svg = $('#edges'), panel = $('#panel');
-  const els = new Map([['root', $('#core')]]);
+  const stage = ROOT, layer = $('.layer'), svg = $('.edges'), panel = $('.panel');
+  const els = new Map([['root', $('.core')]]);
   let edges = [], edgeUntil = 0, mode = 'wide';
 
   function toast(msg) {
-    const t = $('#toast');
+    const t = document.getElementById('toast');
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toast.h);
@@ -167,7 +170,7 @@
     }
 
     /* Màn hình hẹp: nhánh chạy dọc như cây thư mục */
-    const pad = 16, top = $('#hubTop').offsetHeight + 20;
+    const pad = 16, top = $('.hub-top').offsetHeight + 20;
     if (n === 1) {
       put('root', { x: W / 2, y: top + 70, size: 140, small: true });
       const cols = W >= 520 ? 2 : 2, gap = 12, colW = (W - pad * 2 - gap) / cols, vert = colW < 230, h = vert ? 128 : 84;
@@ -225,7 +228,7 @@
     const L = computeLayout();
     stage.classList.toggle('open', st.open);
     stage.classList.toggle('tree', mode === 'tree');
-    document.body.classList.toggle('is-open', st.open);
+    if (active()) document.body.classList.toggle('is-open', st.open);
     renderTop();
 
     const seen = new Set();
@@ -236,7 +239,7 @@
       if (id === 'root') {
         el.style.setProperty('--size', p.size + 'px');
         el.classList.toggle('small', !!p.small);
-        $('#coreSub').textContent = st.open ? `${totalPending()} việc cần xử lý` : 'Bấm để mở';
+        $('.core-sub').textContent = st.open ? `${totalPending()} việc cần xử lý` : 'Bấm để mở';
       } else {
         const n = getNode(id), html = nodeHTML(n);
         if (el._html !== html) { el.innerHTML = html; el._html = html; }
@@ -290,11 +293,11 @@
   /* ---------- Đường nhánh: đọc vị trí thật của nút trong lúc chuyển động ---------- */
   const paths = new Map();
   function syncEdges(L) {
-    if (!svg.querySelector('#eg')) {
-      svg.innerHTML = '<defs><linearGradient id="eg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="900"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".5" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>';
+    if (!svg.querySelector('linearGradient')) {
+      svg.innerHTML = `<defs><linearGradient id="eg-${VER}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1400" y2="900"><stop offset="0" stop-color="#1E6FF1"/><stop offset=".5" stop-color="#22B8E6"/><stop offset="1" stop-color="#14B0A0"/></linearGradient></defs>`;
       paths.clear();
     }
-    const g = svg.querySelector('#eg');
+    const g = svg.querySelector('linearGradient');
     g.setAttribute('x2', L.W);
     g.setAttribute('y2', stage.offsetHeight || L.H);
     const keys = new Set(edges.map(e => e[0] + '>' + e[1]));
@@ -305,6 +308,7 @@
         const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         p.setAttribute('pathLength', '1');
         p.setAttribute('class', 'grow');
+        p.setAttribute('stroke', `url(#eg-${VER})`);
         svg.appendChild(p);
         paths.set(k, p);
       }
@@ -345,7 +349,7 @@
 
   /* ---------- Thanh trên cùng ---------- */
   function renderTop() {
-    const top = $('#hubTop');
+    const top = $('.hub-top');
     const right = `<div class="ht-r">${st.path.length > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}<a class="btn ghost sm" href="quan-ly.html">Bảng quản lý chi tiết</a></div>`;
     if (st.path.length === 1) {
       const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
@@ -433,6 +437,7 @@
   }
 
   document.addEventListener('click', e => {
+    if (!active()) return;
     const t = e.target.closest('button');
     if (!t) return;
     const d = t.dataset;
@@ -467,6 +472,7 @@
     }
   });
   document.addEventListener('change', e => {
+    if (!active()) return;
     const t = e.target;
     if (!t.dataset.toggle) return;
     const r = D.rules.find(x => x.id === t.dataset.toggle);
@@ -474,9 +480,11 @@
     toast(`${r.on ? 'Đã bật' : 'Đã tắt'} kịch bản "${r.name}"`);
     render();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') up(); });
+  document.addEventListener('keydown', e => { if (active() && e.key === 'Escape') up(); });
   let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 90); });
+  window.addEventListener('resize', () => { if (!active()) return; clearTimeout(rt); rt = setTimeout(render, 90); });
+  window.HUBS = window.HUBS || {};
+  window.HUBS[VER] = { render, isOpen: () => st.open };
 
   render();
 }

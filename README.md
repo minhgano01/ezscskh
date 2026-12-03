@@ -42,7 +42,7 @@ Cây chức năng khai báo trong `assets/js/hub.js` (biến `DEPTS` và hàm `g
 ## Trung tâm CSKH bản V2 (`v2.html`)
 
 Cùng cách điều hướng theo nhánh như V1, nhưng **bám sát chức năng EZS hiện có** (tham khảo huongdan.ezs.vn và ezs.vn).
-Nút **V1 | V2** ở góc dưới bên phải để chuyển qua lại giữa hai bản.
+Nút **V1 | V2** ở góc dưới bên phải để chuyển qua lại giữa hai bản. Hai bản nằm chung trang `index.html` và đổi tại chỗ (không chuyển trang); mở `index.html#v2` để vào thẳng V2.
 
 - **Nhãn cho từng kịch bản và chức năng:** *Có sẵn EZS* · *Nâng cấp* (EZS có nền tảng, bổ sung thêm) · *Mới* (đề xuất mới).
 - **Thuật ngữ EZS:** thẻ liệu trình, thẻ tiền, thẻ bảo hành, hồ sơ da, nhật ký khách hàng, cấp bậc, khách "không đến", Mục cần xử lý, lịch dự kiến buổi tiếp theo, báo cáo cảnh báo sớm.
@@ -53,7 +53,7 @@ Nút **V1 | V2** ở góc dưới bên phải để chuyển qua lại giữa ha
 - **Kịch bản thêm mới:** nhắc trước 1 giờ, lịch đặt online chưa xác nhận, nhắc buổi bảo hành, thẻ tiền sắp hết số dư, chúc mừng lên cấp bậc.
 - **Báo cáo** có thêm mục *Báo cáo cảnh báo sớm → đã chuyển thành việc CSKH*.
 
-File: `v2.html`, `assets/js/data-v2.js` (dữ liệu V2, dựng từ `data.js`), `assets/js/hub-v2.js`.
+File: `assets/js/data-v2.js` (dữ liệu V2, dựng từ `data.js`), `assets/js/hub-v2.js`, `assets/js/switch.js` (nút chuyển). `v2.html` chỉ chuyển hướng sang `index.html#v2`.
 
 ## Bảng quản lý chi tiết (`quan-ly.html`)
 
@@ -72,13 +72,14 @@ File: `v2.html`, `assets/js/data-v2.js` (dữ liệu V2, dựng từ `data.js`),
 ## Cấu trúc thư mục
 
 ```
-index.html            Trung tâm CSKH (màn hình một nút, các phòng ban)
+index.html            Trung tâm CSKH, chứa cả bản V1 và V2
 quan-ly.html          Bảng quản lý chi tiết
 assets/css/cskh.css   Giao diện chung (màu theo style EZS, hỗ trợ điện thoại và chế độ tối)
 assets/css/hub.css    Hiệu ứng gradient và bố cục của Trung tâm
 assets/js/data.js     Dữ liệu mẫu: kịch bản, khách, việc, tin chờ duyệt, nhật ký
 assets/js/hub.js      Logic Trung tâm CSKH (V1)
-v2.html               Trung tâm CSKH bản V2
+v2.html               Chuyển hướng sang index.html#v2
+assets/js/switch.js   Nút chuyển V1 / V2 trong cùng trang
 assets/js/data-v2.js  Dữ liệu mẫu V2
 assets/js/hub-v2.js   Logic Trung tâm CSKH (V2)
 assets/js/app.js      Logic Bảng quản lý (JavaScript thuần, không thư viện)

@@ -41,7 +41,7 @@ body.hub{overflow-x:clip}
 
 /* Đường nhánh */
 .edges{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}
-.edges path{fill:none;stroke:url(#eg);stroke-width:1.8;stroke-linecap:round;opacity:.6}
+.edges path{fill:none;stroke-width:1.8;stroke-linecap:round;opacity:.6}
 .edges path.grow{stroke-dasharray:1;stroke-dashoffset:1;animation:grow .9s var(--ease) .12s forwards}
 @keyframes grow{to{stroke-dashoffset:0}}
 
@@ -136,11 +136,12 @@ body.hub{overflow-x:clip}
   .edges path.grow{animation:none;stroke-dashoffset:0}
 }
 
-/* Nút chuyển phiên bản V1 / V2 ở góc dưới bên phải */
+/* Nút chuyển phiên bản V1 / V2 ở góc dưới bên phải (đổi tại chỗ, không chuyển trang) */
+.stage.no-anim .node,.stage.no-anim .panel,.stage.no-anim .hub-top{transition:none!important}
 .vswitch{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:3px;padding:3px;border:1.5px solid transparent;border-radius:14px;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;box-shadow:0 10px 30px color-mix(in srgb,var(--g1) 22%,transparent)}
-.vswitch a{display:grid;place-items:center;min-width:52px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--muted);font-size:15px;font-weight:700;text-decoration:none}
-.vswitch a:hover{color:var(--ink)}
-.vswitch a.on{background:var(--grad);color:#fff}
+.vswitch button{border:0;background:none;font:inherit;cursor:pointer;display:grid;place-items:center;min-width:52px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--muted);font-size:15px;font-weight:700;text-decoration:none}
+.vswitch button:hover{color:var(--ink)}
+.vswitch button.on{background:var(--grad);color:#fff}
 .vswitch small{display:block;margin-top:-2px;font-size:11px;font-weight:500;opacity:.9}
 
 /* Bổ sung cho V2 */
@@ -169,5 +170,5 @@ body.hub{overflow-x:clip}
 .warnrow .ic{color:var(--amber)}
 @media (max-width:600px){
   .fstats{grid-template-columns:minmax(0,1fr)}
-  .vswitch a{min-width:44px;padding:0 10px}
+  .vswitch button{border:0;background:none;font:inherit;cursor:pointer;min-width:44px;padding:0 10px}
 }
