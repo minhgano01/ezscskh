@@ -160,11 +160,11 @@
 
     /* Tag riêng: mỗi nhân viên có bộ tag của mình, gắn trên từng ticket. Khác với nhãn chung của khách. */
     const tg = (id, n, color) => ({ id, n, color }), tagSets = {
-      'Mai Anh': [tg('g1', 'Dễ chốt', COLORS[5]), tg('g2', 'Hay hỏi giá', COLORS[3]), tg('g3', 'Gọi sau 18:00', COLORS[2])],
-      'Ngọc Lan': [tg('g4', 'Đi cùng người nhà', COLORS[1]), tg('g5', 'Cần gửi ảnh', COLORS[6])], 'Hải Yến': [tg('g6', 'Đang so sánh giá', COLORS[7])], Administrator: []
+      'Mai Anh': [tg('g1', 'Dễ chốt', COLORS[5]), tg('g2', 'Hay hỏi giá', COLORS[3]), tg('g3', 'Gọi sau 18:00', COLORS[2]), tg('g7', 'Tiềm năng', COLORS[1])],
+      'Ngọc Lan': [tg('g4', 'Đi cùng người nhà', COLORS[1]), tg('g5', 'Cần gửi ảnh', COLORS[6]), tg('g8', 'Tiềm năng', COLORS[5])], 'Hải Yến': [tg('g6', 'Đang so sánh giá', COLORS[7])], Administrator: []
     };
     tickets.forEach(t => { t.tags = []; });
-    [['Hoàng Bích Ngọc', 'g3'], ['Hồ Ngọc Vy', 'g1'], ['Kiều Thanh Hằng', 'g1'], ['Kiều Thanh Hằng', 'g2'], ['Vũ Minh Châu', 'g4'], ['Vũ Minh Châu', 'g5'], ['Ngô Diệu Linh', 'g6']].forEach(([n, g]) => tickets.find(t => t.cust === cid(n)).tags.push(g));
+    [['Hoàng Bích Ngọc', 'g7'], ['Hoàng Bích Ngọc', 'g3'], ['Phạm Hồng Nhung', 'g7'], ['Đỗ Hải Yến', 'g8'], ['Hồ Ngọc Vy', 'g1'], ['Kiều Thanh Hằng', 'g1'], ['Kiều Thanh Hằng', 'g2'], ['Vũ Minh Châu', 'g4'], ['Vũ Minh Châu', 'g5'], ['Ngô Diệu Linh', 'g6']].forEach(([n, g]) => tickets.find(t => t.cust === cid(n)).tags.push(g));
 
     const S = { pipes, rules, custs, tickets, convs, tagSets };
 
