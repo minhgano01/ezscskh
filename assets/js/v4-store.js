@@ -58,6 +58,8 @@
     stage: { n: 'Chuyển ticket sang bước', p: 'stage' }, notify: { n: 'Báo cho', p: 'who', v: 'Người phụ trách' },
     wait: { n: 'Chờ', p: 'wait', v: { n: 1, u: 'giờ' } }
   };
+  /* Nhóm khách cần chăm sóc tự động của Page/Telesales: [mã, tên nhóm, mục tiêu chăm sóc, màu] */
+  const CARE = [['klh', 'Để lại thông tin, không liên hệ được', 'Tạo tương tác', COLORS[1]], ['kph', 'Đang tư vấn, khách không phản hồi', 'Khôi phục tư vấn', COLORS[2]], ['cdl', 'Đã tư vấn, chưa đặt lịch', 'Chốt lịch', COLORS[3]], ['cdn', 'Đã đặt lịch, chưa đến ngày hẹn', 'Nhắc lịch', COLORS[5]], ['kden', 'Đặt lịch không đến, không liên hệ được', 'Đặt lại lịch', COLORS[7]], ['huy', 'Hủy lịch, chưa đặt lại', 'Khôi phục lịch hẹn', COLORS[6]]].map(([id, n, goal, color]) => ({ id, n, goal, color }));
   const DEPTS = { chat: 'Chat đa kênh', page: 'Page/Telesales', spa: 'Tư vấn tại cơ sở', cskh: 'CSKH' };
   const WAIT = { phút: MIN, giờ: HOUR, ngày: DAY };
 
@@ -166,6 +168,7 @@
       'Ngọc Lan': [tg('g4', 'Đi cùng người nhà', COLORS[1]), tg('g5', 'Cần gửi ảnh', COLORS[6]), tg('g8', 'Tiềm năng', COLORS[5])], 'Hải Yến': [tg('g6', 'Đang so sánh giá', COLORS[7])], Administrator: []
     };
     tickets.forEach(t => { t.tags = []; });
+    [['Phạm Hồng Nhung', 'klh'], ['Hoàng Bích Ngọc', 'kph'], ['Kiều Thanh Hằng', 'cdl'], ['Bùi Thị Mai', 'cdn']].forEach(([n, k]) => { tickets.find(t => t.cust === cid(n)).care = k; });
     [['Hoàng Bích Ngọc', 'g7'], ['Hoàng Bích Ngọc', 'g3'], ['Phạm Hồng Nhung', 'g7'], ['Đỗ Hải Yến', 'g8'], ['Hồ Ngọc Vy', 'g1'], ['Kiều Thanh Hằng', 'g1'], ['Kiều Thanh Hằng', 'g2'], ['Vũ Minh Châu', 'g4'], ['Vũ Minh Châu', 'g5'], ['Ngô Diệu Linh', 'g6']].forEach(([n, g]) => tickets.find(t => t.cust === cid(n)).tags.push(g));
 
     const S = { pipes, rules, custs, tickets, convs, tagSets };
@@ -307,6 +310,8 @@
       const gone = S.tagSets[who].filter(g => !L.some(x => x.id === g.id)).map(g => g.id); tickets.forEach(t => { t.tags = t.tags.filter(x => !gone.includes(x)); }); S.tagSets[who] = L;
     }
     function addTag(who, n, tid) { const L = S.tagSets[who], g = { id: uid('g'), n, color: COLORS[(L.length + 1) % COLORS.length] }; saveTags(who, [...L, g]); if (tid) get.ticket(tid).tags.push(g.id); return g; }
+    /* mỗi ticket thuộc tối đa một nhóm chăm sóc; chọn lại nhóm đang có thì bỏ */
+    function setCare(tid, id, who = 'Administrator') { const t = get.ticket(tid); t.care = t.care === id ? '' : id; t.log.push({ t: now(), k: 'care', x: t.care ? `Xếp nhóm chăm sóc: ${CARE.find(g => g.id === id).n}` : 'Bỏ nhóm chăm sóc', who }); return t; }
     function toggleTag(tid, id) { const T = get.ticket(tid).tags, i = T.indexOf(id); if (i < 0) T.push(id); else T.splice(i, 1); }
 
     /* ---------- Cài đặt ---------- */
@@ -333,8 +338,8 @@
     function removeRule(id) { const i = S.rules.findIndex(x => x.id === id); return S.rules.splice(i, 1)[0]; }
     const blankRule = () => ({ id: uid('r'), n: 'Kịch bản mới', on: false, runs: 0, tr: { k: 'newmsg' }, ifs: [], acts: [{ k: 'msg', v: ACTS.msg.v }] });
 
-    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
+    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, setCare, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
   }
 
-  g.V4 = { createStore, V4Error, CHANNELS, PAGES, BRANCHES, SOURCES, STAFF, TAGS, SERVICES, CALLS, COLORS, REQS, QUICK, TRIGGERS, CONDS, HOURS, ACTS, DEPTS, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
+  g.V4 = { createStore, V4Error, CHANNELS, PAGES, BRANCHES, SOURCES, STAFF, TAGS, SERVICES, CALLS, COLORS, REQS, QUICK, TRIGGERS, CONDS, HOURS, ACTS, CARE, DEPTS, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
 })(globalThis);
