@@ -125,7 +125,9 @@
       ['Lương Mỹ Linh', '116', ['Triệt lông'], 'TikTok', 'Triệt lông body', 8400000, 'daden', 22, 'Hải Yến', [], [[40, 'Khách nghe máy', 'Đã xác nhận']], -22, 'hn'],
       ['Đinh Thu Phương', '117', [], 'Facebook', 'Massage body', 4500000, 'lienhe', 70, 'Ngọc Lan', [], [[70, 'Khách nghe máy', 'Khách đã chuyển vào Đà Nẵng']], null, 'sg', 'Ở quá xa'],
       ['Mai Thanh Tâm', '118', ['Trị nám'], 'Zalo', 'Trị nám sau sinh', 0, 'moi', 2, '', [], [], null, 'hn'],
-      ['Dương Khánh Ly', '119', [], 'Facebook', 'Chăm sóc da mặt', 0, 'moi', 3, '', [], [], null, 'sg']
+      ['Dương Khánh Ly', '119', [], 'Facebook', 'Chăm sóc da mặt', 0, 'moi', 3, '', [], [], null, 'sg'],
+      ['Lâm Bảo Ngân', '120', ['Trị mụn'], 'TikTok', 'Trị mụn lưng', 3600000, 'lienhe', 21, 'Mai Anh', [['Gọi hẹn lại lịch', 3]], [[21, 'Không nghe máy', 'Không đến lịch hẹn 22/12']], null, 'hn'],
+      ['Tô Hoài An', '121', ['Triệt lông'], 'Facebook', 'Triệt lông tay', 2400000, 'tuvan', 23, 'Ngọc Lan', [['Mời khách chọn ngày khác', 7]], [[23, 'Khách nghe máy', 'Bận việc nên hủy lịch 23/12']], null, 'sg']
     ];
     let tkNo = 130;
     D.forEach(([name, ph, tags, src, need, value, stage, hrs, owner, tasks, calls, bk, b, closed], i) => {
@@ -168,7 +170,7 @@
       'Ngọc Lan': [tg('g4', 'Đi cùng người nhà', COLORS[1]), tg('g5', 'Cần gửi ảnh', COLORS[6]), tg('g8', 'Tiềm năng', COLORS[5])], 'Hải Yến': [tg('g6', 'Đang so sánh giá', COLORS[7])], Administrator: []
     };
     tickets.forEach(t => { t.tags = []; });
-    [['Phạm Hồng Nhung', 'klh'], ['Hoàng Bích Ngọc', 'kph'], ['Kiều Thanh Hằng', 'cdl'], ['Bùi Thị Mai', 'cdn']].forEach(([n, k]) => { tickets.find(t => t.cust === cid(n)).care = k; });
+    [['Phạm Hồng Nhung', 'klh'], ['Hoàng Bích Ngọc', 'kph'], ['Kiều Thanh Hằng', 'cdl'], ['Vũ Minh Châu', 'cdl'], ['Ngô Diệu Linh', 'cdl'], ['Bùi Thị Mai', 'cdn'], ['Hồ Ngọc Vy', 'cdn'], ['Tạ Thu Huyền', 'cdn'], ['Lâm Bảo Ngân', 'kden'], ['Tô Hoài An', 'huy']].forEach(([n, k]) => { tickets.find(t => t.cust === cid(n)).care = k; });
     [['Hoàng Bích Ngọc', 'g7'], ['Hoàng Bích Ngọc', 'g3'], ['Phạm Hồng Nhung', 'g7'], ['Đỗ Hải Yến', 'g8'], ['Hồ Ngọc Vy', 'g1'], ['Kiều Thanh Hằng', 'g1'], ['Kiều Thanh Hằng', 'g2'], ['Vũ Minh Châu', 'g4'], ['Vũ Minh Châu', 'g5'], ['Ngô Diệu Linh', 'g6']].forEach(([n, g]) => tickets.find(t => t.cust === cid(n)).tags.push(g));
 
     const S = { pipes, rules, custs, tickets, convs, tagSets };

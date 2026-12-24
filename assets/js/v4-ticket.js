@@ -17,15 +17,15 @@
     const w = onWait();
     $('.ztk').innerHTML = `<header class="zhead">${w ? `<button class="zsq bare" type="button" data-a="go" data-v="ticket" aria-label="Về danh sách ticket">${ic('left')}</button><h1>Chưa chọn nhân viên</h1>` : '<h1>Ticket đang chăm sóc</h1>'}<span class="zcode" id="z-tn"></span><span class="zgrow"></span><button class="zbtn pri" type="button" data-a="newTicket">${ic('plus')}<span>Ticket mới</span></button></header>
       <div class="zbar"><label class="zinp">${ic('search')}<input id="z-tq" type="search" value="${esc(st.q)}" placeholder="Tên, số điện thoại, nhu cầu" aria-label="Tìm ticket" data-i="tq"></label><select class="zsel" data-c="tsrc" aria-label="Nguồn khách">${opts([['', 'Mọi nguồn'], ...V.SOURCES], st.src)}</select>${w ? '' : `<select class="zsel" data-c="towner" aria-label="Người phụ trách">${opts([['', 'Mọi nhân viên'], ...V.STAFF], st.owner)}</select><select class="zsel" data-c="ttagf" aria-label="Tag của ${esc(st.me)}">${opts([['', 'Mọi tag'], ...S.tagSets[st.me].map(g => [g.id, g.n])], st.tag)}</select><button class="zbtn ztagb" type="button" data-a="go" data-v="ticket" data-x="${WAIT}">Chưa chọn nhân viên<b></b></button>`}</div>
-      ${w ? '' : '<div class="zstages" role="group" aria-label="Bước trong tiến trình"></div>'}<div class="ztable"></div><footer class="zfoot"></footer>`; table();
+      ${w ? '' : '<div class="zstages" role="group" aria-label="Nhóm khách cần chăm sóc"></div>'}<div class="ztable"></div><footer class="zfoot"></footer>`; table();
   }
   function table() {
     if (onWait()) return waitTable();
     const all = mine().filter(store.isActive), act = all.filter(t => t.owner), B = act.filter(pass), end = mine().filter(t => !store.isActive(t)).filter(pass);
-    const L = (st.stage === 'end' ? end : B.filter(t => !st.stage || t.stage === st.stage)).sort(byDue);
+    const L = (st.stage === 'end' ? end : B.filter(t => !st.stage || t.care === st.stage)).sort(byDue);
     $('#z-tn').textContent = act.length;
     $('.ztagb b').textContent = noOwner().length;
-    $('.zstages').innerHTML = [['', 'Tất cả', B.length], ...store.stages().slice(0, -1).map(s => [s.id, s.n, B.filter(t => t.stage === s.id).length, s.color]), ['end', 'Đã kết thúc', end.length]].map(([k, n, c, col]) => `<button type="button" data-a="tstage" data-v="${k}" aria-pressed="${st.stage === k}">${col ? `<i class="zdot" style="--c:${col}"></i>` : ''}${esc(n)}<b>${c}</b></button>`).join('');
+    $('.zstages').innerHTML = [['', 'Tất cả', B.length], ...V.CARE.map(g => [g.id, g.n, B.filter(t => t.care === g.id).length, g.color]), ['end', 'Đã kết thúc', end.length]].map(([k, n, c, col]) => `<button type="button" data-a="tstage" data-v="${k}" aria-pressed="${st.stage === k}">${col ? `<i class="zdot" style="--c:${col}"></i>` : ''}<span>${esc(n)}</span><b>${c}</b></button>`).join('');
     $('.ztable').innerHTML = L.length ? `<table><thead><tr><th>Khách hàng</th><th>Tag riêng</th><th>Nguồn</th><th>Ghi chú - Nhu cầu</th><th>Tiến trình</th><th>Lịch sử chăm sóc gần nhất</th><th>Phụ trách</th><th class="r">Ngày tạo</th><th><span class="zsr">Thao tác</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>` : `<div class="zempty">${ic('ticket')}<p>Không có ticket nào khớp bộ lọc.</p><button class="zbtn sm" type="button" data-a="tclear">Bỏ lọc</button></div>`;
     $('.zfoot').innerHTML = `<span>Đang hiện ${L.length} ticket</span>`;
   }
@@ -49,7 +49,7 @@
   /* Nhóm chăm sóc tự động: chọn ngay ở cột Tiến trình */
   const careCell = t => { const g = V.CARE.find(x => x.id === t.care); return g ? `<span class="zgs"><i style="--c:${g.color}">${esc(g.n)}</i></span>` : '<span class="zmut">Thêm tag</span>'; };
   A.tcarepop = el => { tp = el.dataset.v; const t = store.get.ticket(tp); ui.pop(el, `<div class="zpop-h">Nhóm cần chăm sóc tự động</div><div class="zpop-l">${V.CARE.map(g => `<button type="button" class="ztp" style="--c:${g.color}" data-a="tcare" data-v="${g.id}" aria-pressed="${t.care === g.id}"><i class="zdot"></i><span>${esc(g.n)}<small>${esc(g.goal)}</small></span>${ic('check')}</button>`).join('')}</div>`, 330); };
-  A.tcare = el => { const t = store.setCare(tp, el.dataset.v), b = $(`[data-a=tcarepop][data-v="${tp}"]`); ui.unpop(); if (b) { b.innerHTML = careCell(t); b.focus(); } };
+  A.tcare = el => { store.setCare(tp, el.dataset.v); const b = $(`[data-a=tcarepop][data-v="${tp}"]`); ui.unpop(); if (b) { table(); $(`[data-a=tcarepop][data-v="${tp}"]`)?.focus(); } };
   /* Lần chăm sóc gần nhất: bỏ qua chuyển bước và đổi người phụ trách vì đã có cột riêng */
   const lastCare = t => t.log.filter(x => !['stage', 'own', 'care'].includes(x.k)).reduce((a, x) => a && a.t > x.t ? a : x, null) || t.log.at(-1);
   const days = x => { const d = Math.round((V.day0(store.now()) - V.day0(x)) / V.DAY); return d > 0 ? d + ' ngày' : 'Hôm nay'; };
