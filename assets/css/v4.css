@@ -24,7 +24,7 @@ body[data-ver=v4] .aura{display:none}
 /* Menu ngang */
 .v4 .zmenu{display:flex;align-items:center;gap:12px;height:50px;flex:none;padding:0 20px 0 12px;background:#fff;border-bottom:1px solid var(--line)}.v4 .zmenu-in{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px}
 .v4 .zmenu a{display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:8px;font-weight:500;white-space:nowrap;color:#4B423B}.v4 .zmenu a:hover{background:var(--soft)}.v4 .zmenu a.on{background:var(--or-s);color:var(--or-d);font-weight:600}.v4 .zmenu a:not(.on) .zcount{background:var(--soft);color:var(--mut)}
-.v4 .zmenu .zver a{border:1px solid var(--line2)}.v4 .zmenu .zver a.on{border-color:var(--or)}
+
 .v4 .zmain{flex:1;min-height:0;display:grid;gap:14px;padding:14px 16px;padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
 .v4 .zcard{background:#fff;border:1px solid var(--line);border-radius:10px}.v4 .zblank{background:#fff;border:1px solid var(--line);border-radius:10px}.v4 .zpad{padding:14px}.v4 .zpad.b0{padding-bottom:4px;margin:0}
 .v4 .zhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 16px;min-height:59px}.v4 .zcode{padding:2px 7px;border-radius:5px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--mut);white-space:nowrap}
@@ -107,7 +107,7 @@ body[data-ver=v4] .aura{display:none}
   .v4 .zmain.cai-dat{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.v4 .zsub{display:flex;align-self:auto}.v4 .zsub .zitem{border:0;width:auto;padding:8px 14px}.v4 .zsub .zitem>.zi{display:none}
 }
 @media (max-width:860px){
-  .v4 .zmenu{padding:0 12px 0 6px;gap:12px;overflow-x:auto;scrollbar-width:none}.v4 .zmenu-in{flex:none;overflow:visible}.v4 .zver{flex:none}.v4 tbody td.zc-w{max-width:none;min-width:0}.v4 .zmain{padding:10px;gap:10px}
+  .v4 .zmenu{padding:0 12px 0 6px;gap:12px;overflow-x:auto;scrollbar-width:none}.v4 .zmenu-in{flex:none;overflow:visible}.v4 tbody td.zc-w{max-width:none;min-width:0}.v4 .zmain{padding:10px;gap:10px}
   .v4 .zmain.chat{grid-template-columns:minmax(0,1fr)}.v4 .zmain.chat:not(.opened) .zthread,.v4 .zmain.chat.opened .zinbox{display:none}.v4 .zback{display:grid}.v4 .zth-h{padding:8px;gap:7px}.v4 .zth-h .zbtn span{display:none}.v4 .zth-h .zbtn{padding:0 10px}.v4 .zth-h .zsel{width:98px}.v4 .zmsg{max-width:88%}.v4 .zcm.out{margin-left:24px}
   .v4 .zmain.ticket{overflow-y:auto;align-content:start}.v4 .zmain.ticket:has(.zd-m){grid-template-columns:minmax(0,1fr)}.v4 .zd-m{grid-column:1;grid-row:auto}.v4 .zd-m .zfoot{position:static}.v4 .zsteps{overflow-x:auto}.v4 .zsteps li{flex:0 0 88px}
   .v4 .ztk,.v4 .ztable{overflow:visible}.v4 .zbar .zinp{flex:1 1 100%;max-width:none}.v4 .zbar .zsel{flex:1 1 120px}

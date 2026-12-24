@@ -23,8 +23,7 @@
   const opts = (L, v) => L.map(o => { const [k, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(n)}</option>`; }).join('');
   const chip = (x, c = '') => `<span class="zchip ${c}">${x}</span>`;
 
-  const MENU = [['chat', 'Chat đa kênh', 'chat'], ['ticket', 'Page/Telesales', 'phone'], ['tu-van', 'Tư vấn tại cơ sở', 'store'], ['cskh', 'CSKH', 'heart'], ['bao-cao', 'Thống kê - Báo cáo', 'chart'], ['cai-dat', 'Cài đặt', 'gear']];
-  const PAGES = [...MENU, ['lich', 'Bảng lịch', 'cal']]; /* Bảng lịch là nút riêng ở cuối thanh menu */
+  const MENU = [['lich', 'Bảng lịch', 'cal'], ['chat', 'Chat đa kênh', 'chat'], ['ticket', 'Page/Telesales', 'phone'], ['tu-van', 'Tư vấn tại cơ sở', 'store'], ['cskh', 'CSKH', 'heart'], ['bao-cao', 'Thống kê - Báo cáo', 'chart'], ['cai-dat', 'Cài đặt', 'gear']];
   const link = ([k, n, i]) => `<a href="#v4-${k}" data-a="go" data-v="${k}">${ic(i)}<span>${n}</span><i class="zhas" title="Có ghi chú" hidden></i><b class="zcount" hidden></b></a>`;
   const SUB = [['tien-trinh', 'Cài đặt tiến trình', 'steps'], ['automation', 'Cài đặt Automation', 'bolt']];
   const ui = V.ui = { root, $, $$, esc, ic, mark, ava, chip, store, S, ago, when, forIn, opts, SUB, view: 'chat', arg: '', dirty: null };
@@ -32,7 +31,7 @@
 
   /* ---------- Khung ---------- */
   root.innerHTML = `
-    <nav class="zmenu" aria-label="Menu chính"><div class="zmenu-in">${MENU.map(link).join('')}</div><div class="zver">${link(PAGES.at(-1))}</div></nav>
+    <nav class="zmenu" aria-label="Menu chính"><div class="zmenu-in">${MENU.map(link).join('')}</div></nav>
     <section class="znote" aria-label="Ghi chú"></section>
     <main class="zmain"></main>
     <div class="zpop zmenu-pop" hidden></div>
@@ -59,7 +58,7 @@
   V.A.close = ui.close;
 
   /* ---------- Điều hướng: #v4-chat, #v4-ticket, #v4-ticket-TK00131, #v4-cai-dat-automation ---------- */
-  const parse = h => { const s = h.replace(/^#v4-?/, ''), m = PAGES.find(([k]) => s === k || s.startsWith(k + '-')); return m ? [m[0], s.slice(m[0].length + 1)] : ['chat', '']; };
+  const parse = h => { const s = h.replace(/^#v4-?/, ''), m = MENU.find(([k]) => s === k || s.startsWith(k + '-')); return m ? [m[0], s.slice(m[0].length + 1)] : ['chat', '']; };
   const hashOf = (v, a) => '#v4-' + v + (a ? '-' + a : '');
   ui.go = (v, arg = '', { push = true } = {}) => {
     const act = () => {
@@ -87,7 +86,7 @@
   const noteOf = v => { if (memo[v] === undefined) try { memo[v] = localStorage.getItem(nkey(v)) || ''; } catch { memo[v] = ''; } return memo[v]; };
   const marks = () => $$('.zmenu a').forEach(a => { $('.zhas', a).hidden = !noteOf(a.dataset.v).trim(); });
   const note = () => {
-    const x = noteOf(ui.view), n = esc(PAGES.find(m => m[0] === ui.view)[1]), box = $('.znote'); box.classList.toggle('open', noteOpen); marks();
+    const x = noteOf(ui.view), n = esc(MENU.find(m => m[0] === ui.view)[1]), box = $('.znote'); box.classList.toggle('open', noteOpen); marks();
     box.innerHTML = `<button type="button" data-a="note" aria-expanded="${noteOpen}">${ic('note')}<b>Ghi chú ${n}</b><span>${noteOpen ? '' : esc(x.trim().replace(/\s+/g, ' ')) || 'Bấm để nhập ghi chú'}</span>${ic(noteOpen ? 'up' : 'down')}</button>${noteOpen ? `<textarea id="z-note" class="zin" rows="6" data-i="note" aria-label="Ghi chú ${n}" placeholder="Nhập ghi chú tạm cho ${n}">${esc(x)}</textarea><small role="status">Tự lưu trên trình duyệt này</small>` : ''}`;
   };
   V.A.note = () => { noteOpen = !noteOpen; note(); if (noteOpen) { const t = $('#z-note'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } else $('.znote button').focus(); };

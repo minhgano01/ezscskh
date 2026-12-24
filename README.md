@@ -19,7 +19,7 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 | Cài đặt | Cài đặt tiến trình (bước, thứ tự, thời gian nhắc, điều kiện vào bước, lý do đóng) và Cài đặt Automation (Khi, Nếu, Thì) |
 
 - **Tag riêng:** trong chi tiết ticket, mỗi nhân viên tự tạo bộ tag (tên, màu) để phân loại, có cột "Tag riêng" ở danh sách để xem, gắn nhanh và lọc. Bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay ở ô "Tag của".
-- **Bảng lịch:** nút ở cuối thanh menu, hiện lịch hẹn theo tuần lấy từ ticket (`v4-calendar.js`), bấm một lịch để mở ticket.
+- **Bảng lịch:** mục đầu tiên của menu, hiện lịch hẹn theo tuần lấy từ ticket (`v4-calendar.js`), bấm một lịch để mở ticket.
 - **Ghi chú tạm:** mỗi menu có một ô ghi chú ngay dưới menu ngang, bấm để xem và sửa. Lưu trong trình duyệt đang dùng (`localStorage`), máy khác không thấy.
 - **Mở thẳng một màn:** `#v4-chat`, `#v4-ticket`, `#v4-ticket-TK00141`, `#v4-cai-dat-tien-trinh`, `#v4-cai-dat-automation`.
 - **Automation chạy thật trên dữ liệu mẫu** với 4 sự kiện: khách để lại số điện thoại, có ticket mới, ticket vào bước, khách không đến. Các sự kiện khác tạo và lưu được, nhưng cần máy chủ mới kích hoạt.
