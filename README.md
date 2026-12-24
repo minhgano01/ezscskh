@@ -18,6 +18,7 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 | Tư vấn tại cơ sở, CSKH, Thống kê - Báo cáo | Màn trắng, chờ thiết kế |
 | Cài đặt | Cài đặt tiến trình (bước, thứ tự, thời gian nhắc, điều kiện vào bước, lý do đóng) và Cài đặt Automation (Khi, Nếu, Thì) |
 
+- **Bảng lịch:** nút ở cuối thanh menu, hiện lịch hẹn theo tuần lấy từ ticket (`v4-calendar.js`), bấm một lịch để mở ticket.
 - **Ghi chú tạm:** mỗi menu có một ô ghi chú ngay dưới menu ngang, bấm để xem và sửa. Lưu trong trình duyệt đang dùng (`localStorage`), máy khác không thấy.
 - **Mở thẳng một màn:** `#v4-chat`, `#v4-ticket`, `#v4-ticket-TK00141`, `#v4-cai-dat-tien-trinh`, `#v4-cai-dat-automation`.
 - **Automation chạy thật trên dữ liệu mẫu** với 4 sự kiện: khách để lại số điện thoại, có ticket mới, ticket vào bước, khách không đến. Các sự kiện khác tạo và lưu được, nhưng cần máy chủ mới kích hoạt.
@@ -33,7 +34,7 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 ## Bản V3: CRM 3 công đoạn
 
 Làm theo tài liệu "Mô hình CRM xuyên suốt 3 công đoạn của Spa": **01 Page / Telesale → 02 Tư vấn & Bán hàng → 03 Chăm sóc sau bán**, dùng chung một hồ sơ khách.
-Nút **V1 | V2 | V3 | V4** (góc dưới bên phải, riêng V4 nằm cuối menu ngang) đổi bản ngay trong trang. Mở thẳng một bản: `index.html#v1`, `#v2`, `#v3`; Bảng quản lý chi tiết: `#quan-ly`.
+Trang không còn nút chọn phiên bản. Mở các bản bằng địa chỉ: `index.html#v1`, `#v2`, `#v3`; Bảng quản lý chi tiết: `#quan-ly`.
 
 **Điều hướng:** Trung tâm CRM → công đoạn → chức năng → khách hàng. Ở cấp chức năng, nhánh thu gọn lên đầu trang và màn hình làm việc mở rộng bên dưới.
 

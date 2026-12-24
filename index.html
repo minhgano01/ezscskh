@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trung tâm CRM EZS</title>
-<meta name="claude:search" content="Giao diện mẫu CRM và chăm sóc khách hàng cho phần mềm quản lý spa EZS, dùng dữ liệu mẫu. Bản V4 là trang quản trị dạng web: hộp thư chung cho tin nhắn và bình luận Facebook, TikTok, Zalo, Shopee; danh sách và chi tiết ticket Page/Telesales; cài đặt tiến trình và automation. Nút V1 đến V4 đổi sang các bản trước, có Trung tâm CRM điều hướng theo nhánh.">
+<meta name="claude:search" content="Giao diện mẫu CRM và chăm sóc khách hàng cho phần mềm quản lý spa EZS, dùng dữ liệu mẫu. Bản V4 là trang quản trị dạng web: hộp thư chung cho tin nhắn và bình luận Facebook, TikTok, Zalo, Shopee; danh sách và chi tiết ticket Page/Telesales; bảng lịch hẹn theo tuần; cài đặt tiến trình và automation; ghi chú tạm cho từng menu.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -257,12 +257,6 @@
 <aside class="drawer" id="drawer" hidden aria-label="Sửa kịch bản"></aside>
 </div>
 
-<nav class="vswitch" aria-label="Chọn phiên bản giao diện">
-  <button type="button" data-ver="v1" aria-pressed="false">V1</button>
-  <button type="button" data-ver="v2" aria-pressed="false">V2</button>
-  <button type="button" data-ver="v3" aria-pressed="false">V3</button>
-  <button type="button" data-ver="v4" aria-pressed="false">V4</button>
-</nav>
 <dialog id="crm-dialog" aria-label="Biểu mẫu"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -286,6 +280,7 @@ document.querySelectorAll('.stage').forEach(s => { s.hidden = s.dataset.ver !== 
 <script src="assets/js/v4-app.js"></script>
 <script src="assets/js/v4-chat.js"></script>
 <script src="assets/js/v4-ticket.js"></script>
+<script src="assets/js/v4-calendar.js"></script>
 <script src="assets/js/v4-settings.js"></script>
 <script src="assets/js/switch.js"></script>
 </body>

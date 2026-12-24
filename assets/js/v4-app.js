@@ -24,13 +24,15 @@
   const chip = (x, c = '') => `<span class="zchip ${c}">${x}</span>`;
 
   const MENU = [['chat', 'Chat đa kênh', 'chat'], ['ticket', 'Page/Telesales', 'phone'], ['tu-van', 'Tư vấn tại cơ sở', 'store'], ['cskh', 'CSKH', 'heart'], ['bao-cao', 'Thống kê - Báo cáo', 'chart'], ['cai-dat', 'Cài đặt', 'gear']];
+  const PAGES = [...MENU, ['lich', 'Bảng lịch', 'cal']]; /* Bảng lịch là nút riêng ở cuối thanh menu */
+  const link = ([k, n, i]) => `<a href="#v4-${k}" data-a="go" data-v="${k}">${ic(i)}<span>${n}</span><i class="zhas" title="Có ghi chú" hidden></i><b class="zcount" hidden></b></a>`;
   const SUB = [['tien-trinh', 'Cài đặt tiến trình', 'steps'], ['automation', 'Cài đặt Automation', 'bolt']];
   const ui = V.ui = { root, $, $$, esc, ic, mark, ava, chip, store, S, ago, when, forIn, opts, SUB, view: 'chat', arg: '', dirty: null };
   ui.guardedError = fn => { try { return fn(); } catch (e) { if (!(e instanceof V.V4Error)) throw e; ui.toast(e.message, true); return undefined; } };
 
   /* ---------- Khung ---------- */
   root.innerHTML = `
-    <nav class="zmenu" aria-label="Menu chính"><div class="zmenu-in">${MENU.map(([k, n, i]) => `<a href="#v4-${k}" data-a="go" data-v="${k}">${ic(i)}<span>${n}</span><i class="zhas" title="Có ghi chú" hidden></i><b class="zcount" hidden></b></a>`).join('')}</div><div class="zver"></div></nav>
+    <nav class="zmenu" aria-label="Menu chính"><div class="zmenu-in">${MENU.map(link).join('')}</div><div class="zver">${link(PAGES.at(-1))}</div></nav>
     <section class="znote" aria-label="Ghi chú"></section>
     <main class="zmain"></main>
     <div class="zpop zmenu-pop" hidden></div>
@@ -57,7 +59,7 @@
   V.A.close = ui.close;
 
   /* ---------- Điều hướng: #v4-chat, #v4-ticket, #v4-ticket-TK00131, #v4-cai-dat-automation ---------- */
-  const parse = h => { const s = h.replace(/^#v4-?/, ''), m = MENU.find(([k]) => s === k || s.startsWith(k + '-')); return m ? [m[0], s.slice(m[0].length + 1)] : ['chat', '']; };
+  const parse = h => { const s = h.replace(/^#v4-?/, ''), m = PAGES.find(([k]) => s === k || s.startsWith(k + '-')); return m ? [m[0], s.slice(m[0].length + 1)] : ['chat', '']; };
   const hashOf = (v, a) => '#v4-' + v + (a ? '-' + a : '');
   ui.go = (v, arg = '', { push = true } = {}) => {
     const act = () => {
@@ -85,7 +87,7 @@
   const noteOf = v => { if (memo[v] === undefined) try { memo[v] = localStorage.getItem(nkey(v)) || ''; } catch { memo[v] = ''; } return memo[v]; };
   const marks = () => $$('.zmenu a').forEach(a => { $('.zhas', a).hidden = !noteOf(a.dataset.v).trim(); });
   const note = () => {
-    const x = noteOf(ui.view), n = esc(MENU.find(m => m[0] === ui.view)[1]), box = $('.znote'); box.classList.toggle('open', noteOpen); marks();
+    const x = noteOf(ui.view), n = esc(PAGES.find(m => m[0] === ui.view)[1]), box = $('.znote'); box.classList.toggle('open', noteOpen); marks();
     box.innerHTML = `<button type="button" data-a="note" aria-expanded="${noteOpen}">${ic('note')}<b>Ghi chú ${n}</b><span>${noteOpen ? '' : esc(x.trim().replace(/\s+/g, ' ')) || 'Bấm để nhập ghi chú'}</span>${ic(noteOpen ? 'up' : 'down')}</button>${noteOpen ? `<textarea id="z-note" class="zin" rows="6" data-i="note" aria-label="Ghi chú ${n}" placeholder="Nhập ghi chú tạm cho ${n}">${esc(x)}</textarea><small role="status">Tự lưu trên trình duyệt này</small>` : ''}`;
   };
   V.A.note = () => { noteOpen = !noteOpen; note(); if (noteOpen) { const t = $('#z-note'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } else $('.znote button').focus(); };
@@ -109,7 +111,7 @@
   addEventListener('resize', ui.unpop);
   addEventListener('hashchange', () => { if (root.hidden || !location.hash.startsWith('#v4')) return; const [v, a] = parse(location.hash); if (v === ui.view && (a === ui.arg || (v === 'cai-dat' && !a))) return; if (ui.dirty) { const back = hashOf(ui.view, ui.arg); history.replaceState(null, '', back); } ui.go(v, a); });
 
-  V.show = () => { [ui.view, ui.arg] = parse(location.hash); if (ui.view === 'cai-dat' && !ui.arg) ui.arg = 'tien-trinh'; $('.zver').append(document.querySelector('.vswitch')); ui.render(); };
-  V.hide = () => { ui.close(); ui.unpop(); document.body.append(document.querySelector('.vswitch')); };
+  V.show = () => { [ui.view, ui.arg] = parse(location.hash); if (ui.view === 'cai-dat' && !ui.arg) ui.arg = 'tien-trinh'; ui.render(); };
+  V.hide = () => { ui.close(); ui.unpop(); };
   V.hash = () => hashOf(ui.view, ui.arg);
 })(globalThis.V4);

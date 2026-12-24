@@ -1,10 +1,9 @@
 /* Chuyển V1 / V2 / V3 / V4 và Bảng quản lý ngay trong trang (trình xem không cho chuyển sang trang HTML khác). */
 {
-  const btns = [...document.querySelectorAll('.vswitch button')], ql = document.querySelector('.ql'), v4 = document.querySelector('.v4');
+  const ql = document.querySelector('.ql'), v4 = document.querySelector('.v4');
   let lastHub = 'v3';
   function setVer(v, first, view) {
     document.body.dataset.ver = v;
-    btns.forEach(b => { b.classList.toggle('on', b.dataset.ver === v); b.setAttribute('aria-pressed', String(b.dataset.ver === v)); });
     document.querySelectorAll('.stage').forEach(s => { s.hidden = s.dataset.ver !== v; });
     ql.hidden = v !== 'ql';
     if (!v4.hidden && v !== 'v4') window.V4.hide();
@@ -31,6 +30,7 @@
   }
   window.openManager = view => setVer('ql', false, view);
   document.getElementById('backHub').addEventListener('click', () => setVer(lastHub));
-  btns.forEach(b => b.addEventListener('click', () => setVer(b.dataset.ver)));
+  /* Các bản cũ không còn nút chọn, vẫn mở được bằng địa chỉ #v1, #v2, #v3 */
+  addEventListener('hashchange', () => { const v = (location.hash.match(/^#(v[1-4])(?=-|$)/) || [])[1]; if (v && v !== document.body.dataset.ver) setVer(v); });
   setVer(document.body.dataset.ver, true);
 }
