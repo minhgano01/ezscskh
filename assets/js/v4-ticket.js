@@ -73,7 +73,7 @@
       ${t.closed ? `<div class="zwarn mg">${ic('info')}Ticket đã đóng. Lý do: ${esc(t.closed)}.</div>` : ''}
       ${n ? `<div class="zwarn mg">${ic('clock')}Khách ở trạng thái này đã ${n >= 48 ? Math.floor(n / 24) + ' ngày' : n + ' giờ'}, quá mức nhắc ${store.stageOf(t).limit} giờ trong Cài đặt tiến trình.</div>` : ''}
       ${t.closed ? '' : `<div id="z-act"></div>`}<div class="zlog"></div>
-      <footer class="zfoot">${t.closed ? '' : `<button class="zbtn" type="button" data-a="tclose">${ic('x')}<span>Đóng ticket</span></button>`}<span class="zgrow"></span><span>Giá trị dự kiến</span><strong>${V.money(t.value)}</strong></footer></section>
+      ${t.closed ? '' : `<footer class="zfoot"><button class="zbtn" type="button" data-a="tclose">${ic('x')}<span>Đóng ticket</span></button></footer>`}</section>
     <div class="zd-r"></div>`;
     act(t); log(t); right(t); myTags(t);
   }
