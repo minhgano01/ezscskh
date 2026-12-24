@@ -6,7 +6,7 @@
   const late = t => { const k = store.nextTask(t); return !!k && k.due < store.now(); };
   const QUICK = { late: ['Việc quá hạn', late], today: ['Có việc hôm nay', t => { const k = store.nextTask(t); return !!k && V.day0(k.due) <= V.day0(store.now()); }], stuck: ['Đứng yên quá lâu', t => store.stuck(t) > 0], none: ['Chưa có người phụ trách', t => !t.owner] };
   const pill = t => t.closed ? '<span class="zpill" style="--c:#8A8178">Đã đóng</span>' : `<span class="zpill" style="--c:${store.stageOf(t).color}">${esc(store.stageOf(t).n)}</span>`;
-  const mine = () => S.tickets.filter(t => ui.inBranch(t.b)), last = t => t.log.at(-1).t;
+  const mine = () => S.tickets, last = t => t.log.at(-1).t;
   const pass = t => (!st.src || t.src === st.src) && (!st.owner || t.owner === st.owner) && (!st.q || V.plain(`${cus(t).name} ${cus(t).phone} ${t.id} ${t.need}`).includes(V.plain(st.q)) || (V.digits(st.q).length > 2 && cus(t).phone.includes(V.digits(st.q))));
   const SORT = { due: (a, b) => (store.nextTask(a)?.due ?? 9e15) - (store.nextTask(b)?.due ?? 9e15), last: (a, b) => last(b) - last(a), value: (a, b) => b.value - a.value };
 
@@ -14,7 +14,7 @@
 
   /* ---------- Danh sách ---------- */
   function listView() {
-    $('.ztk').innerHTML = `<header class="zhead"><h1>Ticket đang chăm sóc</h1><span class="zcode" id="z-tn"></span></header>
+    $('.ztk').innerHTML = `<header class="zhead"><h1>Ticket đang chăm sóc</h1><span class="zcode" id="z-tn"></span><span class="zgrow"></span><button class="zbtn pri" type="button" data-a="newTicket">${ic('plus')}<span>Ticket mới</span></button></header>
       <div class="zbar"><label class="zinp">${ic('search')}<input id="z-tq" type="search" value="${esc(st.q)}" placeholder="Tên, số điện thoại, nhu cầu" aria-label="Tìm ticket" data-i="tq"></label><select class="zsel" data-c="tsrc" aria-label="Nguồn khách">${opts([['', 'Mọi nguồn'], ...V.SOURCES], st.src)}</select><select class="zsel" data-c="towner" aria-label="Người phụ trách">${opts([['', 'Mọi nhân viên'], ...V.STAFF], st.owner)}</select><select class="zsel" data-c="tsort" aria-label="Sắp xếp">${opts([['due', 'Việc gần hạn trước'], ['last', 'Mới cập nhật trước'], ['value', 'Giá trị cao trước']], st.sort)}</select><div class="zquick"></div></div>
       <div class="zstages" role="group" aria-label="Bước trong tiến trình"></div><div class="ztable"></div><footer class="zfoot"></footer>`; table();
   }
@@ -91,7 +91,7 @@
   const fields = o => `<div class="zgrid"><label class="zfl">Tên khách<input class="zin" name="name2" value="${esc(o.name)}" autocomplete="off"></label><label class="zfl">Số điện thoại<input class="zin" name="phone" inputmode="tel" value="${esc(o.phone)}" autocomplete="off"></label><label class="zfl">Nguồn<select class="zsel" name="src">${opts(V.SOURCES, o.src)}</select></label><label class="zfl">Giá trị dự kiến (đồng)<input class="zin" name="value2" inputmode="numeric" value="${o.value ? V.money(o.value).slice(0, -1) : ''}" data-i="tmoney" autocomplete="off"></label><label class="zfl two">Nhu cầu<input class="zin" name="need" value="${esc(o.need)}" autocomplete="off"></label></div>`;
   I.tmoney = el => { const d = el.value.replace(/\D/g, ''); el.value = d ? V.money(+d).slice(0, -1) : ''; };
   let from = {};
-  V.ticketForm = o => { from = o; ui.dialog('Ticket mới', fields({ name: '', phone: '', src: 'Facebook', need: '', value: 0, ...o }) + `<div class="zgrid"><label class="zfl">Phụ trách<select class="zsel" name="owner">${opts([['', 'Chưa giao'], ...V.STAFF], o.owner || '')}</select></label><label class="zfl">Cơ sở<select class="zsel" name="b">${opts(Object.entries(V.BRANCHES), o.b || ui.branch || 'hn')}</select></label></div>`, { ok: 'Tạo ticket', form: 'tnew', wide: true }); };
+  V.ticketForm = o => { from = o; ui.dialog('Ticket mới', fields({ name: '', phone: '', src: 'Facebook', need: '', value: 0, ...o }) + `<div class="zgrid"><label class="zfl">Phụ trách<select class="zsel" name="owner">${opts([['', 'Chưa giao'], ...V.STAFF], o.owner || '')}</select></label><label class="zfl">Cơ sở<select class="zsel" name="b">${opts(Object.entries(V.BRANCHES), o.b || 'hn')}</select></label></div>`, { ok: 'Tạo ticket', form: 'tnew', wide: true }); };
   A.newTicket = () => { ui.unpop(); V.ticketForm({}); };
   F.tnew = f => { const r = store.newTicket({ name: f.name2.value, phone: f.phone.value, src: f.src.value, need: f.need.value, value: f.value2.value.replace(/\D/g, ''), owner: f.owner.value, b: f.b.value }); if (from.conv) store.get.conv(from.conv).cust = r.cust.id; ui.close(); ui.toast(r.existed ? `Số này đã có hồ sơ, ticket ${r.ticket.id} gắn vào khách ${r.cust.name}` : `Đã tạo ticket ${r.ticket.id}`); if (from.conv) ui.render(); else ui.go('ticket', r.ticket.id); };
 })(globalThis.V4);

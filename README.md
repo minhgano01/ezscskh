@@ -18,6 +18,7 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 | Tư vấn tại cơ sở, CSKH, Thống kê - Báo cáo | Màn trắng, chờ thiết kế |
 | Cài đặt | Cài đặt tiến trình (bước, thứ tự, thời gian nhắc, điều kiện vào bước, lý do đóng) và Cài đặt Automation (Khi, Nếu, Thì) |
 
+- **Ghi chú tạm:** mỗi menu có một ô ghi chú ngay dưới menu ngang, bấm để xem và sửa. Lưu trong trình duyệt đang dùng (`localStorage`), máy khác không thấy.
 - **Mở thẳng một màn:** `#v4-chat`, `#v4-ticket`, `#v4-ticket-TK00141`, `#v4-cai-dat-tien-trinh`, `#v4-cai-dat-automation`.
 - **Automation chạy thật trên dữ liệu mẫu** với 4 sự kiện: khách để lại số điện thoại, có ticket mới, ticket vào bước, khách không đến. Các sự kiện khác tạo và lưu được, nhưng cần máy chủ mới kích hoạt.
 - **Cần nối khi triển khai:** API của từng kênh, tổng đài, lưu trữ và đăng nhập. Phần cần thay nằm trong `v4-store.js`, giao diện chỉ gọi các hàm ở đó. Cần kiểm tra quyền nhắn riêng, ẩn bình luận của từng kênh.
@@ -25,7 +26,7 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 | File | Nội dung |
 |---|---|
 | `assets/js/v4-store.js` | Dữ liệu mẫu và luật nghiệp vụ, không đụng giao diện |
-| `assets/js/v4-app.js` | Khung trang, menu, tìm kiếm, thông báo, điều hướng |
+| `assets/js/v4-app.js` | Khung trang, menu, ghi chú theo menu, điều hướng |
 | `assets/js/v4-chat.js`, `v4-ticket.js`, `v4-settings.js` | Từng màn hình |
 | `assets/css/v4.css` | Giao diện V4, mọi lớp nằm trong `.v4` |
 

@@ -1,4 +1,4 @@
-/* V4 – khung trang: thanh trên, menu ngang, tìm kiếm, thông báo, hộp thoại, điều hướng.
+/* V4 – khung trang: menu ngang, ghi chú theo menu, hộp thoại, điều hướng.
    Mỗi màn hình đăng ký ở V4.views; thao tác khai báo bằng data-a (bấm), data-c (đổi), data-i (gõ), data-f (gửi biểu mẫu). */
 (function (V) {
   const root = document.querySelector('.v4'), $ = (q, el = root) => el.querySelector(q), $$ = (q, el = root) => [...el.querySelectorAll(q)];
@@ -25,27 +25,18 @@
 
   const MENU = [['chat', 'Chat đa kênh', 'chat'], ['ticket', 'Page/Telesales', 'phone'], ['tu-van', 'Tư vấn tại cơ sở', 'store'], ['cskh', 'CSKH', 'heart'], ['bao-cao', 'Thống kê - Báo cáo', 'chart'], ['cai-dat', 'Cài đặt', 'gear']];
   const SUB = [['tien-trinh', 'Cài đặt tiến trình', 'steps'], ['automation', 'Cài đặt Automation', 'bolt']];
-  const ui = V.ui = { root, $, $$, esc, ic, mark, ava, chip, store, S, ago, when, forIn, opts, SUB, view: 'chat', arg: '', branch: '', dirty: null };
-  ui.inBranch = b => !ui.branch || ui.branch === b;
+  const ui = V.ui = { root, $, $$, esc, ic, mark, ava, chip, store, S, ago, when, forIn, opts, SUB, view: 'chat', arg: '', dirty: null };
   ui.guardedError = fn => { try { return fn(); } catch (e) { if (!(e instanceof V.V4Error)) throw e; ui.toast(e.message, true); return undefined; } };
 
   /* ---------- Khung ---------- */
   root.innerHTML = `
-    <header class="ztop">
-      <a class="zlogo" href="#v4-chat" data-a="go" data-v="chat" aria-label="EZS, về Chat đa kênh"><i>EZ</i><i>S</i></a>
-      <div class="zfind">${ic('search')}<input id="z-find" type="search" placeholder="Nhập tên hoặc số điện thoại" aria-label="Tìm khách, ticket, hội thoại" data-i="find" autocomplete="off"><kbd>F2</kbd><div class="zpop zfound" hidden></div></div>
-      <button class="zbtn dark" type="button" data-a="addNew" aria-haspopup="true" aria-label="Thêm mới">${ic('plus')}<span>Thêm mới</span>${ic('down', 'dn')}</button>
-      <span class="zgrow"></span>
-      <button class="zsq zbell" type="button" data-a="bell" aria-label="Thông báo" aria-haspopup="true">${ic('bell')}<b class="zcount" hidden></b></button>
-      <label class="zbranch"><select data-c="branch" aria-label="Chọn cơ sở"><option value="">Tất cả cơ sở</option>${opts(Object.entries(V.BRANCHES), '')}</select><small>Administrator</small></label>
-      <span class="zme" aria-hidden="true">${ic('users')}</span>
-    </header>
-    <nav class="zmenu" aria-label="Menu chính"><div class="zmenu-in">${MENU.map(([k, n, i]) => `<a href="#v4-${k}" data-a="go" data-v="${k}">${ic(i)}<span>${n}</span><b class="zcount" hidden></b></a>`).join('')}</div><div class="zver"></div></nav>
+    <nav class="zmenu" aria-label="Menu chính"><div class="zmenu-in">${MENU.map(([k, n, i]) => `<a href="#v4-${k}" data-a="go" data-v="${k}">${ic(i)}<span>${n}</span><i class="zhas" title="Có ghi chú" hidden></i><b class="zcount" hidden></b></a>`).join('')}</div><div class="zver"></div></nav>
+    <section class="znote" aria-label="Ghi chú"></section>
     <main class="zmain"></main>
     <div class="zpop zmenu-pop" hidden></div>
     <dialog class="zdlg" aria-labelledby="z-dlg-t"></dialog>
     <div class="ztoast" role="status" hidden></div>`;
-  const main = $('.zmain'), pop = $('.zmenu-pop'), dlg = $('.zdlg'), toast = $('.ztoast'), found = $('.zfound');
+  const main = $('.zmain'), pop = $('.zmenu-pop'), dlg = $('.zdlg'), toast = $('.ztoast');
 
   let tt; ui.toast = (x, bad) => { toast.textContent = x; toast.classList.toggle('bad', !!bad); toast.hidden = false; (dlg.open ? dlg : root).append(toast); clearTimeout(tt); tt = setTimeout(() => { toast.hidden = true; }, 4200); };
 
@@ -70,7 +61,7 @@
   const hashOf = (v, a) => '#v4-' + v + (a ? '-' + a : '');
   ui.go = (v, arg = '', { push = true } = {}) => {
     const act = () => {
-      ui.dirty = null; ui.view = v; ui.arg = v === 'cai-dat' && !arg ? 'tien-trinh' : arg; ui.unpop(); hideFound();
+      ui.dirty = null; ui.view = v; ui.arg = v === 'cai-dat' && !arg ? 'tien-trinh' : arg; ui.unpop(); noteOpen = false;
       if (push) try { if (location.hash !== hashOf(ui.view, ui.arg)) location.hash = hashOf(ui.view, ui.arg); } catch { /* trình xem không cho đổi địa chỉ */ }
       ui.render();
     };
@@ -81,40 +72,30 @@
     $$('.zmenu a').forEach(a => { const on = a.dataset.v === ui.view; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     main.className = 'zmain ' + ui.view; const f = V.views[ui.view];
     if (f) f(main, ui.arg); else main.innerHTML = `<section class="zblank" aria-label="${esc(MENU.find(m => m[0] === ui.view)[1])}"></section>`;
-    ui.counts(); const a = $('.zmenu a.on'), box = $('.zmenu-in'); if (a) box.scrollLeft = box.parentNode.scrollLeft = a.offsetLeft - 16;
-  };
-  const alerts = () => {
-    const L = [], n = store.now();
-    S.tickets.filter(t => store.isActive(t) && ui.inBranch(t.b)).forEach(t => { const k = store.nextTask(t), c = store.get.cust(t.cust); if (k && k.due < n) L.push({ v: 'ticket', a: t.id, i: 'clock', x: k.x, s: `${c.name}, quá hạn từ ${when(k.due)}`, t: k.due }); else if (!t.owner) L.push({ v: 'ticket', a: t.id, i: 'user', x: 'Ticket chưa có người phụ trách', s: c.name, t: t.created }); });
-    return L.sort((a, b) => a.t - b.t);
+    note(); ui.counts(); const a = $('.zmenu a.on'), box = $('.zmenu-in'); if (a) box.scrollLeft = box.parentNode.scrollLeft = a.offsetLeft - 16;
   };
   ui.counts = () => {
     const set = (el, n) => { el.hidden = !n; el.textContent = n > 99 ? '99+' : n; };
-    set($('.zbell .zcount'), alerts().length); set($('.zmenu a[data-v=chat] .zcount'), S.convs.filter(c => c.unread && ui.inBranch(V.PAGES[c.page].b)).length);
-    set($('.zmenu a[data-v=ticket] .zcount'), S.tickets.filter(t => store.isActive(t) && ui.inBranch(t.b)).length);
+    set($('.zmenu a[data-v=chat] .zcount'), S.convs.filter(c => c.unread).length);
+    set($('.zmenu a[data-v=ticket] .zcount'), S.tickets.filter(t => store.isActive(t)).length);
   };
   V.A.go = (el, e) => { e.preventDefault(); ui.go(el.dataset.v, el.dataset.x || ''); };
-  V.A.addNew = el => ui.pop(el, `<div class="zpop-l"><button type="button" data-a="newTicket">${ic('ticket')}<span>Ticket mới</span></button><button type="button" data-a="newRule">${ic('bolt')}<span>Kịch bản automation</span></button></div>`, 220);
-  V.A.newRule = () => { ui.unpop(); if (ui.view !== 'cai-dat' || ui.arg !== 'automation') ui.go('cai-dat', 'automation'); if (ui.arg === 'automation') V.A.radd(); };
-  V.A.bell = el => { const L = alerts(); ui.pop(el, `<div class="zpop-h">Việc cần chú ý</div><div class="zpop-l">${L.map(a => `<button type="button" data-a="go" data-v="${a.v}" data-x="${a.a}">${ic(a.i)}<span><b>${esc(a.x)}</b><small>${esc(a.s)}</small></span></button>`).join('') || '<p class="znone">Không có việc quá hạn.</p>'}</div>`, 340); };
-  V.C.branch = el => { ui.branch = el.value; ui.render(); };
-
-  /* ---------- Tìm kiếm chung ---------- */
-  const hideFound = () => { found.hidden = true; };
-  V.I.find = el => {
-    const q = V.plain(el.value.trim()), d = q.replace(/\D/g, ''); if (!q) return hideFound();
-    const hit = c => V.plain(c.name).includes(q) || (d.length >= 3 && c.phone && c.phone.includes(d));
-    const T = S.tickets.filter(t => hit(store.get.cust(t.cust)) || V.plain(t.id).includes(q)).slice(0, 6), C = S.convs.filter(c => hit({ name: c.name, phone: c.cust ? store.get.cust(c.cust).phone : '' })).slice(0, 5);
-    found.innerHTML = (T.length ? `<div class="zpop-h">Ticket</div>${T.map(t => { const c = store.get.cust(t.cust); return `<button type="button" data-a="go" data-v="ticket" data-x="${t.id}">${ava(c.name)}<span><b>${esc(c.name)}</b><small>${V.phoneFmt(c.phone)}, ${t.id}, ${esc(t.closed ? 'đã đóng' : store.stageOf(t).n)}</small></span></button>`; }).join('')}` : '') + (C.length ? `<div class="zpop-h">Hội thoại</div>${C.map(c => `<button type="button" data-a="go" data-v="chat" data-x="${c.id}">${ava(c.name, V.PAGES[c.page].ch)}<span><b>${esc(c.name)}</b><small>${esc(store.lastMsg(c)?.x || '')}</small></span></button>`).join('')}` : '') || `<p class="znone">Không có khách nào khớp “${esc(el.value.trim())}”.</p>`;
-    found.hidden = false;
+  /* ---------- Ghi chú tạm theo menu, lưu trong trình duyệt đang dùng ---------- */
+  let noteOpen = false; const memo = {}, nkey = v => 'ezs-v4-note-' + v;
+  const noteOf = v => { if (memo[v] === undefined) try { memo[v] = localStorage.getItem(nkey(v)) || ''; } catch { memo[v] = ''; } return memo[v]; };
+  const marks = () => $$('.zmenu a').forEach(a => { $('.zhas', a).hidden = !noteOf(a.dataset.v).trim(); });
+  const note = () => {
+    const x = noteOf(ui.view), n = esc(MENU.find(m => m[0] === ui.view)[1]), box = $('.znote'); box.classList.toggle('open', noteOpen); marks();
+    box.innerHTML = `<button type="button" data-a="note" aria-expanded="${noteOpen}">${ic('note')}<b>Ghi chú ${n}</b><span>${noteOpen ? '' : esc(x.trim().replace(/\s+/g, ' ')) || 'Bấm để nhập ghi chú'}</span>${ic(noteOpen ? 'up' : 'down')}</button>${noteOpen ? `<textarea id="z-note" class="zin" rows="6" data-i="note" aria-label="Ghi chú ${n}" placeholder="Nhập ghi chú tạm cho ${n}">${esc(x)}</textarea><small role="status">Tự lưu trên trình duyệt này</small>` : ''}`;
   };
+  V.A.note = () => { noteOpen = !noteOpen; note(); if (noteOpen) { const t = $('#z-note'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } else $('.znote button').focus(); };
+  V.I.note = el => { memo[ui.view] = el.value; marks(); let ok = true; try { localStorage.setItem(nkey(ui.view), el.value); } catch { ok = false; } $('.znote small').textContent = ok ? 'Đã lưu trên trình duyệt này' : 'Trình duyệt không cho lưu, ghi chú sẽ mất khi tải lại trang'; };
 
   /* ---------- Sự kiện chung ---------- */
   const run = (map, key, el, e) => { const f = map[key]; if (f) ui.guardedError(() => f(el, e)); };
   root.addEventListener('click', e => {
     const a = e.target.closest('[data-a]');
     if (!pop.hidden && !pop.contains(e.target) && !(pop.by && pop.by.contains(e.target))) ui.unpop();
-    if (!e.target.closest('.zfind')) hideFound();
     if (e.target === dlg) return;
     if (a && !a.disabled) run(V.A, a.dataset.a, a, e);
   });
@@ -123,8 +104,7 @@
   root.addEventListener('submit', e => { e.preventDefault(); const k = e.target.dataset.f; if (k) run(V.F, k, e.target, e); });
   addEventListener('keydown', e => {
     if (root.hidden) return;
-    if (e.key === 'F2') { e.preventDefault(); $('#z-find').focus(); }
-    if (e.key === 'Escape' && !dlg.open) { ui.unpop(); hideFound(); }
+    if (e.key === 'Escape' && !dlg.open) { ui.unpop(); if (noteOpen) V.A.note(); }
   });
   addEventListener('resize', ui.unpop);
   addEventListener('hashchange', () => { if (root.hidden || !location.hash.startsWith('#v4')) return; const [v, a] = parse(location.hash); if (v === ui.view && (a === ui.arg || (v === 'cai-dat' && !a))) return; if (ui.dirty) { const back = hashOf(ui.view, ui.arg); history.replaceState(null, '', back); } ui.go(v, a); });

@@ -5,7 +5,7 @@
   const chOf = c => V.PAGES[c.page].ch, cur = () => store.get.conv(st.id), wide = () => innerWidth > 860;
   const FLT = [['', 'Tất cả'], ['unread', 'Chưa đọc'], ['wait', 'Chưa trả lời'], ['nophone', 'Chưa có số điện thoại'], ['done', 'Đã xong']];
   const passF = (c, f) => f === 'unread' ? c.unread > 0 : f === 'wait' ? store.waiting(c) : f === 'nophone' ? !c.done && !(c.cust && store.get.cust(c.cust).phone) : f === 'done' ? c.done : !c.done;
-  const base = () => S.convs.filter(c => ui.inBranch(V.PAGES[c.page].b));
+  const base = () => S.convs;
   const list = () => base().filter(c => (!st.kind || c.kind === st.kind) && (!st.ch || chOf(c) === st.ch) && passF(c, st.flt) && (!st.q || V.plain(c.name + ' ' + c.msgs.map(m => m.x).join(' ') + (c.cust ? store.get.cust(c.cust).phone : '')).includes(V.plain(st.q)))).sort((a, b) => store.lastMsg(b).t - store.lastMsg(a).t);
 
   V.views.chat = (el, arg) => {
