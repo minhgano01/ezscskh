@@ -158,7 +158,15 @@
     conv('msg', 'fb1', 'Hoàng Bích Ngọc', [m('in', 5900, 'Cuối tuần chị trả lời em nhé'), m('out', 5890, 'Dạ vâng ạ, em chờ tin chị.', ma)], { cust: cid('Hoàng Bích Ngọc'), owner: 'Mai Anh' });
     conv('cmt', 'fb1', 'Trần Vân Khánh', [m('in', 1460, 'Mình cần tư vấn, gọi mình 0900000238')], { unread: 1, post: { k: 'Bài viết', x: 'Ưu đãi tháng 12: Trị nám Laser 10 buổi, tặng 2 buổi chăm sóc da cho 20 khách đăng ký sớm nhất.', t: BASE - 2 * DAY, like: 186, cmt: 42 } });
 
-    const S = { pipes, rules, custs, tickets, convs };
+    /* Tag riêng: mỗi nhân viên có bộ tag của mình, gắn trên từng ticket. Khác với nhãn chung của khách. */
+    const tg = (id, n, color) => ({ id, n, color }), tagSets = {
+      'Mai Anh': [tg('g1', 'Dễ chốt', COLORS[5]), tg('g2', 'Hay hỏi giá', COLORS[3]), tg('g3', 'Gọi sau 18:00', COLORS[2])],
+      'Ngọc Lan': [tg('g4', 'Đi cùng người nhà', COLORS[1]), tg('g5', 'Cần gửi ảnh', COLORS[6])], 'Hải Yến': [tg('g6', 'Đang so sánh giá', COLORS[7])], Administrator: []
+    };
+    tickets.forEach(t => { t.tags = []; });
+    [['Hoàng Bích Ngọc', 'g3'], ['Hồ Ngọc Vy', 'g1'], ['Kiều Thanh Hằng', 'g1'], ['Kiều Thanh Hằng', 'g2'], ['Vũ Minh Châu', 'g4'], ['Vũ Minh Châu', 'g5'], ['Ngô Diệu Linh', 'g6']].forEach(([n, g]) => tickets.find(t => t.cust === cid(n)).tags.push(g));
+
+    const S = { pipes, rules, custs, tickets, convs, tagSets };
 
     /* ---------- Tra cứu ---------- */
     const get = {
@@ -237,7 +245,7 @@
 
     /* ---------- Ticket ---------- */
     function makeTicket(cust, o, who) {
-      const t = { id: 'TK' + String(++tkNo).padStart(5, '0'), cust: cust.id, src: o.src, need: o.need || '', value: +o.value || 0, stage: stages()[0].id, stageAt: now(), owner: o.owner || '', created: now(), b: o.b || 'hn', closed: null, tasks: [], log: [{ t: now(), k: 'create', x: `Tạo ticket từ ${o.src}`, who }], booking: null, sched: [] };
+      const t = { id: 'TK' + String(++tkNo).padStart(5, '0'), cust: cust.id, src: o.src, need: o.need || '', value: +o.value || 0, stage: stages()[0].id, stageAt: now(), owner: o.owner || '', created: now(), b: o.b || 'hn', closed: null, tasks: [], log: [{ t: now(), k: 'create', x: `Tạo ticket từ ${o.src}`, who }], booking: null, sched: [], tags: [] };
       tickets.push(t); fire('ticket', { ticket: t, cust }); return t;
     }
     function newTicket(o, who = 'Administrator') {
@@ -289,6 +297,16 @@
       c.name = o.name.trim(); c.phone = digits(o.phone); t.need = String(o.need || '').trim(); t.src = o.src; t.value = Math.max(0, +o.value || 0); c.tags = o.tags || c.tags; return t;
     }
 
+    /* ---------- Tag riêng của nhân viên ---------- */
+    const tagsOn = (t, who) => S.tagSets[who].filter(g => t.tags.includes(g.id));
+    function saveTags(who, list) {
+      const L = list.map(g => ({ ...g, n: String(g.n || '').trim() })); must(L.every(g => g.n), 'Có tag chưa đặt tên.'); must(L.every(g => g.n.length <= 30), 'Tên tag dài tối đa 30 ký tự.');
+      must(new Set(L.map(g => g.n.toLowerCase())).size === L.length, 'Bạn đã có tag trùng tên này.');
+      const gone = S.tagSets[who].filter(g => !L.some(x => x.id === g.id)).map(g => g.id); tickets.forEach(t => { t.tags = t.tags.filter(x => !gone.includes(x)); }); S.tagSets[who] = L;
+    }
+    function addTag(who, n, tid) { const L = S.tagSets[who], g = { id: uid('g'), n, color: COLORS[(L.length + 1) % COLORS.length] }; saveTags(who, [...L, g]); if (tid) get.ticket(tid).tags.push(g.id); return g; }
+    function toggleTag(tid, id) { const T = get.ticket(tid).tags, i = T.indexOf(id); if (i < 0) T.push(id); else T.splice(i, 1); }
+
     /* ---------- Cài đặt ---------- */
     const countIn = (key, sid) => key === 'page' ? tickets.filter(t => !t.closed && t.stage === sid).length : 0;
     function savePipe(key, draft, moves = {}) {
@@ -313,7 +331,7 @@
     function removeRule(id) { const i = S.rules.findIndex(x => x.id === id); return S.rules.splice(i, 1)[0]; }
     const blankRule = () => ({ id: uid('r'), n: 'Kịch bản mới', on: false, runs: 0, tr: { k: 'newmsg' }, ifs: [], acts: [{ k: 'msg', v: ACTS.msg.v }] });
 
-    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
+    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
   }
 
   g.V4 = { createStore, V4Error, CHANNELS, PAGES, BRANCHES, SOURCES, STAFF, TAGS, SERVICES, CALLS, COLORS, REQS, QUICK, TRIGGERS, CONDS, HOURS, ACTS, DEPTS, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };

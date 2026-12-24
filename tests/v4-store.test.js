@@ -50,6 +50,12 @@ test('đổi thời gian nhắc trong cài đặt thì cảnh báo đổi theo',
 test('kịch bản thiếu nội dung thì không lưu được', () => {
   const m = mk(), r = m.blankRule(); r.acts[0].v = ' '; assert.throws(() => m.saveRule(r), /Nhập nội dung/); r.acts[0].v = 'Chào'; m.saveRule(r); assert.equal(m.S.rules.at(-1).id, r.id);
 });
+test('tag riêng của từng nhân viên', () => {
+  const m = mk(), t = tk(m, 'Trần Kim Oanh'), g = m.addTag('Mai Anh', ' Khách khó ', t.id); assert.deepEqual(m.tagsOn(t, 'Mai Anh').map(x => x.n), ['Khách khó']); assert.deepEqual(m.tagsOn(t, 'Ngọc Lan'), []);
+  assert.throws(() => m.addTag('Mai Anh', 'khách KHÓ'), /trùng tên/); assert.throws(() => m.addTag('Mai Anh', ' '), /đặt tên/); m.addTag('Ngọc Lan', 'Khách khó');
+  m.saveTags('Mai Anh', m.S.tagSets['Mai Anh'].filter(x => x.id !== g.id)); assert.deepEqual(t.tags, []); m.toggleTag(t.id, 'g1'); m.toggleTag(t.id, 'g1'); assert.deepEqual(t.tags, []);
+  assert.deepEqual(m.newTicket({ name: 'A', phone: '0900000777', src: 'Zalo' }).ticket.tags, []);
+});
 test('ticket đóng rồi mở lại', () => { const m = mk(), t = tk(m, 'Trần Kim Oanh'); assert.throws(() => m.close(t.id, '')); m.close(t.id, 'Ở quá xa'); assert.equal(m.isActive(t), false); m.reopen(t.id); assert.equal(m.isActive(t), true); });
 test('dữ liệu mẫu: lịch sử đúng thứ tự, không có mốc ban đêm', () => {
   const m = mk(); m.S.tickets.forEach(t => { assert.ok(t.log.every(x => x.t >= t.created && x.t <= m.now()), t.id); if (t.booking) assert.ok(t.booking.sv, t.id); });
