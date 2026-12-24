@@ -1,6 +1,6 @@
 /* V4 – Chi tiết ticket, phần 2: thông tin khách hàng (thẻ, lịch, ghi chú, mua hàng). Phần 1 nằm ở v4-ticket.js. */
 (function (V) {
-  const { $, esc, ic, ava, store, when, opts } = V.ui, ui = V.ui, { A, F } = V, st = { tab: 'card', id: null };
+  const { $, esc, ic, ava, chip, store, when, opts } = V.ui, ui = V.ui, { A, F } = V, st = { tab: 'card', id: null };
   const T = () => store.get.ticket(ui.arg), K = () => store.get.cust(T().cust);
   const day = t => `${V.dm(t)}/${new Date(t).getFullYear()}`, td = (l, x, c = '') => `<td data-l="${l}"${c ? ` class="${c}"` : ''}>${x}</td>`;
   const bar = (a, b) => `<span class="zbarp"><i><u style="width:${Math.round(a / b * 100)}%"></u></i><b>${a}/${b}</b></span>`;
@@ -24,7 +24,7 @@
     el.insertAdjacentHTML('beforeend', `<div class="zp">
       <div class="zcard zp-l">
         <div class="zp-id">${ava(c.name, null, 'big')}<div><h3>${esc(c.name)}</h3><span>${V.phoneFmt(c.phone)}</span><a class="zbtn sm" href="tel:${c.phone}">${ic('phone')}<span>Gọi điện</span></a></div></div>
-        <dl class="zkv"><div><dt>Mã khách</dt><dd>#${c.id}</dd></div><div><dt>Cơ sở</dt><dd>${V.BRANCHES[t.b]}</dd></div><div><dt>Loại</dt><dd>${esc(p.type)}</dd></div><div><dt>Sinh nhật</dt><dd>${p.birth || '<span class="zmut">Chưa có</span>'}</dd></div></dl>
+        <dl class="zkv"><div><dt>Mã khách</dt><dd>#${c.id}</dd></div><div><dt>Cơ sở</dt><dd>${V.BRANCHES[t.b]}</dd></div><div><dt>Loại</dt><dd>${esc(p.type)}</dd></div><div><dt>Nhãn chung</dt><dd class="ztags">${c.tags.map(x => chip(esc(x), 'tg')).join('') || '<span class="zmut">Chưa có</span>'}</dd></div><div><dt>Sinh nhật</dt><dd>${p.birth || '<span class="zmut">Chưa có</span>'}</dd></div></dl>
         <dl class="zp-n">${[['Ví điện tử', V.money(p.wallet)], ['Thẻ tiền', V.money(p.card)], ['Đã chi tiêu', V.money(sum(x => x.paid))], ['Công nợ', V.money(debt), debt], ['Tích điểm', p.point]].map(([a, b, r]) => `<div${r ? ' class="red"' : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <form data-f="cnote"><textarea class="zin" name="x" rows="4" placeholder="Nhập ghi chú về khách" aria-label="Ghi chú về khách"></textarea><button class="zbtn" type="submit">Lưu ghi chú</button></form>
       </div>
