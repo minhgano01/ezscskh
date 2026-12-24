@@ -1,12 +1,12 @@
 /* V4 – Page/Telesales: danh sách ticket đang chăm sóc và màn chi tiết một ticket. */
 (function (V) {
   const { $, $$, esc, ic, mark, ava, chip, store, S, when, opts } = V.ui, ui = V.ui, { A, C, I, F } = V;
-  const st = { stage: '', quick: '', src: '', owner: '', q: '', tab: 'call', me: 'Mai Anh', tag: '' }; /* me: bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay */
+  const st = { stage: '', src: '', owner: '', q: '', tab: 'call', me: 'Mai Anh', tag: '' }; /* me: bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay */
   const cus = t => store.get.cust(t.cust), srcMark = s => { const k = Object.keys(V.CHANNELS).find(x => V.CHANNELS[x].n === s); return k ? mark(k) : `<span class="zmk oth">${ic(s === 'Hotline' ? 'phone' : s === 'Giới thiệu' ? 'users' : 'store')}</span>`; };
-  const QUICK = { none: ['Chưa có người phụ trách', t => !t.owner] };
   const pill = t => t.closed ? '<span class="zpill" style="--c:#8A8178">Đã đóng</span>' : `<span class="zpill" style="--c:${store.stageOf(t).color}">${esc(store.stageOf(t).n)}</span>`;
   const mine = () => S.tickets;
-  const pass = t => (!st.src || t.src === st.src) && (!st.owner || t.owner === st.owner) && (!st.tag || t.tags.includes(st.tag)) && (!st.q || V.plain(`${cus(t).name} ${cus(t).phone} ${t.id} ${t.need}`).includes(V.plain(st.q)) || (V.digits(st.q).length > 2 && cus(t).phone.includes(V.digits(st.q))));
+  const hit = t => (!st.src || t.src === st.src) && (!st.q || V.plain(`${cus(t).name} ${cus(t).phone} ${t.id} ${t.need}`).includes(V.plain(st.q)) || (V.digits(st.q).length > 2 && cus(t).phone.includes(V.digits(st.q))));
+  const pass = t => hit(t) && (!st.owner || t.owner === st.owner) && (!st.tag || t.tags.includes(st.tag));
   const byDue = (a, b) => (store.nextTask(a)?.due ?? 9e15) - (store.nextTask(b)?.due ?? 9e15); /* việc gần hạn lên trước */
 
   V.views.ticket = (el, arg) => { const t = arg && store.get.ticket(arg); if (t) detail(el, t); else { el.innerHTML = `<section class="zcard ztk"></section>`; listView(); } };
@@ -14,18 +14,22 @@
   /* ---------- Danh sách ---------- */
   function listView() {
     $('.ztk').innerHTML = `<header class="zhead"><h1>Ticket đang chăm sóc</h1><span class="zcode" id="z-tn"></span><span class="zgrow"></span><button class="zbtn pri" type="button" data-a="newTicket">${ic('plus')}<span>Ticket mới</span></button></header>
-      <div class="zbar"><label class="zinp">${ic('search')}<input id="z-tq" type="search" value="${esc(st.q)}" placeholder="Tên, số điện thoại, nhu cầu" aria-label="Tìm ticket" data-i="tq"></label><select class="zsel" data-c="tsrc" aria-label="Nguồn khách">${opts([['', 'Mọi nguồn'], ...V.SOURCES], st.src)}</select><select class="zsel" data-c="towner" aria-label="Người phụ trách">${opts([['', 'Mọi nhân viên'], ...V.STAFF], st.owner)}</select><select class="zsel" data-c="ttagf" aria-label="Tag của ${esc(st.me)}">${opts([['', 'Mọi tag'], ...S.tagSets[st.me].map(g => [g.id, g.n])], st.tag)}</select><div class="zquick"></div></div>
+      <div class="zbar"><label class="zinp">${ic('search')}<input id="z-tq" type="search" value="${esc(st.q)}" placeholder="Tên, số điện thoại, nhu cầu" aria-label="Tìm ticket" data-i="tq"></label><select class="zsel" data-c="tsrc" aria-label="Nguồn khách">${opts([['', 'Mọi nguồn'], ...V.SOURCES], st.src)}</select><select class="zsel" data-c="towner" aria-label="Người phụ trách">${opts([['', 'Mọi nhân viên'], ...V.STAFF], st.owner)}</select><select class="zsel" data-c="ttagf" aria-label="Tag của ${esc(st.me)}">${opts([['', 'Mọi tag'], ...S.tagSets[st.me].map(g => [g.id, g.n])], st.tag)}</select></div>
+      <section class="zwait" aria-label="Chưa chọn nhân viên"></section>
       <div class="zstages" role="group" aria-label="Bước trong tiến trình"></div><div class="ztable"></div><footer class="zfoot"></footer>`; table();
   }
   function table() {
-    const act = mine().filter(store.isActive), B = act.filter(pass), end = mine().filter(t => !store.isActive(t)).filter(pass), q = st.quick && QUICK[st.quick][1];
-    const L = (st.stage === 'end' ? end : B.filter(t => (!st.stage || t.stage === st.stage) && (!q || q(t)))).sort(byDue);
+    const all = mine().filter(store.isActive), act = all.filter(t => t.owner), W = all.filter(t => !t.owner && hit(t)).sort((a, b) => a.created - b.created), B = act.filter(pass), end = mine().filter(t => !store.isActive(t)).filter(pass);
+    const L = (st.stage === 'end' ? end : B.filter(t => !st.stage || t.stage === st.stage)).sort(byDue);
     $('#z-tn').textContent = act.length;
-    $('.zquick').innerHTML = Object.entries(QUICK).map(([k, [n, f]]) => { const c = B.filter(f).length; return `<button type="button" data-a="tquick" data-v="${k}" aria-pressed="${st.quick === k}"${c || st.quick === k ? '' : ' disabled'}>${n}<b>${c}</b></button>`; }).join('');
+    $('.zwait').hidden = !W.length; $('.zwait').innerHTML = `<h2>Chưa chọn nhân viên<b>${W.length}</b></h2><div>${W.map(wait).join('')}</div>`;
     $('.zstages').innerHTML = [['', 'Tất cả', B.length], ...store.stages().slice(0, -1).map(s => [s.id, s.n, B.filter(t => t.stage === s.id).length, s.color]), ['end', 'Đã kết thúc', end.length]].map(([k, n, c, col]) => `<button type="button" data-a="tstage" data-v="${k}" aria-pressed="${st.stage === k}">${col ? `<i class="zdot" style="--c:${col}"></i>` : ''}${esc(n)}<b>${c}</b></button>`).join('');
     $('.ztable').innerHTML = L.length ? `<table><thead><tr><th>Khách hàng</th><th>Tag riêng</th><th>Nguồn</th><th>Ghi chú - Nhu cầu</th><th>Tiến trình</th><th>Lịch sử chăm sóc gần nhất</th><th>Phụ trách</th><th class="r">Ngày tạo</th><th><span class="zsr">Thao tác</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>` : `<div class="zempty">${ic('ticket')}<p>Không có ticket nào khớp bộ lọc.</p><button class="zbtn sm" type="button" data-a="tclear">Bỏ lọc</button></div>`;
     $('.zfoot').innerHTML = `<span>Đang hiện ${L.length} ticket</span>`;
   }
+  /* Khối riêng: khách chưa giao cho ai, chọn nhân viên là khách chuyển xuống danh sách bên dưới */
+  const wait = t => { const c = cus(t); return `<article><button type="button" class="zw-o" data-a="topen" data-v="${t.id}">${ava(c.name)}<span><b>${esc(c.name)}</b><small>${V.phoneFmt(c.phone)}</small></span></button><p><span class="zsrc">${srcMark(t.src)}${esc(t.need || 'Chưa ghi nhu cầu')}</span><small>Tạo lúc ${when(t.created)}</small></p><select class="zsel" data-c="tassign" data-v="${t.id}" aria-label="Chọn nhân viên cho ${esc(c.name)}">${opts([['', 'Giao cho'], ...V.STAFF], '')}</select></article>`; };
+  C.tassign = el => { const t = store.setOwner(el.dataset.v, el.value); table(); ui.counts(); $('.zwait select')?.focus(); ui.toast(`Đã giao ${cus(t).name} cho ${el.value}`); };
   /* Ghi chú mới nhất: nhân viên gõ ở tab Ghi chú hoặc khi ghi cuộc gọi */
   const lastNote = t => t.log.filter(x => (x.k === 'note' || x.k === 'call') && x.note).reduce((a, x) => a && a.t > x.t ? a : x, null);
   const tagCell = t => { const L = store.tagsOn(t, st.me); return L.length ? `<span class="zgs">${L.map(g => `<i style="--c:${g.color}">${esc(g.n)}</i>`).join('')}</span>` : '<span class="zmut">Thêm tag</span>'; };
@@ -44,8 +48,8 @@
   }
   A.topen = (el, e) => { e.preventDefault(); ui.go('ticket', el.dataset.v); }; A.tcall = el => { st.tab = 'call'; ui.go('ticket', el.dataset.v); $('#z-act textarea')?.focus(); };
   A.tnoteadd = el => { st.tab = 'note'; ui.go('ticket', el.dataset.v); $('#z-act textarea')?.focus(); };
-  A.tstage = el => { st.stage = el.dataset.v; if (st.stage === 'end') st.quick = ''; table(); }; A.tquick = el => { st.quick = st.quick === el.dataset.v ? '' : el.dataset.v; if (st.stage === 'end') st.stage = ''; table(); };
-  A.tclear = () => { Object.assign(st, { stage: '', quick: '', src: '', owner: '', q: '', tag: '' }); listView(); }; C.ttagf = el => { st.tag = el.value; table(); };
+  A.tstage = el => { st.stage = el.dataset.v; table(); };
+  A.tclear = () => { Object.assign(st, { stage: '', src: '', owner: '', q: '', tag: '' }); listView(); }; C.ttagf = el => { st.tag = el.value; table(); };
   C.tsrc = el => { st.src = el.value; table(); }; C.towner = el => { st.owner = el.value; table(); }; I.tq = el => { st.q = el.value; table(); };
 
   /* ---------- Chi tiết ---------- */

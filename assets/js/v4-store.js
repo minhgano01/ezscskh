@@ -121,7 +121,9 @@
       ['Trịnh Hải Yến', '114', [], 'Giới thiệu', 'Soi da và tư vấn', 0, 'xacnhan', 15, 'Ngọc Lan', [], [[15, 'Khách nghe máy', 'Bạn của chị Thu Hà']], 5, 'sg'],
       ['Cao Thị Hạnh', '115', ['Trị nám'], 'Facebook', 'Trị nám lâu năm', 15000000, 'daden', 1, 'Mai Anh', [], [[25, 'Khách nghe máy', 'Đã xác nhận']], -.5, 'hn'],
       ['Lương Mỹ Linh', '116', ['Triệt lông'], 'TikTok', 'Triệt lông body', 8400000, 'daden', 22, 'Hải Yến', [], [[40, 'Khách nghe máy', 'Đã xác nhận']], -22, 'hn'],
-      ['Đinh Thu Phương', '117', [], 'Facebook', 'Massage body', 4500000, 'lienhe', 70, 'Ngọc Lan', [], [[70, 'Khách nghe máy', 'Khách đã chuyển vào Đà Nẵng']], null, 'sg', 'Ở quá xa']
+      ['Đinh Thu Phương', '117', [], 'Facebook', 'Massage body', 4500000, 'lienhe', 70, 'Ngọc Lan', [], [[70, 'Khách nghe máy', 'Khách đã chuyển vào Đà Nẵng']], null, 'sg', 'Ở quá xa'],
+      ['Mai Thanh Tâm', '118', ['Trị nám'], 'Zalo', 'Trị nám sau sinh', 0, 'moi', 2, '', [], [], null, 'hn'],
+      ['Dương Khánh Ly', '119', [], 'Facebook', 'Chăm sóc da mặt', 0, 'moi', 3, '', [], [], null, 'sg']
     ];
     let tkNo = 130;
     D.forEach(([name, ph, tags, src, need, value, stage, hrs, owner, tasks, calls, bk, b, closed], i) => {
