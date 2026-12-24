@@ -7,6 +7,37 @@ Chưa dùng AI. Trang được làm độc lập để sau này nhúng vào CRM.
 > Đây là bản dựng để hình dung và trao đổi. Toàn bộ khách hàng, số liệu và hành động trên trang là **dữ liệu mẫu**. Trang chưa kết nối máy chủ và chưa gửi tin thật.
 
 
+## Bản V5: V4 kết hợp 3 công đoạn CRM (`v5.html`)
+
+Giữ nguyên giao diện và phần Chat, Page/Telesales của V4, bổ sung phần còn lại theo tài liệu "Mô hình CRM xuyên suốt 3 công đoạn của Spa". Bản V4 không đổi, vẫn mở ở `index.html`.
+
+| Menu | Nội dung |
+|---|---|
+| Bảng lịch | Thêm lịch quay lại tư vấn và buổi liệu trình, lọc theo loại lịch |
+| Chat đa kênh | Như V4, thêm công đoạn khách đang ở và mẫu trả lời riêng từng bộ phận |
+| Page/Telesales | Như V4. Khách đến thì bấm "Đã đến", điền phiếu bàn giao, hệ thống mở Deal cho Tư vấn tại cơ sở. Thêm nút "Khách hủy" |
+| Tư vấn tại cơ sở | Tiếp nhận khách, nhu cầu thực tế, báo giá, ưu đãi (vượt mức thì chờ quản lý duyệt), Chốt Deal thành đơn hàng, Chưa chốt, Thất bại, khách đến trực tiếp |
+| CSKH | Tự nhận khách từ đơn hàng, theo dõi số buổi, đánh giá hài lòng, phản hồi, mua thêm, giới thiệu bạn, nhu cầu mới, đơn mua online |
+| Thống kê - Báo cáo | Tổng quan, 3 bộ phận, Nguồn khách, Phối hợp nhân viên, Automation. Nhân viên chỉ thấy "KPI của tôi" |
+| Cài đặt | Tiến trình của 3 bộ phận kèm mẫu tin, Automation kèm nhật ký chạy, Phân quyền |
+
+- **Hành trình:** phần thứ ba trong chi tiết mỗi khách, ghép ticket, Deal, hồ sơ chăm sóc theo từng lượt. Mỗi đơn hàng chỉ tính doanh thu một lần.
+- **Đổi tài khoản** ở góc phải menu để xem thử từng vai trò. Đây là bản mẫu, chưa có đăng nhập thật.
+- **Automation** chỉ chạy cho đúng bộ phận đang phụ trách. Khi bàn giao, tin và việc đang chờ của bộ phận cũ tự dừng, xem ở Nhật ký chạy.
+- **Mở thẳng một màn:** `v5.html#v5-lich`, `#v5-chat`, `#v5-ticket`, `#v5-tu-van`, `#v5-tu-van-TV00040`, `#v5-cskh`, `#v5-cskh-CS00042`, `#v5-bao-cao-nguon`, `#v5-cai-dat-phan-quyen`.
+- **Chưa làm so với tài liệu:** phần AI (tự phân loại khách, tự viết nội dung, đề xuất ưu đãi), hiện dùng gợi ý và mẫu tin soạn sẵn. Bảng số liệu tháng trong báo cáo là số minh họa của tài liệu, cộng thêm thao tác trên trang.
+- **Cần nối khi triển khai:** API các kênh, tổng đài, bán hàng (POS), lịch, đăng nhập và lưu trữ. Dữ liệu trên trang trở về ban đầu khi tải lại, trừ ô ghi chú.
+
+| File | Nội dung |
+|---|---|
+| `assets/js/v5-store.js` | Dữ liệu mẫu và luật nghiệp vụ, không đụng giao diện |
+| `assets/js/v5-app.js` | Khung trang, menu, đổi tài khoản, điều hướng |
+| `assets/js/v5-record.js` | Danh sách và chi tiết dùng chung cho 3 bộ phận, phần của Page/Telesales |
+| `assets/js/v5-deal.js`, `v5-care.js`, `v5-trip.js` | Tư vấn tại cơ sở, CSKH, Hành trình |
+| `assets/js/v5-chat.js`, `v5-customer.js`, `v5-calendar.js`, `v5-report.js`, `v5-settings.js` | Các màn còn lại |
+| `assets/css/v5.css` | Giao diện V5, mọi lớp nằm trong `.v5` |
+| `tests/v5-store.test.js` | Kiểm tra luật nghiệp vụ, chạy `node --test tests/*.test.js` |
+
 ## Bản V4: trang quản trị dạng web (mặc định khi mở trang)
 
 Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu thao tác), menu ngang 6 mục:
