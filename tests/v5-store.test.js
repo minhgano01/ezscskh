@@ -12,9 +12,9 @@ const SERUM = [{ n: 'Serum phục hồi da 30ml', q: 1 }];
 const deal = (m, n = 'Hồ Ngọc Vy', owner = 'Thu Trang') => { const d = m.arrive(by(m, n, 'page').id, { owner, x: 'Khách hỏi kỹ giá' }); m.receive(d.id); return d; };
 
 test('khách đi đủ ba công đoạn: ticket, Deal, đơn hàng, hồ sơ chăm sóc', () => {
-  const m = mk(), t = by(m, 'Hồ Ngọc Vy', 'page'); m.book(t.id, m.now() + 48 * HOUR, 'Trị nám Laser 10 buổi'); assert.ok(t.sched.length, 'có tin nhắc lịch đang chờ');
+  const m = mk(), t = by(m, 'Hồ Ngọc Vy', 'page'); m.book(t.id, m.now() + 48 * HOUR, 'Trị nám Laser 10 buổi'); assert.ok(t.sched.length, 'có tin nhắc lịch đang chờ'); m.addTask(t.id, 'Gọi xác nhận', m.now() + HOUR);
   const d = m.arrive(t.id, { owner: 'Thu Trang', x: 'Khách hỏi kỹ giá' }); assert.equal(m.isActive(t), false); assert.equal(t.next, d.id); assert.equal(d.src, t.src); assert.equal(d.got, false);
-  assert.equal(t.sched.length, 0, 'dừng tin nhắc của công đoạn cũ'); assert.ok(m.S.runs.some(x => x.st === 'dung' && x.rec === t.id));
+  assert.equal(t.sched.length, 0, 'dừng tin nhắc của công đoạn cũ'); assert.ok(t.tasks.every(z => z.done), 'bỏ việc chưa làm của công đoạn cũ'); assert.ok(m.S.runs.some(x => x.st === 'dung' && x.rec === t.id));
   const b = m.giveTo(d); assert.equal(b.x, 'Khách hỏi kỹ giá'); assert.equal(b.st, 'cho'); assert.equal(conv(m, 'Hồ Ngọc Vy').owner, 'Thu Trang', 'hội thoại đi theo người nhận');
   assert.throws(() => m.quote(d.id, { items: LASER, off: 0 }), /Tiếp nhận khách trước/); m.receive(d.id, { res: 'Đủ thông tin' }); assert.equal(b.st, 'nhan'); assert.equal(b.gotBy, 'Thu Trang'); assert.equal(d.stage, 'dtv'); assert.throws(() => m.receive(d.id), /đã được tiếp nhận/);
   m.talk(d.id, { real: 'Nám hai má', result: 'Khách đang cân nhắc', note: '' }); assert.equal(d.stage, 'cqd'); assert.throws(() => m.win(d.id, { paid: 0 }), /Lập báo giá/);

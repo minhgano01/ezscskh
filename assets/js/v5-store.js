@@ -463,7 +463,7 @@
     }
     /* Khách check-in: ticket hoàn thành, mở Deal và bàn giao kèm nội dung cho Tư vấn tại cơ sở */
     function arrive(id, { owner = '', x } = {}) {
-      const t = held(id), c = get.cust(t.cust); must(t.k === 'page', 'Chỉ dùng cho ticket.'); t.booking.st = 'den'; t.arrived = true; t.stageAt = now(); t.log.push({ t: now(), k: 'book', x: 'Khách đã đến', who: me }); track('den', t);
+      const t = held(id), c = get.cust(t.cust); must(t.k === 'page', 'Chỉ dùng cho ticket.'); t.booking.st = 'den'; t.arrived = true; t.stageAt = now(); t.tasks = t.tasks.filter(z => z.done); t.log.push({ t: now(), k: 'book', x: 'Khách đã đến', who: me }); track('den', t);
       const d = openOf('spa', c.id) || makeDeal(c, { src: t.src, need: t.need, value: 0, b: t.b, owner }, `Nhận từ Page/Telesales, ticket ${t.id}`); t.next = d.id;
       t.log.push({ t: now(), k: 'give', x: `Bàn giao cho Tư vấn tại cơ sở${owner ? ', ' + owner : ''}`, note: String(x || '').trim(), who: me }); give('den', t, d, x || `Nhu cầu: ${t.need || 'chưa ghi'}`, owner); fire('checkin', { ticket: d, cust: c }); return d;
     }
