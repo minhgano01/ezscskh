@@ -46,7 +46,7 @@
     { id: 'khieu-nai', name: 'Phản hồi & khiếu nại', desc: 'Đánh giá sau dịch vụ, xử lý khách chưa hài lòng', groups: ['danhgia'], staff: 'Quản lý Diệp', i: 'alert' },
     { id: 'thu-ngan', name: 'Thu ngân & bán hàng', desc: 'Công nợ, đặt cọc, nhắc mua lại sản phẩm', groups: ['mualai'], staff: 'Thu ngân', i: 'wallet' },
     { id: 'bao-cao', name: 'Báo cáo', desc: 'Kết quả CSKH và tin gửi gần đây', i: 'chart', report: true },
-    { id: 'cai-dat', name: 'Cài đặt chung', desc: 'Xưng hô, giờ gửi tin, giới hạn', i: 'sliders', href: 'quan-ly.html#cai-dat' }
+    { id: 'cai-dat', name: 'Cài đặt chung', desc: 'Xưng hô, giờ gửi tin, giới hạn', i: 'sliders', href: 'cai-dat' }
   ];
 
   /* ---------- Dữ liệu theo phòng ban ---------- */
@@ -350,7 +350,7 @@
   /* ---------- Thanh trên cùng ---------- */
   function renderTop() {
     const top = $('.hub-top');
-    const right = `<div class="ht-r">${st.path.length > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}<a class="btn ghost sm" href="quan-ly.html">Bảng quản lý chi tiết</a></div>`;
+    const right = `<div class="ht-r">${st.path.length > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}<button class="btn ghost sm" type="button" data-ql="tong-quan">Bảng quản lý chi tiết</button></div>`;
     if (st.path.length === 1) {
       const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
       top.innerHTML = `<div><b>Thứ Tư, 02/12/2026</b><span class="sum">${sent} tin đã tự gửi · ${D.tasks.filter(t => !t.res).length} việc cần gọi · ${D.approvals.filter(a => !a.res).length} tin chờ duyệt</span></div>${right}`;
@@ -409,7 +409,7 @@
           <div class="pn-sec"><h3>Hệ thống sẽ làm</h3><div class="pn-row"><span class="pill ${MODES[r.mode][1]}">${MODES[r.mode][0]}</span><span class="pill">${CH[r.ch]}</span><span>${esc(r.act)}</span></div></div>
           <div class="pn-sec"><h3>${r.mode === 'staff' ? 'Gợi ý lời nói cho nhân viên' : 'Tin nhắn mẫu (khách: Nguyễn Thị Lan)'}</h3>
             <div class="bub">${fill(r.msg, D.samples[0].vars)}${r.btn.length && r.mode !== 'staff' ? `<div class="bub-btns">${r.btn.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}</div></div>
-          <a class="btn link" href="quan-ly.html#kich-ban">Chỉnh sửa đầy đủ trong Bảng quản lý ${ic('chevron')}</a>
+          <button class="btn link" type="button" data-ql="kich-ban">Chỉnh sửa đầy đủ trong Bảng quản lý ${ic('chevron')}</button>
         </div>`;
     } else if (n.kind === 'report') {
       const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
@@ -420,7 +420,7 @@
           <p class="res-ch">${x.a < x.b ? 'Giảm' : 'Tăng'} ${Math.abs(x.a - x.b)} điểm %</p></div>`).join('')}</div>
         <div class="pn-sec"><h3>Tin gửi gần đây</h3>${D.logs.map(l => { const r = D.rules.find(x => x.id === l.rule), S = D.logStatus[l.s];
           return `<div class="log-row"><b class="nw">${esc(l.t.replace('Hôm qua ', ''))}</b><span>${esc(l.c)}<small>${esc(r ? r.name : '')}${l.rep ? ` · “${esc(l.rep)}”` : ''}</small></span><span class="pill ${S[1]}">${S[0]}</span></div>`; }).join('')}</div>
-        <a class="btn link" href="quan-ly.html#nhat-ky">Xem toàn bộ nhật ký ${ic('chevron')}</a></div>`;
+        <button class="btn link" type="button" data-ql="nhat-ky">Xem toàn bộ nhật ký ${ic('chevron')}</button></div>`;
     }
     if (panel._html !== html) { panel.innerHTML = html; panel._html = html; }
   }
@@ -441,13 +441,14 @@
     const t = e.target.closest('button');
     if (!t) return;
     const d = t.dataset;
+    if (d.ql) { window.openManager(d.ql); return; }
     if (d.node) {
       const id = d.node, idx = st.path.indexOf(id);
       if (id === 'root') { if (!st.open) go(['root']); else if (st.path.length > 1) go(['root']); else go(['root'], false); return; }
       if (idx === st.path.length - 1) return;
       if (idx >= 0) { go(st.path.slice(0, idx + 1)); return; }
       const n = getNode(id);
-      if (n.kind === 'link') { location.href = n.dept.href; return; }
+      if (n.kind === 'link') { window.openManager(n.dept.href); return; }
       go([...st.path, id]);
       return;
     }

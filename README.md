@@ -6,6 +6,38 @@ Chưa dùng AI. Trang được làm độc lập để sau này nhúng vào CRM.
 
 > Đây là bản dựng để hình dung và trao đổi. Toàn bộ khách hàng, số liệu và hành động trên trang là **dữ liệu mẫu**. Trang chưa kết nối máy chủ và chưa gửi tin thật.
 
+
+## Bản V3: CRM 3 công đoạn (mặc định khi mở trang)
+
+Làm theo tài liệu "Mô hình CRM xuyên suốt 3 công đoạn của Spa": **01 Page / Telesale → 02 Tư vấn & Bán hàng → 03 Chăm sóc sau bán**, dùng chung một hồ sơ khách.
+Nút **V1 | V2 | V3** ở góc dưới bên phải đổi bản ngay trong trang. Mở thẳng một bản: `index.html#v1`, `#v2`, `#v3`; Bảng quản lý chi tiết: `#quan-ly`.
+
+**Điều hướng:** Trung tâm CRM → công đoạn → chức năng → khách hàng. Ở cấp chức năng, nhánh thu gọn lên đầu trang và màn hình làm việc mở rộng bên dưới.
+
+**Đợt 1 (đã làm):** menu đủ 33 mục, 3 bảng quy trình (kéo thẻ hoặc bấm nút), hồ sơ hành trình khách, bàn giao, xem thử theo 5 vai trò, cấu hình mốc thời gian và phân quyền, tổng quan.
+**Đợt 2:** hội thoại đa kênh, kịch bản cho 21 nhóm khách, mẫu nội dung, đề xuất AI, nhật ký thực thi.
+**Đợt 3:** 8 báo cáo. Các mục thuộc đợt 2 và 3 đã có trong menu, mở ra thấy nội dung dự kiến.
+
+**Những chỗ tài liệu chưa rõ, đang tạm chọn (chờ sếp chốt):**
+
+| Vấn đề | Đang làm |
+|---|---|
+| Bán online | Page / Telesale được tạo đơn online theo quyền (bật tắt trong Cấu hình), đơn chuyển thẳng CSKH |
+| Check-in | Thêm vai trò Lễ tân; Lễ tân hoặc Quản lý bấm check-in, hệ thống tự bàn giao sang Tư vấn spa |
+| CSKH đề xuất Deal | Tư vấn spa tiếp nhận thì mới thành Deal; khách chỉ hỏi thêm thì tạo ticket cho Page / Telesale |
+| Doanh thu | Theo giá trị đơn hàng, có thêm cột thực thu; mỗi đơn chỉ tính một lần |
+
+| File | Nội dung |
+|---|---|
+| `assets/js/crm-store.js` | Dữ liệu mẫu và luật nghiệp vụ, không đụng giao diện |
+| `assets/js/crm-views.js` | Menu và phần vẽ từng màn hình |
+| `assets/js/crm-actions.js` | Biểu mẫu và thao tác |
+| `assets/js/hub-v3.js` | Điều hướng theo nhánh, kéo thả |
+| `assets/css/crm.css` | Giao diện V3 |
+| `tests/crm-store.test.js` | Kiểm tra luật nghiệp vụ, chạy bằng `node --test` |
+
+Dữ liệu chỉ nằm trong trình duyệt, tải lại trang là về ban đầu.
+
 ## Cách xem
 
 Mở trực tiếp file `index.html` bằng trình duyệt. Không cần cài đặt gì.
@@ -42,7 +74,7 @@ Cây chức năng khai báo trong `assets/js/hub.js` (biến `DEPTS` và hàm `g
 ## Trung tâm CSKH bản V2 (`v2.html`)
 
 Cùng cách điều hướng theo nhánh như V1, nhưng **bám sát chức năng EZS hiện có** (tham khảo huongdan.ezs.vn và ezs.vn).
-Nút **V1 | V2** ở góc dưới bên phải để chuyển qua lại giữa hai bản. Hai bản nằm chung trang `index.html` và đổi tại chỗ (không chuyển trang); mở `index.html#v2` để vào thẳng V2.
+Nút **V1 | V2** ở góc dưới bên phải để chuyển qua lại giữa hai bản. Các bản nằm chung trang `index.html` và đổi tại chỗ; mở `index.html#v2` để vào thẳng V2.
 
 - **Nhãn cho từng kịch bản và chức năng:** *Có sẵn EZS* · *Nâng cấp* (EZS có nền tảng, bổ sung thêm) · *Mới* (đề xuất mới).
 - **Thuật ngữ EZS:** thẻ liệu trình, thẻ tiền, thẻ bảo hành, hồ sơ da, nhật ký khách hàng, cấp bậc, khách "không đến", Mục cần xử lý, lịch dự kiến buổi tiếp theo, báo cáo cảnh báo sớm.
@@ -55,7 +87,7 @@ Nút **V1 | V2** ở góc dưới bên phải để chuyển qua lại giữa ha
 
 File: `assets/js/data-v2.js` (dữ liệu V2, dựng từ `data.js`), `assets/js/hub-v2.js`, `assets/js/switch.js` (nút chuyển). `v2.html` chỉ chuyển hướng sang `index.html#v2`.
 
-## Bảng quản lý chi tiết (`quan-ly.html`)
+## Bảng quản lý chi tiết (`index.html#quan-ly`, dùng dữ liệu của V1)
 
 ## Các màn hình
 
@@ -73,7 +105,7 @@ File: `assets/js/data-v2.js` (dữ liệu V2, dựng từ `data.js`), `assets/js
 
 ```
 index.html            Trung tâm CSKH, chứa cả bản V1 và V2
-quan-ly.html          Bảng quản lý chi tiết
+quan-ly.html          Chuyển hướng sang index.html#quan-ly
 assets/css/cskh.css   Giao diện chung (màu theo style EZS, hỗ trợ điện thoại và chế độ tối)
 assets/css/hub.css    Hiệu ứng gradient và bố cục của Trung tâm
 assets/js/data.js     Dữ liệu mẫu: kịch bản, khách, việc, tin chờ duyệt, nhật ký

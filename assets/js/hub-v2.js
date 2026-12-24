@@ -375,7 +375,7 @@
   /* ---------- Thanh trên cùng ---------- */
   function renderTop() {
     const top = $('.hub-top');
-    const right = `<div class="ht-r">${st.path.length > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}<a class="btn ghost sm" href="quan-ly.html">Bảng quản lý chi tiết</a><a class="btn ghost sm" href="quan-ly.html#cai-dat">${ic('sliders')}Cài đặt</a></div>`;
+    const right = `<div class="ht-r">${st.path.length > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}<button class="btn ghost sm" type="button" data-ql="tong-quan">Bảng quản lý chi tiết</button><button class="btn ghost sm" type="button" data-ql="cai-dat">${ic('sliders')}Cài đặt</button></div>`;
     const legend = `<span class="legend">${Object.values(EZS).map(e => `<span class="pill ${e[1]}">${e[0]}</span>`).join('')}</span>`;
     if (st.path.length === 1) {
       const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
@@ -438,7 +438,7 @@
           ${r.uses ? `<div class="pn-sec"><h3>Dùng dữ liệu và chức năng EZS</h3><div class="pn-row">${r.uses.map(u => `<span class="pill">${esc(u)}</span>`).join('')}</div></div>` : ''}
           <div class="pn-sec"><h3>${r.mode === 'staff' ? 'Gợi ý lời nói cho nhân viên' : 'Tin nhắn mẫu (khách: Nguyễn Thị Lan)'}</h3>
             <div class="bub">${fill(r.msg, D.samples[0].vars)}${r.btn.length && r.mode !== 'staff' ? `<div class="bub-btns">${r.btn.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}</div></div>
-          <a class="btn link" href="quan-ly.html#kich-ban">Chỉnh sửa đầy đủ trong Bảng quản lý ${ic('chevron')}</a>
+          <button class="btn link" type="button" data-ql="kich-ban">Chỉnh sửa đầy đủ trong Bảng quản lý ${ic('chevron')}</button>
         </div>`;
     } else if (n.kind === 'report') {
       const sent = D.schedule.filter(s => s.st === 'done').reduce((a, s) => a + s.n, 0);
@@ -450,7 +450,7 @@
           <p class="res-ch">${x.a < x.b ? 'Giảm' : 'Tăng'} ${Math.abs(x.a - x.b)} điểm %</p></div>`).join('')}</div>
         <div class="pn-sec"><h3>Tin gửi gần đây</h3>${D.logs.map(l => { const r = D.rules.find(x => x.id === l.rule), S = D.logStatus[l.s];
           return `<div class="log-row"><b class="nw">${esc(l.t.replace('Hôm qua ', ''))}</b><span>${esc(l.c)}<small>${esc(r ? r.name : '')}${l.rep ? ` · “${esc(l.rep)}”` : ''}</small></span><span class="pill ${S[1]}">${S[0]}</span></div>`; }).join('')}</div>
-        <a class="btn link" href="quan-ly.html#nhat-ky">Xem toàn bộ nhật ký ${ic('chevron')}</a></div>`;
+        <button class="btn link" type="button" data-ql="nhat-ky">Xem toàn bộ nhật ký ${ic('chevron')}</button></div>`;
     } else if (n.kind === 'feature') {
       const f = n.feat, tag = EZS[f.ezs];
       html = head(f.i, f.name, `<span class="pill ${tag[1]}">${tag[0]}</span> Trong EZS: ${esc(f.path)}`) +
@@ -494,13 +494,14 @@
     const t = e.target.closest('button');
     if (!t) return;
     const d = t.dataset;
+    if (d.ql) { window.openManager(d.ql); return; }
     if (d.node) {
       const id = d.node, idx = st.path.indexOf(id);
       if (id === 'root') { if (!st.open) go(['root']); else if (st.path.length > 1) go(['root']); else go(['root'], false); return; }
       if (idx === st.path.length - 1) return;
       if (idx >= 0) { go(st.path.slice(0, idx + 1)); return; }
       const n = getNode(id);
-      if (n.kind === 'link') { location.href = n.dept.href; return; }
+      if (n.kind === 'link') { window.openManager(n.dept.href); return; }
       go([...st.path, id]);
       return;
     }

@@ -88,7 +88,10 @@
   }
 
   /* ---------- Điều hướng ---------- */
-  const view = () => { const h = location.hash.slice(1); return VIEWS.some(v => v.id === h) ? h : 'tong-quan'; };
+  let cur = 'tong-quan';
+  const view = () => cur;
+  const active = () => document.body.dataset.ver === 'ql';
+  const setView = v => { cur = VIEWS.some(x => x.id === v) ? v : 'tong-quan'; route(true); };
   function renderNav() {
     const cur = view();
     const on = D.rules.filter(r => r.on).length;
@@ -162,7 +165,7 @@
     const s = D.stages.find(x => x.id === st.stage);
     const rs = rulesIn(s.id);
     $('#stageDetail').innerHTML =
-      `<div class="sd-h"><h3>${esc(s.name)} · ${s.count} khách</h3><a class="btn link" href="#kich-ban" data-group="${s.id}">Xem kịch bản chặng này ${ic('chevron')}</a></div>
+      `<div class="sd-h"><h3>${esc(s.name)} · ${s.count} khách</h3><button class="btn link" type="button" data-go="kich-ban" data-group="${s.id}">Xem kịch bản chặng này ${ic('chevron')}</button></div>
       <div class="sd-col"><h4>Hệ thống sẽ tự làm</h4>${rs.map(r =>
         `<div class="mini"><input type="checkbox" class="sw" data-toggle="${r.id}" ${r.on ? 'checked' : ''} aria-label="Bật hoặc tắt ${esc(r.name)}"><div class="tx"><b>${esc(r.name)}</b><span>${sentence(r)}</span></div><button class="btn ghost sm" data-edit="${r.id}" type="button">Sửa</button></div>`).join('') || '<p class="muted">Chưa có kịch bản</p>'}</div>
       <div class="sd-col"><h4>Một số khách đang ở chặng này</h4>${(D.stageCust[s.id] || []).map(c =>
@@ -328,7 +331,7 @@
 
           <section class="sec"><h3><span class="num">5</span>Giới hạn để không làm phiền khách</h3>
             <div class="checks">${LIMITS.map((l, i) => `<label><input type="checkbox" data-li="${i}" ${r.limits[i] ? 'checked' : ''}>${esc(l)}</label>`).join('')}
-              <label><input type="checkbox" checked disabled><span>Không gửi trong giờ yên lặng 21:00–08:00, tối đa 2 tin khuyến mãi mỗi tuần. <a href="#cai-dat" data-close>Đổi trong Cài đặt chung</a></span></label></div></section>
+              <label><input type="checkbox" checked disabled><span>Không gửi trong giờ yên lặng 21:00–08:00, tối đa 2 tin khuyến mãi mỗi tuần. <button type="button" class="btn link" data-close data-go="cai-dat">Đổi trong Cài đặt chung</button></span></label></div></section>
         </div>
         <div class="dr-side">
           <div class="match"><b id="edMatch">0</b><span>khách đang khớp điều kiện<br>Lần chạy tới: hôm nay 14:00</span></div>
@@ -433,17 +436,18 @@
 
   /* ---------- Sự kiện chung ---------- */
   document.addEventListener('click', e => {
+    if (!active()) return;
     const t = e.target.closest('button, a');
     if (!t) { if (e.target.id === 'drawerBg') closeEditor(); return; }
     const d = t.dataset;
     if (t.closest('#drawer')) {
-      if (d.close !== undefined) { closeEditor(); return; }
+      if (d.close !== undefined) { closeEditor(); if (d.go) setView(d.go); return; }
       if (st.ed) editorClick(t, d);
       return;
     }
-    if (d.go) { location.hash = d.go; return; }
+    if (d.group) st.group = d.group;
+    if (d.go) { setView(d.go); return; }
     if (d.stage) { st.stage = d.stage; renderTrack(); return; }
-    if (d.group) { st.group = d.group; return; }
     if (d.chip) { st.group = d.chip; R['kich-ban'](); return; }
     if (d.edit) { openEditor(d.edit); return; }
     if (t.id === 'newRule') { openEditor(null); return; }
@@ -484,6 +488,7 @@
   });
 
   document.addEventListener('change', e => {
+    if (!active()) return;
     const t = e.target;
     if (st.ed && t.closest('#drawer')) { editorChange(t); return; }
     if (t.dataset.toggle) {
@@ -505,6 +510,7 @@
   });
 
   document.addEventListener('input', e => {
+    if (!active()) return;
     const t = e.target;
     if (t.id === 'q') { st.q = t.value; R['kich-ban'](); return; }
     if (st.ed && t.closest('#drawer')) editorInput(t);
@@ -516,11 +522,12 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (!active()) return;
     if (e.key === 'Escape' && st.ed) closeEditor();
     if (e.key === 'Enter' && e.target.id === 'edBtn') { e.preventDefault(); addBtn(); }
   });
 
-  window.addEventListener('hashchange', () => { if (st.ed) closeEditor(); route(true); });
+  window.CSKH_MANAGER = { open: setView };
   applyPause();
   route();
 }
