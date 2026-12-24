@@ -1,6 +1,6 @@
 /* V5 – Phần Thông tin khách hàng, dùng chung cho ticket, Deal và hồ sơ chăm sóc (thẻ, lịch, ghi chú, mua hàng). */
 (function (V) {
-  const { $, esc, ic, ava, chip, store, when, opts } = V.ui, ui = V.ui, { A, F } = V, st = { tab: 'card', id: null };
+  const { $, esc, ic, ava, store, when, opts } = V.ui, ui = V.ui, { A, F } = V, st = { tab: 'card', id: null };
   const T = ui.T, K = () => store.get.cust(T().cust);
   const day = t => `${V.dm(t)}/${new Date(t).getFullYear()}`, td = (l, x, c = '') => `<td data-l="${l}"${c ? ` class="${c}"` : ''}>${x}</td>`;
   const bar = (a, b) => `<span class="zbarp"><i><u style="width:${Math.round(a / b * 100)}%"></u></i><b>${a}/${b}</b></span>`;
@@ -18,18 +18,18 @@
   V.cusView = (el, t, open) => {
     const c = K(), p = c.pf, tks = store.recsOf(c.id), logs = tks.flatMap(x => x.log).sort((a, b) => b.t - a.t);
     if (st.id !== t.id) { st.id = t.id; st.tab = 'card'; }
-    const care = logs.filter(x => ['call', 'book', 'auto', 'talk', 'session', 'survey', 'issue', 'msg'].includes(x.k)).slice(0, 6), notes = [...c.notes, ...logs.filter(x => x.k === 'note').map(x => ({ t: x.t, who: x.who, x: x.note }))].sort((a, b) => b.t - a.t);
+    const care = logs.filter(x => ['call', 'book', 'auto', 'talk', 'session', 'survey', 'issue', 'msg', 'task'].includes(x.k)).slice(0, 6), notes = [...c.notes, ...logs.filter(x => x.k === 'note').map(x => ({ t: x.t, who: x.who, x: x.note }))].sort((a, b) => b.t - a.t);
     const sum = f => p.orders.reduce((a, x) => a + f(x), 0), debt = sum(x => x.total - x.paid);
     el.insertAdjacentHTML('beforeend', `<div class="zp">
       <div class="zcard zp-l">
         <div class="zp-id">${ava(c.name, null, 'big')}<div><h3>${esc(c.name)}</h3><span>${V.phoneFmt(c.phone)}</span><a class="zbtn sm" href="tel:${c.phone}">${ic('phone')}<span>Gọi điện</span></a></div></div>
-        <dl class="zkv"><div><dt>Mã khách</dt><dd>#${c.id}</dd></div><div><dt>Cơ sở</dt><dd>${V.BRANCHES[t.b]}</dd></div><div><dt>Loại</dt><dd>${esc(p.type)}</dd></div><div><dt>Nhãn chung</dt><dd class="ztags">${c.tags.map(x => chip(esc(x), 'tg')).join('') || '<span class="zmut">Chưa có</span>'}</dd></div><div><dt>Sinh nhật</dt><dd>${p.birth || '<span class="zmut">Chưa có</span>'}</dd></div></dl>
+        <dl class="zkv"><div><dt>Mã khách</dt><dd>#${c.id}</dd></div><div><dt>Cơ sở</dt><dd>${V.BRANCHES[t.b]}</dd></div><div><dt>Loại</dt><dd>${esc(p.type)}</dd></div><div><dt>Nhãn chung</dt><dd class="ztags">${c.tags.map(x => ui.tag(x)).join('') || '<span class="zmut">Chưa có</span>'}</dd></div><div><dt>Sinh nhật</dt><dd>${p.birth || '<span class="zmut">Chưa có</span>'}</dd></div></dl>
         <dl class="zp-n">${[['Ví điện tử', V.money(p.wallet)], ['Thẻ tiền', V.money(p.card)], ['Đã chi tiêu', V.money(sum(x => x.paid))], ['Công nợ', V.money(debt), debt], ['Tích điểm', p.point]].map(([a, b, r]) => `<div${r ? ' class="red"' : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
         <form data-f="cnote"><textarea class="zin" name="x" rows="4" placeholder="Nhập ghi chú về khách" aria-label="Ghi chú về khách"></textarea><button class="zbtn" type="submit">Lưu ghi chú</button></form>
       </div>
       <div class="zcard zp-m">
         ${box('Sản phẩm khách quan tâm', 'cint', 'Thêm mới', list(p.interest, (x, i) => `<li><span><b>${esc(x)}</b></span><button class="zsq bare" type="button" data-a="cintdel" data-v="${i}" aria-label="Bỏ ${esc(x)}" title="Bỏ sản phẩm này">${ic('x')}</button></li>`, 'Chưa có sản phẩm nào.'))}
-        ${box('Đặt lịch khách hàng', open && store.can('book') ? 'tbook' : '', t.booking && t.booking.st === 'cho' ? 'Đổi lịch' : 'Đặt lịch', list(tks.flatMap(x => [...x.past, x.booking]).filter(Boolean).sort((a, b) => b.at - a.at).slice(0, 5), b => `<li><span><b>${esc(b.sv)}</b><small>${V.hm(b.at)} ngày ${day(b.at)}, ${ui.BK[b.st][0].toLowerCase()}</small></span></li>`, 'Chưa có lịch hẹn.'))}
+        ${box('Đặt lịch khách hàng', open && store.can('book') ? 'tbook' : '', t.booking && t.booking.st === 'cho' ? 'Đổi lịch' : 'Đặt lịch', list(tks.flatMap(x => [...x.past, x.booking]).filter(Boolean).sort((a, b) => b.at - a.at).slice(0, 5), b => `<li><span><b>${esc(b.sv)}</b><small>${V.hm(b.at)} ngày ${day(b.at)}, ${ui.BK[b.st][0].toLowerCase()}</small>${(w => w ? `<small>${w}</small>` : '')([[...new Set(store.slotsOf(b).flatMap(z => [z.who, z.bed]).filter(Boolean))].map(esc).join(', '), store.guestsOf(b).length > 1 ? `${store.guestsOf(b).length} khách` : ''].filter(Boolean).join(', '))}</span></li>`, 'Chưa có lịch hẹn.'))}
         ${box('Lịch nhắc', open ? 'cremind' : '', 'Thêm mới', list(tks.filter(store.isActive).flatMap(x => x.tasks).filter(x => !x.done).sort((a, b) => a.due - b.due), x => `<li><span><b>${esc(x.x)}</b><small${x.due < store.now() ? ' class="zlate"' : ''}>${x.due < store.now() ? 'Quá hạn, ' : ''}${when(x.due)}</small></span></li>`, 'Chưa có lịch nhắc.'))}
         ${box('Lịch sử chăm sóc', open ? 'ccare' : '', 'Thêm mới', list(care, x => `<li><span><b>${esc(x.x)}</b>${x.note ? `<span>${esc(x.note)}</span>` : ''}<small>${when(x.t)}${x.who ? `, ${esc(x.who)}` : ''}</small></span></li>`, 'Chưa có lịch sử chăm sóc.'))}
         ${box('Ghi chú', '', '', list(notes, x => `<li class="nt"><span><small>${when(x.t)}, ${esc(x.who)}</small><span>${esc(x.x)}</span></span></li>`, 'Chưa có ghi chú.'))}

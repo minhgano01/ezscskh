@@ -29,16 +29,26 @@
     'Thu Trang': { r: 'spa', b: 'hn' }, 'Minh Hà': { r: 'spa', b: 'sg' }, 'Ngọc Anh': { r: 'cskh' }, 'Thanh Vy': { r: 'cskh' }
   };
   const team = r => Object.keys(USERS).filter(n => USERS[n].r === r), TEAM = { page: team('page'), spa: team('spa'), cskh: team('cskh') }, STAFF = [...TEAM.page, ...TEAM.spa, ...TEAM.cskh];
-  const TAGS = ['Hỏi giá', 'Cần gọi gấp', 'Trị nám', 'Trị mụn', 'Triệt lông', 'Giảm béo', 'Khách cũ', 'Khách VIP'];
-  /* p: giá, n: số buổi, step: số ngày giữa hai buổi, days: sản phẩm dùng trong bao nhiêu ngày */
+  /* Nhãn dùng chung lúc đầu: nhóm, rồi [tên, màu, hệ thống tự gắn khi nào]. Quản lý sửa ở Cài đặt */
+  const LABELS = [
+    ['Đánh dấu khách', [['Cần gọi gấp', 7], ['Hỏi giá', 3], ['Khách cũ', 0, 'order'], ['Khách VIP', 8]]],
+    ['Nhu cầu', [['Trị nám', 6], ['Trị mụn', 5], ['Triệt lông', 2], ['Giảm béo', 4]]],
+    ['Chiến dịch', [['Ưu đãi Giáng sinh', 7], ['Tri ân khách cũ', 1]]]
+  ];
+  /* Kỹ thuật viên trực tiếp làm dịch vụ, giường và phòng của từng cơ sở */
+  const TECHS = { hn: ['Bích Liên', 'Thanh Mai', 'Kim Chi', 'Thúy Vy'], sg: ['Hồng Đào', 'Mỹ Hạnh', 'Tuyết Nhi'] };
+  const BEDS = { hn: ['Phòng soi da', 'Giường 1', 'Giường 2', 'Giường 3', 'Giường 4'], sg: ['Phòng soi da', 'Giường 1', 'Giường 2', 'Giường 3'] };
+  /* p: giá, n: số buổi, step: số ngày giữa hai buổi, days: sản phẩm dùng trong bao nhiêu ngày, m: số phút một lần làm */
   const CATALOG = {
-    'Trị nám Laser 10 buổi': { p: 15000000, n: 10, step: 14 }, 'Trị mụn chuyên sâu 6 buổi': { p: 3600000, n: 6, step: 14 },
-    'Triệt lông body bảo hành 2 năm': { p: 8400000, n: 8, step: 40, w: 'Có bảo hành 2 năm' }, 'Giảm béo 30 ngày': { p: 5000000, n: 8, step: 4, w: 'Có bảo hành, chưa kích hoạt' },
-    'Chăm sóc da cơ bản 5 buổi': { p: 2500000, n: 5, step: 14 }, 'Gội đầu dưỡng sinh 20 buổi': { p: 4000000, n: 20, step: 7 }, 'Tư vấn và soi da': { p: 0, n: 0 },
-    'Chăm sóc da chuyên sâu 10 buổi': { p: 12000000, n: 10, step: 7 }, 'Kem chống nắng dịu nhẹ SPF50+ 50ml': { p: 390000, days: 60 }, 'Serum phục hồi da 30ml': { p: 650000, days: 60 }
+    'Trị nám Laser 10 buổi': { m: 60, p: 15000000, n: 10, step: 14 }, 'Trị mụn chuyên sâu 6 buổi': { m: 75, p: 3600000, n: 6, step: 14 },
+    'Triệt lông body bảo hành 2 năm': { m: 90, p: 8400000, n: 8, step: 40, w: 'Có bảo hành 2 năm' }, 'Giảm béo 30 ngày': { m: 60, p: 5000000, n: 8, step: 4, w: 'Có bảo hành, chưa kích hoạt' },
+    'Chăm sóc da cơ bản 5 buổi': { m: 60, p: 2500000, n: 5, step: 14 }, 'Gội đầu dưỡng sinh 20 buổi': { m: 60, p: 4000000, n: 20, step: 7 }, 'Tư vấn và soi da': { m: 30, p: 0, n: 0 },
+    'Chăm sóc da chuyên sâu 10 buổi': { m: 90, p: 12000000, n: 10, step: 7 }, 'Kem chống nắng dịu nhẹ SPF50+ 50ml': { p: 390000, days: 60 }, 'Serum phục hồi da 30ml': { p: 650000, days: 60 }
   };
   const SERVICES = Object.keys(CATALOG).filter(x => !CATALOG[x].days), GOODS = Object.keys(CATALOG).filter(x => CATALOG[x].p), SOI = 'Tư vấn và soi da';
-  const CALLS = ['Khách nghe máy', 'Không nghe máy', 'Hẹn gọi lại', 'Sai số'];
+  const CALLS = ['Khách nghe máy', 'Không nghe máy', 'Hẹn gọi lại', 'Sai số'], RESULTS = ['Đã làm xong', ...CALLS];
+  /* Các loại lần chăm sóc hiện ở danh sách Lịch sử chăm sóc chung */
+  const CARES = { call: 'Gọi điện', talk: 'Tư vấn', msg: 'Nhắn tin', note: 'Ghi chú', task: 'Làm theo lịch nhắc', survey: 'Đánh giá', issue: 'Phản hồi' };
   /* Kết quả một buổi tư vấn và trạng thái đi kèm */
   const TALKS = [['Khách đang cân nhắc', 'cqd'], ['Khách làm thử một buổi', 'tn'], ['Khách hẹn quay lại', 'ql'], ['Tư vấn dở, khách phải về', 'dtv']];
   const ISSUES = ['Phản ứng sau khi làm', 'Chất lượng dịch vụ', 'Thái độ nhân viên', 'Cần hỗ trợ khác'], EXPERTS = ['Kỹ thuật viên', 'Tư vấn tại cơ sở', 'Kế toán', 'Quản lý'];
@@ -56,13 +66,14 @@
     { d: '', n: 'Cảm ơn', x: 'Dạ em cảm ơn chị. Cần hỗ trợ thêm chị cứ nhắn em nhé ạ.' }
   ];
 
-  /* ---------- Phân quyền: 16 chức năng, 3 nhóm nhân sự. Quản lý được làm mọi việc ---------- */
+  /* ---------- Phân quyền: 17 chức năng, 3 nhóm nhân sự. Quản lý được làm mọi việc ---------- */
   const LEVELS = { 1: 'Được làm', x: 'Chỉ xem', d: 'Đề xuất', q: 'Theo quyền', c: 'Theo công đoạn', 0: 'Không' };
   const FNS = [
     ['chat', 'Tiếp nhận hội thoại mới', '1', '0', '0'], ['ticket', 'Tạo ticket mới', '1', '1', '1'], ['src', 'Quản lý nguồn khách', 'x', 'x', 'x'], ['online', 'Tư vấn online trước bán', '1', '0', '0'],
     ['book', 'Đặt lịch khách đến', '1', '1', '1'], ['noshow', 'Theo dõi khách không đến', '1', 'x', '0'], ['receive', 'Tiếp nhận khách đã đến', 'x', '1', '0'], ['deal', 'Tạo Deal', '0', '1', 'd'],
     ['quote', 'Báo giá và chốt gói', '0', '1', '0'], ['order', 'Tạo đơn hàng', '0', '1', 'q'], ['unsold', 'Chăm sóc khách chưa mua', 'c', '1', '0'], ['after', 'Chăm sóc sau bán', 'x', 'x', '1'],
-    ['plan', 'Theo dõi liệu trình', '0', 'x', '1'], ['rebuy', 'Tạo cơ hội tái mua', '1', '1', '1'], ['trip', 'Xem lịch sử hành trình', '1', '1', '1'], ['kpi', 'Xem KPI cá nhân', '1', '1', '1']
+    ['plan', 'Theo dõi liệu trình', '0', 'x', '1'], ['rebuy', 'Tạo cơ hội tái mua', '1', '1', '1'], ['trip', 'Xem lịch sử hành trình', '1', '1', '1'], ['kpi', 'Xem KPI cá nhân', '1', '1', '1'],
+    ['bulk', 'Chuyển, nhập, xuất nhiều khách', '0', '0', '0']
   ];
 
   /* p: loại ô nhập đi kèm, u: đơn vị, d: bộ phận dùng kịch bản (all là dùng chung) */
@@ -169,6 +180,7 @@
 
     /* ---------- Khách và ticket mẫu ---------- */
     const custs = [], tickets = [];
+    const labels = LABELS.map(([n, L]) => ({ id: uid('ln'), n, items: L.map(([x, c, auto]) => ({ id: uid('lb'), n: x, color: COLORS[c], auto: auto || '' })) }));
     const mkCard = (n, q, d, used, last) => { const g = CATALOG[n], uses = Array.from({ length: used }, (_, i) => d + (i + 1) * g.step * DAY); return { n, used, total: g.n * q, w: g.w || 'Không có bảo hành', d, step: g.step, uses }; };
     const addCust = (name, phone, tags = [], note = '') => { const c = { id: 46100 + custs.length, name, phone: phone ? digits(phone) : '', tags: [...tags], note, notes: [], pf: { type: 'Khách mới', birth: '', wallet: 0, card: 0, point: 0, interest: [], cards: [], low: [], orders: [], refs: [] } }; custs.push(c); return c; };
     /* [tên, số cuối điện thoại, nhãn, nguồn, nhu cầu, giá trị, bước, số giờ ở bước, phụ trách, việc [nội dung, giờ tính từ bây giờ], cuộc gọi [giờ trước, kết quả, ghi chú], lịch hẹn giờ tính từ bây giờ, cơ sở] */
@@ -303,7 +315,14 @@
     runs.sort((a, b) => b.t - a.t);
     [['Lương Mỹ Linh', deals, 'g9'], ['Hà Thanh Vân', deals, 'g10'], ['Lý Kim Ngân', deals, 'g11'], ['Lưu Hồng Vân', cases, 'g12'], ['Phùng Ngọc Hân', cases, 'g13'], ['Mai Phương', cases, 'g14']].forEach(([n, L, g]) => L.find(t => t.cust === cid(n)).tags.push(g));
 
-    const S = { pipes, rules, custs, tickets, deals, cases, gives, runs, convs, tagSets, perms, limits, ev };
+    /* Lịch mẫu: [khách, [dịch vụ, nhân viên làm, giường]…]. Khách đi cùng khai ở extra */
+    { const one = (n, L, items, extra = [], x = '') => { const t = L.find(z => z.booking && z.cust === cid(n)), b = t.booking; b.guests = [{ n: '', items }, ...extra].map(g => ({ n: g.n, items: g.items.map(([sv, who, bed]) => ({ sv, who, bed })) })); b.sv = b.guests[0].items.map(z => z.sv).join(', '); b.note = x; };
+      one('Cao Thị Hạnh', tickets, [['Trị nám Laser 10 buổi', 'Bích Liên', 'Giường 1']]); one('Hồ Ngọc Vy', tickets, [[SOI, 'Bích Liên', 'Phòng soi da'], ['Trị nám Laser 10 buổi', 'Bích Liên', 'Giường 1']], [], 'Khách sợ đau, ủ tê kỹ'); one('Phan Thị Yến', tickets, [['Chăm sóc da cơ bản 5 buổi', 'Kim Chi', 'Giường 2']]);
+      one('Bùi Thị Mai', tickets, [['Gội đầu dưỡng sinh 20 buổi', 'Hồng Đào', 'Giường 1']], [{ n: 'Mẹ chị Mai', items: [['Gội đầu dưỡng sinh 20 buổi', 'Mỹ Hạnh', 'Giường 2']] }], 'Hai mẹ con đi cùng nhau'); one('Tạ Thu Huyền', tickets, [['Triệt lông body bảo hành 2 năm', 'Tuyết Nhi', '']]); one('Hoàng Bích Ngọc', cases, [['Chăm sóc da cơ bản 5 buổi', 'Thanh Mai', 'Giường 3']]);
+      one('Lương Mỹ Linh', tickets, [['Triệt lông body bảo hành 2 năm', 'Thúy Vy', 'Giường 4']]); }
+    [['Hồ Ngọc Vy', 0], ['Kiều Thanh Hằng', 0], ['Mai Thanh Tâm', 0], ['Lưu Hồng Vân', 1], ['Phan Thị Yến', 1]].forEach(([n, i]) => by(n).tags.push(LABELS[2][1][i][0])); convs.find(x => x.name === 'Đặng Thu Trang').tags.push(LABELS[2][1][0][0]);
+
+    const S = { labels, pipes, rules, custs, tickets, deals, cases, gives, runs, convs, tagSets, perms, limits, ev };
 
     /* ---------- Tra cứu ---------- */
     const LISTS = { page: tickets, spa: deals, cskh: cases }, recs = () => [...tickets, ...deals, ...cases];
@@ -442,12 +461,31 @@
     function addInterest(cid, x) { const L = get.cust(cid).pf.interest; must(GOODS.includes(x), 'Chọn sản phẩm, dịch vụ.'); must(!L.includes(x), 'Sản phẩm này đã có trong danh sách.'); L.push(x); }
     const usesOf = c => c.pf.cards.flatMap(x => x.uses.map((d, i) => ({ n: x.n, no: `${i + 1}/${x.total}`, d, b: recsOf(c.id)[0].b }))).sort((a, b) => b.d - a.d); /* mới nhất lên trước */
     function addTask(id, x, due) { must(String(x || '').trim(), 'Nhập nội dung việc cần làm.'); must(due, 'Chọn thời hạn.'); W(id).tasks.push({ id: uid('v'), x: x.trim(), due, done: false }); }
-    function toggleTask(id, tid) { const x = W(id).tasks.find(v => v.id === tid); x.done = !x.done; return x; }
-    /* Một hồ sơ có nhiều lịch hẹn: lịch đang chờ ở booking, các lần trước ở past */
-    function book(id, at, sv) {
-      need('book'); const t = W(id); must(!t.closed, 'Hồ sơ đã đóng.'); must(at && at > now(), 'Giờ hẹn phải sau thời điểm hiện tại.'); must(sv, 'Chọn dịch vụ.');
-      const re = !!t.booking && t.booking.st === 'cho'; if (t.booking && !re) t.past.push(t.booking); t.booking = { at, sv, st: 'cho' }; t.sched = t.sched.filter(q => q.k !== 'before');
-      t.log.push({ t: now(), k: 'book', x: `${re ? 'Đổi lịch sang' : 'Đặt lịch'} ${hm(at)} ngày ${dm(at)}`, note: sv, who: me });
+    function toggleTask(id, tid) { const x = W(id).tasks.find(v => v.id === tid); x.done = !x.done; Object.assign(x, { res: '', by: x.done ? me : '', at: x.done ? now() : 0 }); return x; }
+    /* Một lịch hẹn có một hoặc nhiều khách, mỗi khách một hoặc nhiều dịch vụ. Dịch vụ của cùng một khách làm nối tiếp nhau, các khách làm song song */
+    const minsOf = n => (CATALOG[n] || CATALOG[Object.keys(CATALOG).find(k => n.startsWith(k))])?.m || 60;
+    const guestsOf = b => b.guests || [{ n: '', items: [{ sv: b.sv, who: '', bed: '' }] }];
+    const slotsOf = b => guestsOf(b).flatMap((g, i) => { let from = b.at; return g.items.map(x => { const z = { ...x, g: i, n: g.n, at: from, end: from + minsOf(x.sv) * MIN }; from = z.end; return z; }); });
+    const meet = (a, z) => a.at < z.end && z.at < a.end;
+    /* Lịch đang chờ của các khách khác ở cùng cơ sở, để biết nhân viên nào, giường nào đã có người */
+    const taken = (b, but = '') => recs().filter(t => t.id !== but && t.b === b && !t.closed && t.booking?.st === 'cho').flatMap(t => slotsOf(t.booking).map(z => ({ ...z, cust: t.cust })));
+    function clash(b, at, guests, but = '') {
+      const mine = slotsOf({ at, guests }), out = [], span = z => `${hm(z.at)} đến ${hm(z.end)}`;
+      mine.forEach((a, i) => mine.slice(i + 1).forEach(z => { if (meet(a, z)) { if (a.who && a.who === z.who) out.push(`${a.who} đang được xếp cho hai khách cùng lúc`); if (a.bed && a.bed === z.bed) out.push(`${a.bed} đang được xếp cho hai khách cùng lúc`); } }));
+      taken(b, but).forEach(z => mine.forEach(a => { if (!meet(a, z)) return; const x = `đã có khách ${get.cust(z.cust).name} từ ${span(z)}`; if (a.who && a.who === z.who) out.push(`${a.who} ${x}`); if (a.bed && a.bed === z.bed) out.push(`${a.bed} ${x}`); }));
+      return [...new Set(out)];
+    }
+    /* Đổi cơ sở của hồ sơ, ghi lại để người sau biết */
+    function setBranch(t, b) { must(BRANCHES[b], 'Chọn cơ sở.'); if (t.b === b) return; t.b = b; t.log.push({ t: now(), k: 'own', x: `Đổi sang ${BRANCHES[b]}`, who: me }); }
+    /* Một hồ sơ có nhiều lịch hẹn: lịch đang chờ ở booking, các lần trước ở past. sv là tên dịch vụ, hoặc truyền guests để chọn chi tiết */
+    function book(id, at, sv, { b, guests, note: memo = '' } = {}) {
+      need('book'); const t = W(id); must(!t.closed, 'Hồ sơ đã đóng.'); must(at && at > now(), 'Giờ hẹn phải sau thời điểm hiện tại.');
+      const G = (guests || [{ items: [{ sv }] }]).map((g, i) => ({ n: i ? String(g.n || '').trim() || `Khách đi cùng ${i}` : '', items: g.items.map(z => ({ sv: z.sv || '', who: z.who || '', bed: z.bed || '' })) })), B = b || t.b;
+      must(G.every(g => g.items.length && g.items.every(z => z.sv)), 'Chọn dịch vụ.'); must(G.every(g => g.items.every(z => (!z.who || TECHS[B].includes(z.who)) && (!z.bed || BEDS[B].includes(z.bed)))), `Nhân viên hoặc giường không thuộc ${BRANCHES[B]}.`);
+      const bad = clash(B, at, G, id); must(!bad.length, `${bad[0]}. Chọn người, giường hoặc giờ khác.`);
+      setBranch(t, B); const re = !!t.booking && t.booking.st === 'cho', who = [...new Set(G.flatMap(g => g.items.map(z => z.who)).filter(Boolean))]; if (t.booking && !re) t.past.push(t.booking);
+      t.booking = { at, sv: G[0].items.map(z => z.sv).join(', '), st: 'cho', guests: G, note: String(memo).trim() }; t.sched = t.sched.filter(q => q.k !== 'before');
+      t.log.push({ t: now(), k: 'book', x: `${re ? 'Đổi lịch sang' : 'Đặt lịch'} ${hm(at)} ngày ${dm(at)}`, note: [t.booking.sv, G.length > 1 ? `${G.length} khách` : '', who.length ? `${who.join(', ')} làm` : '', t.booking.note].filter(Boolean).join('. '), who: me });
       const r = S.rules.find(x => x.on && x.tr.k === 'before'); if (r && at - r.tr.v * HOUR > now()) t.sched.push({ id: uid('q'), k: 'before', at: at - r.tr.v * HOUR, x: 'Gửi tin nhắc lịch hẹn', rule: r.n });
       t.tasks.filter(x => !x.done && /((đặt|chốt|hẹn lại) lịch|chọn ngày khác|buổi tiếp theo|nhắc lịch buổi)/i.test(x.x)).forEach(x => { x.done = true; });
       if (!re && t.k === 'page' && !t.past.length) track('book', t);
@@ -491,7 +529,7 @@
     }
     /* Ghi đơn vào hồ sơ khách: gói thành thẻ liệu trình, sản phẩm vào danh sách theo dõi ngày hết */
     function addOrder(c, items, total, paid) {
-      const o = { id: 'DH' + String(++dhNo).padStart(6, '0'), x: items.map(z => z.n + (z.q > 1 ? ` x${z.q}` : '')).join(', '), d: now(), total, paid }; c.pf.orders.unshift(o); c.pf.type = 'Khách cũ'; if (!c.tags.includes('Khách cũ')) c.tags.push('Khách cũ');
+      const o = { id: 'DH' + String(++dhNo).padStart(6, '0'), x: items.map(z => z.n + (z.q > 1 ? ` x${z.q}` : '')).join(', '), d: now(), total, paid }; c.pf.orders.unshift(o); c.pf.type = 'Khách cũ'; const old = labelAll().find(x => x.auto === 'order'); if (!c.tags.includes(old.n)) c.tags.push(old.n);
       items.forEach(z => { const g = CATALOG[z.n]; if (g.days) c.pf.low.unshift({ n: z.n, d: now(), end: now() + g.days * z.q * DAY }); else c.pf.cards.unshift(mkCard(z.n, z.q, now(), 0)); }); return o;
     }
     /* Mỗi khách một hồ sơ chăm sóc đang mở, mua thêm thì gộp vào hồ sơ đó */
@@ -526,7 +564,9 @@
     /* Khách đến theo lịch ở công đoạn 02 và 03 */
     function came(id) {
       const t = held(id); t.booking.st = 'den'; t.sched = t.sched.filter(q => q.k !== 'before'); if (t.k === 'spa') { t.log.push({ t: now(), k: 'book', x: 'Khách quay lại tư vấn', who: me }); autoStage(t, 'dtv'); return t; }
-      const L = get.cust(t.cust).pf.cards, i = Math.max(L.findIndex(x => x.n.startsWith(t.booking.sv) && x.used < x.total), L.findIndex(x => x.n === t.booking.sv && x.used < x.total)); if (i >= 0) session(id, i); else t.log.push({ t: now(), k: 'book', x: 'Khách đã đến', note: t.booking.sv, who: me }); return t;
+      /* mỗi dịch vụ khách đặt mà có thẻ thì trừ một buổi */
+      const L = get.cust(t.cust).pf.cards; let n = 0; guestsOf(t.booking)[0].items.forEach(({ sv }) => { const i = Math.max(L.findIndex(x => x.n.startsWith(sv) && x.used < x.total), L.findIndex(x => x.n === sv && x.used < x.total)); if (i >= 0) { session(id, i); n++; } });
+      if (!n) t.log.push({ t: now(), k: 'book', x: 'Khách đã đến', note: t.booking.sv, who: me }); return t;
     }
     function survey(id, { score, note: x }) { need('after'); const t = W(id); must(score >= 1 && score <= 5, 'Chọn số điểm khách chấm.'); t.survey = { score, note: String(x || '').trim(), at: now() }; t.log.push({ t: now(), k: 'survey', x: `Khách chấm ${score}/5 điểm`, note: t.survey.note, who: me }); if (score <= 3) fire('low', { ticket: t, cust: get.cust(t.cust) }); return t; }
     function issue(id, { kind, x, to }) { need('after'); const t = W(id); must(ISSUES.includes(kind), 'Chọn loại phản hồi.'); must(String(x || '').trim(), 'Nhập nội dung khách phản hồi.'); const p = { id: uid('ph'), kind, x: x.trim(), to: to || '', st: 'mo', res: '', at: now(), by: me }; t.issues.push(p); t.log.push({ t: now(), k: 'issue', x: to ? `Chuyển ${to} hỗ trợ: ${kind}` : `Ghi nhận phản hồi: ${kind}`, note: p.x, who: me }); return p; }
@@ -550,7 +590,7 @@
     function editTicket(id, o) {
       const t = W(id), c = get.cust(t.cust); must(String(o.name || '').trim(), 'Nhập tên khách.'); must(phoneOk(o.phone), 'Số điện thoại cần đủ 10 số, bắt đầu bằng 0.');
       const dup = get.byPhone(o.phone); must(!dup || dup.id === c.id, `Số này đang thuộc về khách ${dup ? dup.name : ''}.`);
-      c.name = o.name.trim(); c.phone = digits(o.phone); t.need = String(o.need || '').trim(); if (can('src')) t.src = o.src; c.tags = o.tags || c.tags; return t;
+      c.name = o.name.trim(); c.phone = digits(o.phone); t.need = String(o.need || '').trim(); if (can('src')) t.src = o.src; c.tags = o.tags || c.tags; if (o.b) setBranch(t, o.b); return t;
     }
 
     /* Hành trình: mỗi lượt là một chuỗi ticket → Deal → hồ sơ chăm sóc nối bằng next. Doanh thu chỉ cộng theo đơn hàng nên mỗi đơn tính một lần */
@@ -572,6 +612,90 @@
     function addTag(who, n, tid) { const L = setOf(who), g = { id: uid('g'), n, color: COLORS[(L.length + 1) % COLORS.length] }; saveTags(who, [...L, g]); if (tid) get.rec(tid).tags.push(g.id); return g; }
     function toggleTag(tid, id) { const T = get.rec(tid).tags, i = T.indexOf(id); if (i < 0) T.push(id); else T.splice(i, 1); }
 
+    /* ---------- Bộ lọc nâng cao. x là các ô người dùng nhập, ô trống thì bỏ qua; ngày ở dạng yyyy-mm-dd ---------- */
+    const dayIn = x => x ? new Date(x + 'T00:00').getTime() : 0, md = t => { const d = new Date(t); return d.getMonth() * 100 + d.getDate(); };
+    /* Lần gần nhất khách đến hoặc mua: buổi đã làm, lịch đã đến, đơn hàng */
+    const lastCome = cid => { const p = get.cust(cid).pf; return Math.max(0, ...[...p.cards.flatMap(x => x.uses), ...recsOf(cid).flatMap(t => [...t.past, t.booking]).filter(b => b && b.st === 'den').map(b => b.at), ...p.orders.map(o => o.d)].filter(d => d <= now())); };
+    const away = cid => { const d = lastCome(cid); return d ? Math.round((day0(now()) - day0(d)) / DAY) : null; };
+    const RANGES = ['cr', 'ap', 'rm', 'or', 'sv'];
+    const checkFilter = x => RANGES.forEach(k => must(!x[k + 1] || !x[k + 2] || x[k + 1] <= x[k + 2], 'Ngày bắt đầu phải trước ngày kết thúc.'));
+    function fits(t, x) {
+      const c = get.cust(t.cust), p = c.pf, has = k => !!(x[k + 1] || x[k + 2]), inR = (d, k) => d >= dayIn(x[k + 1]) && (!x[k + 2] || d < dayIn(x[k + 2]) + DAY), num = k => x[k] !== undefined && x[k] !== '', gone = num('away') ? away(c.id) : 0;
+      if (has('cr') && !inR(t.created, 'cr')) return false;
+      if (has('ap') && ![...t.past, t.booking].some(b => b && inR(b.at, 'ap'))) return false;
+      if (has('rm') && !t.tasks.some(z => !z.done && inR(z.due, 'rm'))) return false;
+      if (has('or') && !p.orders.some(o => inR(o.d, 'or'))) return false;
+      if ((has('sv') || x.svn) && !p.cards.some(k => (!x.svn || k.n === x.svn) && k.uses.some(d => d <= now() && inR(d, 'sv')))) return false;
+      if (has('bd')) { if (!p.birth) return false; const [d, m] = p.birth.split('/').map(Number), v = (m - 1) * 100 + d, a = x.bd1 ? md(dayIn(x.bd1)) : 0, z = x.bd2 ? md(dayIn(x.bd2)) : 9999; if (a <= z ? v < a || v > z : v < a && v > z) return false; } /* chỉ so ngày và tháng, khoảng qua năm mới vẫn đúng */
+      if (num('away') && (gone === null || (x.eq ? gone !== +x.away : gone < +x.away))) return false;
+      if (num('left') && !p.cards.some(k => k.used < k.total && k.total - k.used <= +x.left)) return false;
+      if (num('low') && !p.low.some(z => z.end >= day0(now()) && z.end <= now() + x.low * DAY)) return false;
+      if (x.card && !p.cards.some(k => k.n === x.card && k.used < k.total)) return false;
+      if (x.want && !p.interest.includes(x.want)) return false;
+      if (x.rate && !(x.rate === '0' ? !t.survey : t.survey && t.survey.score === +x.rate)) return false;
+      return !x.label || c.tags.includes(x.label);
+    }
+
+    /* ---------- Danh sách chung: lịch nhắc và lịch sử chăm sóc của mọi khách trong bộ phận ---------- */
+    const reminders = k => LISTS[k].filter(t => inScope(t)).flatMap(t => t.tasks.filter(x => x.done || isActive(t)).map(x => ({ t, x }))).sort((a, b) => a.x.done - b.x.done || a.x.due - b.x.due);
+    const careLog = k => LISTS[k].filter(t => inScope(t)).flatMap(t => t.log.filter(g => CARES[g.k]).map(g => ({ t, g }))).sort((a, b) => b.g.t - a.g.t);
+    /* Làm một lịch nhắc: ghi kết quả vào lịch sử chăm sóc rồi đánh dấu đã làm */
+    function doTask(id, tid, { result, note: x, again }) {
+      const t = W(id), z = t.tasks.find(v => v.id === tid); must(z && !z.done, 'Lịch nhắc này đã làm rồi.'); must(RESULTS.includes(result), 'Chọn kết quả.');
+      if (result === RESULTS[0]) t.log.push({ t: now(), k: 'task', x: `Đã làm: ${z.x}`, note: String(x || '').trim(), who: me }); else logCall(id, { result, note: x, again });
+      return Object.assign(z, { done: true, res: result, by: me, at: now() });
+    }
+
+    /* ---------- Làm với nhiều khách một lúc ---------- */
+    const bulk = k => { need('bulk'); must(role() === 'ql' || role() === k, `Bạn chỉ làm được với khách của ${DEPTS[role()]}.`); };
+    /* Khách, việc, hội thoại đang thuộc về một nhân viên. Hồ sơ đã kết thúc giữ tên người cũ để tính KPI */
+    function heldBy(k, who, b = '') { const L = LISTS[k].filter(t => isActive(t) && t.owner === who && (!b || t.b === b)); return { recs: L, tasks: L.reduce((n, t) => n + t.tasks.filter(x => !x.done).length, 0), convs: convs.filter(v => v.owner === who && (!b || L.some(t => t.cust === v.cust))) }; }
+    function moveAll(k, from, to, { b = '', why = '' } = {}) {
+      bulk(k); must(TEAM[k].includes(from) && TEAM[k].includes(to), 'Chọn nhân viên nhận khách.'); must(from !== to, 'Chọn hai nhân viên khác nhau.'); const r = heldBy(k, from, b); must(r.recs.length + r.convs.length, `${from} không phụ trách khách nào${b ? ' ở ' + BRANCHES[b] : ''}.`);
+      r.recs.forEach(t => { t.owner = to; const g = giveTo(t); if (g && g.st === 'cho') g.who = to; t.log.push({ t: now(), k: 'own', x: `Chuyển từ ${from} sang ${to}`, note: String(why).trim(), who: me }); }); r.convs.forEach(v => { v.owner = to; }); return r;
+    }
+    /* Đọc danh sách dán vào: mỗi dòng một khách, có số điện thoại, có thể kèm tên và nhu cầu. Nhận cả +84 và số bị Excel bỏ mất số 0 đầu */
+    function readList(text) {
+      return String(text || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).map((raw, i) => {
+        const row = raw.replace(/^\d{1,4}(?:[.)]\s+|\t+|\s*[,;]\s*)/, ''), m = row.match(/\+?\d[\d .()-]{6,}\d/); let p = m ? digits(m[0]) : ''; if (/^84\d{9}$/.test(p)) p = '0' + p.slice(2); else if (/^[1-9]\d{8}$/.test(p)) p = '0' + p;
+        const rest = (m ? row.replace(m[0], '\t') : row).split(/[\t,;|]+/).map(x => x.replace(/^[\s:–-]+|[\s:–-]+$/g, '')).filter(Boolean); return { i: i + 1, raw, phone: phoneOk(p) ? p : '', name: rest[0] || '', need: rest.slice(1).join(', ') };
+      });
+    }
+    /* Page/Telesales: số mới thì mở ticket. CSKH: chỉ nhận khách đã mua hàng, giao cho nhân viên chăm sóc */
+    function importPlan(k, text) {
+      const seen = new Set();
+      return readList(text).map(r => {
+        const c = r.phone && get.byPhone(r.phone), out = (ok, x) => ({ ...r, ok, x, cust: c || null, name: c ? c.name : r.name });
+        if (!r.phone) return out(false, 'Không đọc được số điện thoại'); if (seen.has(r.phone)) return out(false, 'Số bị lặp trong danh sách'); seen.add(r.phone);
+        if (k === 'cskh') { const t = c && openOf('cskh', c.id); return t ? out(true, t.owner ? `Đang do ${t.owner} chăm sóc` : 'Chưa giao nhân viên') : out(false, c ? 'Khách chưa có hồ sơ sau bán' : 'Số này chưa có trong hệ thống'); }
+        const t = c && (openOf('page', c.id) || openOf('spa', c.id)); return t ? out(false, `Đang có ${KIND[t.k]} ${t.id}${t.owner ? ', ' + t.owner : ''}`) : out(true, c ? 'Khách đã có, mở ticket mới' : 'Khách mới');
+      });
+    }
+    function importRun(k, text, { src = 'Facebook', b = 'hn', owners = [], label = '' } = {}) {
+      bulk(k); must(k !== 'spa', 'Tư vấn tại cơ sở nhận khách từ bàn giao, không nhập danh sách.'); const all = importPlan(k, text), L = all.filter(r => r.ok); must(all.length, 'Dán danh sách số điện thoại trước.'); must(L.length, 'Không có số nào nhập được.'); must(L.length <= 500, 'Mỗi lần nhập tối đa 500 khách.');
+      must(owners.every(w => TEAM[k].includes(w)), 'Nhân viên nhận khách không thuộc bộ phận này.'); must(k === 'page' || owners.length, 'Chọn nhân viên nhận khách.');
+      const out = L.map((r, i) => {
+        const w = owners.length ? owners[i % owners.length] : '', c = r.cust || addCust(r.name || `Khách ${phoneFmt(r.phone)}`, r.phone); let t;
+        if (k === 'page') { t = makeTicket(c, { src, need: r.need, owner: w, b }, me); t.log[0].note = 'Nhập từ danh sách số điện thoại'; }
+        else { t = openOf('cskh', c.id); if (t.got === false) receive(t.id, { owner: w }); else setOwner(t.id, w); convsOf(c.id).filter(v => !v.owner || TEAM.cskh.includes(v.owner)).forEach(v => { v.owner = w; }); }
+        if (label && !c.tags.includes(label)) c.tags.push(label); return t;
+      });
+      return { recs: out, skip: all.length - L.length };
+    }
+
+    /* ---------- Nhãn dùng chung ---------- */
+    const labelAll = () => S.labels.flatMap(g => g.items), labelOf = n => labelAll().find(x => x.n === n), usedBy = n => custs.filter(c => c.tags.includes(n)).length + convs.filter(c => !c.cust && c.tags.includes(n)).length;
+    /* Đổi tên hoặc xóa nhãn thì khách, hội thoại và automation đổi theo. Automation dùng nhãn vừa xóa sẽ tắt để người dùng chọn lại */
+    function saveLabels(draft) {
+      must(role() === 'ql', 'Chỉ quản lý sửa được cài đặt.'); const G = draft.map(g => ({ ...g, n: g.n.trim(), items: g.items.map(x => ({ ...x, n: x.n.trim() })) })), L = G.flatMap(g => g.items), dup = X => new Set(X.map(x => plain(x.n))).size !== X.length;
+      must(G.every(g => g.n), 'Có nhóm chưa đặt tên.'); must(!dup(G), 'Có hai nhóm trùng tên.'); must(L.every(x => x.n), 'Có nhãn chưa đặt tên.'); must(L.every(x => x.n.length <= 30), 'Tên nhãn dài tối đa 30 ký tự.'); must(!dup(L), 'Có hai nhãn trùng tên.');
+      must(labelAll().every(x => !x.auto || L.some(y => y.id === x.id)), 'Có nhãn hệ thống tự gắn, không xóa được.');
+      const to = new Map(labelAll().map(x => [x.n, L.find(y => y.id === x.id)?.n || ''])), off = [];
+      [...custs, ...convs].forEach(c => { c.tags = c.tags.map(n => to.has(n) ? to.get(n) : n).filter(Boolean); });
+      S.rules.forEach(r => [...r.ifs, ...r.acts].filter(a => a.k === 'tag' && to.has(a.v)).forEach(a => { a.v = to.get(a.v); if (!a.v && r.on) { r.on = false; off.push(r.n); } }));
+      S.labels = G; return { off };
+    }
+
     /* ---------- Cài đặt ---------- */
     const countIn = (key, sid) => LISTS[key].filter(t => isActive(t) && t.stage === sid).length;
     function savePipe(key, draft, moves = {}) {
@@ -588,8 +712,8 @@
     function checkRule(r) {
       must(r.n.trim(), 'Đặt tên cho kịch bản.'); must(r.acts.some(a => a.k !== 'wait'), 'Thêm ít nhất một việc ở phần Thì.'); const T = TRIGGERS[r.tr.k];
       const okStage = v => stages(pipeOf(r)).some(s => s.id === v); must(T.p !== 'stage' || okStage(r.tr.v), 'Chọn trạng thái ở phần Khi.'); must(T.p !== 'num' || r.tr.v > 0, 'Thời gian ở phần Khi phải lớn hơn 0.');
-      r.ifs.forEach(c => { must(c.k !== 'ch' || c.v.length, 'Chọn ít nhất một kênh.'); must(c.k !== 'kw' || String(c.v).trim(), 'Nhập từ khóa cần tìm.'); });
-      r.acts.forEach(a => { must(!['msg', 'reply', 'dm', 'task'].includes(a.k) || String(a.v || '').trim(), `Nhập nội dung cho việc “${ACTS[a.k].n}”.`); must(a.k !== 'stage' || okStage(a.v), 'Chọn trạng thái cần chuyển tới.'); must(a.k !== 'wait' || a.v.n > 0, 'Thời gian chờ phải lớn hơn 0.'); });
+      r.ifs.forEach(c => { must(c.k !== 'ch' || c.v.length, 'Chọn ít nhất một kênh.'); must(c.k !== 'kw' || String(c.v).trim(), 'Nhập từ khóa cần tìm.'); must(c.k !== 'tag' || labelOf(c.v), 'Chọn nhãn ở phần Nếu.'); });
+      r.acts.forEach(a => { must(!['msg', 'reply', 'dm', 'task'].includes(a.k) || String(a.v || '').trim(), `Nhập nội dung cho việc “${ACTS[a.k].n}”.`); must(a.k !== 'stage' || okStage(a.v), 'Chọn trạng thái cần chuyển tới.'); must(a.k !== 'tag' || labelOf(a.v), 'Chọn nhãn cần gắn.'); must(a.k !== 'wait' || a.v.n > 0, 'Thời gian chờ phải lớn hơn 0.'); });
     }
     function saveRule(d) { checkRule(d); const r = { ...d, n: d.n.trim() }, i = S.rules.findIndex(x => x.id === r.id); if (i >= 0) S.rules[i] = { ...r, runs: S.rules[i].runs }; else S.rules.push(r); return r; }
     function toggleRule(id) { const r = S.rules.find(x => x.id === id); if (!r.on) checkRule(r); r.on = !r.on; return r; }
@@ -597,8 +721,9 @@
     const blankRule = () => ({ id: uid('r'), n: 'Kịch bản mới', on: false, runs: 0, ok: 0, tr: { k: 'newmsg' }, ifs: [], acts: [{ k: 'msg', v: ACTS.msg.v }] });
     function savePerms(p, off) { must(role() === 'ql', 'Chỉ quản lý sửa được phân quyền.'); must(off >= 0 && off <= 100, 'Mức ưu đãi từ 0 đến 100%.'); S.perms = p; S.limits.off = off; }
 
-    return { S, now, get, recs, recsOf, stages, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openOf, openTicket, openRecs, convsOf, giveTo, orderOf, who: () => me, setMe, role, lv, can, inScope, canEdit, seeConv, send, sendTip, privateReply, savePhone, newTicket, moveStage, arrive, receive, logCall, addNote, addTask, toggleTask, book, noShow, missed, cancelBook, came, close, reopen, setOwner, editTicket, walkIn, talk, quote, sumOf, approve, win, hold, groupOf, session, survey, issue, solve, wants, refer, resell, online, trip, cardOf, itemOf, tagsOn, saveTags, addTag, toggleTag, setOf, addCusNote, addInterest, usesOf, countIn, savePipe, deptOf, pipeOf, saveRule, toggleRule, removeRule, blankRule, savePerms, fill, uid };
+    return { S, now, get, recs, recsOf, stages, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openOf, openTicket, openRecs, convsOf, giveTo, orderOf, who: () => me, setMe, role, lv, can, inScope, canEdit, seeConv, send, sendTip, privateReply, savePhone, newTicket, moveStage, arrive, receive, logCall, addNote, addTask, toggleTask, book, noShow, missed, cancelBook, came, close, reopen, setOwner, editTicket, walkIn, talk, quote, sumOf, approve, win, hold, groupOf, session, survey, issue, solve, wants, refer, resell, online, trip, cardOf, itemOf, tagsOn, saveTags, addTag, toggleTag, setOf, addCusNote, addInterest, usesOf, countIn, savePipe, deptOf, pipeOf, saveRule, toggleRule, removeRule, blankRule, savePerms, fill, uid,
+      minsOf, guestsOf, slotsOf, taken, clash, away, lastCome, checkFilter, fits, reminders, careLog, doTask, heldBy, moveAll, importPlan, importRun, labelAll, labelOf, usedBy, saveLabels };
   }
 
-  g.V5 = { createStore, V5Error, CHANNELS, PAGES, BRANCHES, SOURCES, USERS, TEAM, STAFF, TAGS, CATALOG, SERVICES, GOODS, SOI, CALLS, TALKS, ISSUES, EXPERTS, COLORS, QUICK, LEVELS, FNS, TRIGGERS, CONDS, HOURS, ACTS, DEPTS, KIND, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
+  g.V5 = { createStore, V5Error, CHANNELS, PAGES, BRANCHES, SOURCES, USERS, TEAM, STAFF, TECHS, BEDS, CATALOG, SERVICES, GOODS, SOI, CALLS, RESULTS, CARES, TALKS, ISSUES, EXPERTS, COLORS, QUICK, LEVELS, FNS, TRIGGERS, CONDS, HOURS, ACTS, DEPTS, KIND, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
 })(globalThis);

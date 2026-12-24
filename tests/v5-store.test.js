@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../assets/js/v5-store.js');
 require('../assets/js/v5-report.js');
-const { createStore, report, HOUR, DAY } = globalThis.V5;
+const V5S = globalThis.V5, { createStore, report, HOUR, DAY } = V5S;
 const mk = () => createStore(() => new Date(2026, 11, 24, 10, 30).getTime());
 const by = (m, n, k) => m.recs().find(t => t.k === k && m.isActive(t) && m.get.cust(t.cust).name === n), conv = (m, n) => m.S.convs.find(c => c.name === n);
 const LASER = [{ n: 'Trị nám Laser 10 buổi', q: 1 }];
@@ -81,4 +81,63 @@ test('dữ liệu mẫu nhất quán', () => {
 });
 test('xóa trạng thái của bộ phận nào thì chỉ khách bộ phận đó bị chuyển', () => {
   const m = mk(), d = structuredClone(m.S.pipes.spa); d.stages = d.stages.filter(s => s.id !== 'bgm'); assert.throws(() => m.savePipe('spa', d), /đang có/); const n = m.countIn('spa', 'bgm') + m.countIn('spa', 'cqd'); m.savePipe('spa', d, { bgm: 'cqd' }); assert.equal(m.countIn('spa', 'cqd'), n); const x = deal(m); m.quote(x.id, { items: LASER }); assert.equal(x.stage, 'dtv', 'trạng thái đã xóa thì giữ nguyên');
+});
+
+/* ---------- 8 phần bổ sung theo bản đang chạy ---------- */
+const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const names = (m, k, x) => m.recs().filter(t => t.k === k && m.isActive(t) && m.fits(t, x)).map(t => m.get.cust(t.cust).name).sort();
+
+test('bộ lọc Page: ngày tạo, ngày hẹn, ngày nhắc', () => {
+  const m = mk(), d = iso(m.now()), all = m.recs().filter(t => t.k === 'page' && m.isActive(t));
+  assert.deepEqual(names(m, 'page', {}).length, all.length, 'không nhập gì thì giữ đủ khách');
+  assert.deepEqual(names(m, 'page', { ap1: d, ap2: d }), ['Hồ Ngọc Vy', 'Phan Thị Yến', 'Trịnh Hải Yến']); assert.deepEqual(names(m, 'page', { ap1: iso(m.now() + 2 * DAY) }), ['Tạ Thu Huyền']);
+  const a = names(m, 'page', { cr1: iso(m.now() - DAY) }), z = names(m, 'page', { cr2: iso(m.now() - 2 * DAY) }); assert.ok(a.length && z.length); assert.equal(a.length + z.length, all.length, 'hai khoảng liền nhau không sót, không trùng');
+  const r = names(m, 'page', { rm1: iso(m.now() + DAY) }); assert.ok(r.includes('Ngô Diệu Linh')); assert.ok(!r.includes('Trần Kim Oanh'));
+  assert.throws(() => m.checkFilter({ ap1: '2026-12-25', ap2: '2026-12-24' }), /trước ngày kết thúc/); m.checkFilter({ bd1: '2026-12-25', bd2: '2026-01-05' });
+});
+test('bộ lọc CSKH: số ngày chưa đến, sinh nhật, đơn hàng, dịch vụ, đánh giá, sản phẩm sắp hết', () => {
+  const m = mk(), at = n => m.get.cust(by(m, n, 'cskh').cust).id;
+  assert.equal(m.away(at('Phùng Ngọc Hân')) >= 45, true); const L = names(m, 'cskh', { away: '45' }); assert.ok(L.includes('Phùng Ngọc Hân')); assert.ok(!L.includes('Nguyễn Thu Hà'));
+  const n = m.away(at('Nguyễn Thu Hà')); assert.ok(names(m, 'cskh', { away: String(n), eq: true }).includes('Nguyễn Thu Hà')); assert.ok(!names(m, 'cskh', { away: String(n - 1), eq: true }).includes('Nguyễn Thu Hà'));
+  assert.deepEqual(names(m, 'cskh', { bd1: '2026-12-24', bd2: '2027-01-07' }), ['Lưu Hồng Vân'], 'khoảng qua năm mới'); assert.deepEqual(names(m, 'cskh', { bd1: '2026-02-01', bd2: '2026-02-28' }), ['Hoàng Bích Ngọc']);
+  assert.deepEqual(names(m, 'cskh', { rate: '3' }), ['Phùng Ngọc Hân']); assert.ok(names(m, 'cskh', { rate: '0' }).includes('Mai Phương')); assert.ok(names(m, 'cskh', { low: '7' }).includes('Quách Thu Nga')); assert.ok(!names(m, 'cskh', { low: '7' }).includes('Mai Phương'));
+  assert.ok(names(m, 'cskh', { or1: iso(m.now() - 3 * DAY) }).includes('Trần Thị Thanh')); assert.ok(names(m, 'cskh', { svn: 'Chăm sóc da chuyên sâu 10 buổi', sv1: iso(m.now() - 30 * DAY) }).includes('Nguyễn Thu Hà')); assert.deepEqual(names(m, 'cskh', { left: '2' }), ['Hoàng Bích Ngọc']);
+  assert.deepEqual(names(m, 'cskh', { label: 'Tri ân khách cũ' }), ['Lưu Hồng Vân', 'Phan Thị Yến']);
+});
+test('lịch nhắc chung: làm xong thì ghi vào lịch sử chăm sóc', () => {
+  const m = mk(), L = m.reminders('page'), late = L.filter(r => !r.x.done && r.x.due < m.now()); assert.ok(late.length); assert.ok(L[0].x.due <= L[1].x.due, 'gần hạn lên trước');
+  const { t, x } = late[0], n = m.careLog('page').length; m.doTask(t.id, x.id, { result: 'Khách nghe máy', note: 'Hẹn cuối tuần' }); assert.equal(x.done, true); assert.equal(x.res, 'Khách nghe máy'); assert.equal(m.careLog('page').length, n + 1); assert.equal(m.careLog('page')[0].g.note, 'Hẹn cuối tuần'); assert.throws(() => m.doTask(t.id, x.id, { result: 'Đã làm xong' }), /đã làm rồi/);
+  const o = m.reminders('page').find(r => !r.x.done); m.doTask(o.t.id, o.x.id, { result: 'Đã làm xong' }); assert.equal(m.careLog('page')[0].g.x, `Đã làm: ${o.x.x}`);
+  const p = m.reminders('page').find(r => !r.x.done && m.isActive(r.t)); assert.throws(() => m.doTask(p.t.id, p.x.id, { result: 'Hẹn gọi lại', again: m.now() - 1 }), /Giờ gọi lại/); assert.equal(p.x.done, false); m.doTask(p.t.id, p.x.id, { result: 'Hẹn gọi lại', again: m.now() + DAY }); assert.ok(p.t.tasks.some(z => !z.done && z.x === 'Gọi lại theo hẹn'));
+  m.setMe('Mai Anh'); assert.ok(m.reminders('page').every(r => m.inScope(r.t))); assert.ok(m.careLog('page').every(r => m.inScope(r.t)));
+});
+test('chuyển hết khách sang nhân viên khác', () => {
+  const m = mk(), r = m.heldBy('page', 'Mai Anh'), n = r.recs.length, d = m.recs().filter(t => t.owner === 'Mai Anh' && !m.isActive(t)).length; assert.ok(n > 3 && r.tasks && r.convs.length);
+  assert.throws(() => m.moveAll('page', 'Mai Anh', 'Mai Anh'), /khác nhau/); assert.throws(() => m.moveAll('page', 'Mai Anh', 'Thu Trang'), /Chọn nhân viên/); m.setMe('Ngọc Lan'); assert.throws(() => m.moveAll('page', 'Mai Anh', 'Ngọc Lan'), /chưa có quyền/); m.setMe('Administrator');
+  const was = m.heldBy('page', 'Ngọc Lan').recs.length; m.moveAll('page', 'Mai Anh', 'Ngọc Lan', { why: 'Nghỉ việc' }); assert.equal(m.heldBy('page', 'Mai Anh').recs.length, 0); assert.equal(m.heldBy('page', 'Ngọc Lan').recs.length, was + n); assert.ok(!m.S.convs.some(c => c.owner === 'Mai Anh')); assert.equal(m.recs().filter(t => t.owner === 'Mai Anh' && !m.isActive(t)).length, d, 'hồ sơ đã kết thúc giữ người cũ');
+  assert.equal(r.recs[0].log.at(-1).note, 'Nghỉ việc'); assert.throws(() => m.moveAll('page', 'Mai Anh', 'Hải Yến'), /không phụ trách khách nào/);
+  const x = mk(), sg = x.heldBy('page', 'Ngọc Lan', 'sg').recs.length, tot = x.heldBy('page', 'Ngọc Lan').recs.length; x.moveAll('page', 'Ngọc Lan', 'Hải Yến', { b: 'sg' }); assert.equal(x.heldBy('page', 'Ngọc Lan').recs.length, tot - sg);
+});
+test('nhập khách bằng danh sách số điện thoại', () => {
+  const m = mk(), text = '1. Nguyễn Văn A - 0900 000 555\n+84900000556\tTrần B\tTrị mụn\n900000557\n0900000555\n12345\n\nHồ Ngọc Vy 0900000111\n2) Lê C; 0900.000.558; Gội đầu';
+  const P = m.importPlan('page', text); assert.deepEqual(P.map(r => r.ok), [true, true, true, false, false, false, true]); assert.deepEqual([P[0].name, P[0].phone], ['Nguyễn Văn A', '0900000555']); assert.deepEqual([P[1].name, P[1].phone, P[1].need], ['Trần B', '0900000556', 'Trị mụn']); assert.equal(P[2].phone, '0900000557'); assert.match(P[3].x, /lặp/); assert.match(P[4].x, /Không đọc được/); assert.match(P[5].x, /Đang có Ticket/); assert.deepEqual([P[6].name, P[6].need], ['Lê C', 'Gội đầu']);
+  const r = m.importRun('page', text, { src: 'TikTok', b: 'sg', owners: ['Mai Anh', 'Ngọc Lan'], label: 'Ưu đãi Giáng sinh' }); assert.equal(r.recs.length, 4); assert.equal(r.skip, 3); assert.deepEqual(r.recs.map(t => t.owner), ['Mai Anh', 'Ngọc Lan', 'Mai Anh', 'Ngọc Lan'], 'chia đều'); assert.equal(r.recs[0].src, 'TikTok'); assert.equal(m.get.cust(r.recs[2].cust).name, 'Khách 0900 000 557'); assert.ok(m.get.cust(r.recs[0].cust).tags.includes('Ưu đãi Giáng sinh')); assert.throws(() => m.importRun('page', text, {}), /Không có số nào/);
+  const c = m.importPlan('cskh', '0900000131\n0900000101\n0900999888'); assert.deepEqual(c.map(x => x.ok), [true, false, false]); assert.throws(() => m.importRun('cskh', '0900000131', {}), /Chọn nhân viên/); m.importRun('cskh', '0900000131\n0900000139', { owners: ['Thanh Vy'] }); assert.equal(by(m, 'Nguyễn Thu Hà', 'cskh').owner, 'Thanh Vy'); assert.equal(by(m, 'Trần Thị Thanh', 'cskh').got, true, 'khách chờ tiếp nhận thì tiếp nhận luôn');
+  m.setMe('Mai Anh'); assert.throws(() => m.importRun('page', '0900000560', {}), /chưa có quyền/);
+});
+test('đặt lịch nhiều dịch vụ, nhiều khách, không trùng nhân viên và giường', () => {
+  const m = mk(), t = by(m, 'Trần Kim Oanh', 'page'), at = new Date(2026, 11, 24, 15, 30).getTime(), it = (sv, who = '', bed = '') => ({ sv, who, bed }), LS = 'Trị nám Laser 10 buổi', GD = 'Gội đầu dưỡng sinh 20 buổi';
+  assert.throws(() => m.book(t.id, at, '', { guests: [{ items: [it(LS, 'Bích Liên')] }] }), /Bích Liên đã có khách Hồ Ngọc Vy từ 15:30 đến 16:30/); assert.throws(() => m.book(t.id, at, '', { guests: [{ items: [it(LS, '', 'Giường 1')] }] }), /Giường 1 đã có khách/); assert.throws(() => m.book(t.id, at, '', { guests: [{ items: [it(LS, 'Hồng Đào')] }] }), /không thuộc Cơ sở Hà Nội/);
+  assert.throws(() => m.book(t.id, at, '', { guests: [{ items: [it(LS, 'Kim Chi')] }, { items: [it(GD, 'Kim Chi')] }] }), /hai khách cùng lúc/); assert.throws(() => m.book(t.id, at, '', { guests: [{ items: [it('')] }] }), /Chọn dịch vụ/); assert.equal(t.booking, null);
+  m.book(t.id, at, '', { note: 'Đi xe máy', guests: [{ items: [it(V5S.SOI, 'Kim Chi', 'Phòng soi da'), it(LS, 'Kim Chi', 'Giường 2')] }, { n: 'Chị Lan', items: [it(GD, 'Thanh Mai', 'Giường 3')] }] });
+  const S = m.slotsOf(t.booking); assert.deepEqual(S.map(z => (z.end - z.at) / 60e3), [30, 60, 60]); assert.equal(S[1].at, S[0].end, 'cùng khách thì làm nối tiếp'); assert.equal(S[2].at, S[0].at, 'khách đi cùng làm song song'); assert.equal(t.booking.sv, `${V5S.SOI}, ${LS}`); assert.match(t.log.findLast(x => x.k === 'book').note, /2 khách\. Kim Chi, Thanh Mai làm\. Đi xe máy/);
+  m.book(t.id, at + HOUR, '', { b: 'sg', guests: [{ items: [it(LS, 'Hồng Đào', 'Giường 1')] }] }); assert.equal(t.b, 'sg'); assert.equal(t.past.length, 0, 'đổi lịch không tạo lịch cũ');
+  const k = by(m, 'Phan Thị Yến', 'cskh'), P = m.get.cust(k.cust).pf.cards, u = P.map(x => x.used); m.book(k.id, m.now() + HOUR, '', { guests: [{ items: P.map(x => it(x.n)) }] }); m.came(k.id); assert.deepEqual(P.map(x => x.used), u.map(x => x + 1), 'mỗi dịch vụ trừ một buổi');
+});
+test('nhãn dùng chung: đổi tên, xóa thì khách và automation đổi theo', () => {
+  const m = mk(), G = () => JSON.parse(JSON.stringify(m.S.labels)), find = (g, n) => g.flatMap(x => x.items).find(x => x.n === n); let g = G(); find(g, 'Hỏi giá').n = 'Quan tâm giá'; g[2].items.push({ id: 'x1', n: 'Tết 2027', color: '#3B82C4', auto: '' }); const n = m.usedBy('Hỏi giá'); assert.ok(n > 1); m.saveLabels(g);
+  assert.equal(m.usedBy('Hỏi giá'), 0); assert.equal(m.usedBy('Quan tâm giá'), n); assert.equal(m.S.rules.find(r => r.id === 'r2').acts.at(-1).v, 'Quan tâm giá'); assert.ok(m.labelOf('Tết 2027'));
+  g = G(); g[0].items = g[0].items.filter(x => x.n !== 'Cần gọi gấp'); assert.deepEqual(m.saveLabels(g).off, ['Khách không đến thì hẹn lại']); assert.throws(() => m.toggleRule('r8'), /Chọn nhãn/); assert.equal(m.usedBy('Cần gọi gấp'), 0);
+  g = G(); g[0].items = g[0].items.filter(x => x.auto !== 'order'); assert.throws(() => m.saveLabels(g), /hệ thống tự gắn/); g = G(); find(g, 'Khách cũ').n = 'Đã mua hàng'; m.saveLabels(g); const d = deal(m, 'Phan Thị Yến'); m.quote(d.id, { items: LASER }); assert.ok(m.get.cust(d.cust).tags.includes('Đã mua hàng'));
+  g = G(); g[1].items[0].n = 'triệt lông'; assert.throws(() => m.saveLabels(g), /trùng tên/); m.setMe('Mai Anh'); assert.throws(() => m.saveLabels(G()), /Chỉ quản lý/);
 });
