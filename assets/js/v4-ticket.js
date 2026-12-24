@@ -25,7 +25,7 @@
     $('.zquick').innerHTML = Object.entries(QUICK).map(([k, [n, f]]) => { const c = B.filter(f).length; return `<button type="button" data-a="tquick" data-v="${k}" aria-pressed="${st.quick === k}"${c || st.quick === k ? '' : ' disabled'}>${n}<b class="${k === 'late' && c ? 'hot' : ''}">${c}</b></button>`; }).join('');
     $('.zstages').innerHTML = [['', 'Tất cả', B.length], ...store.stages().slice(0, -1).map(s => [s.id, s.n, B.filter(t => t.stage === s.id).length, s.color]), ['end', 'Đã kết thúc', end.length]].map(([k, n, c, col]) => `<button type="button" data-a="tstage" data-v="${k}" aria-pressed="${st.stage === k}">${col ? `<i class="zdot" style="--c:${col}"></i>` : ''}${esc(n)}<b>${c}</b></button>`).join('');
     $('.ztable').innerHTML = L.length ? `<table><thead><tr><th>Khách hàng</th><th>Tag riêng</th><th>Nguồn</th><th>Nhu cầu</th><th>Tiến trình</th><th>Việc tiếp theo</th><th>Ghi chú</th><th>Phụ trách</th><th class="r">Cập nhật</th><th><span class="zsr">Thao tác</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>` : `<div class="zempty">${ic('ticket')}<p>Không có ticket nào khớp bộ lọc.</p><button class="zbtn sm" type="button" data-a="tclear">Bỏ lọc</button></div>`;
-    $('.zfoot').innerHTML = `<span>Đang hiện ${L.length} ticket</span><span class="zgrow"></span><span>Tổng giá trị dự kiến</span><strong>${V.money(L.reduce((a, t) => a + t.value, 0))}</strong>`;
+    $('.zfoot').innerHTML = `<span>Đang hiện ${L.length} ticket</span>`;
   }
   /* Ghi chú mới nhất: nhân viên gõ ở tab Ghi chú hoặc khi ghi cuộc gọi */
   const lastNote = t => t.log.filter(x => (x.k === 'note' || x.k === 'call') && x.note).reduce((a, x) => a && a.t > x.t ? a : x, null);
