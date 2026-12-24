@@ -32,6 +32,13 @@
     sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
     lock: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4',
     eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    megaphone: 'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
+    shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+    wallet: 'M20 7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16V7M16 14h.01',
+    book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15zM20 17v5H6.5A2.5 2.5 0 0 1 4 19.5',
+    building: 'M4 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M16 9h3a1 1 0 0 1 1 1v12M2 22h20M8 6h4M8 10h4M8 14h4',
+    star: 'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+    pin: 'M12 17v5M8 3h8l-1 7 3 4H6l3-4z', trash: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14', up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M5 12l7 7 7-7',
     left: 'M19 12H5M12 19l-7-7 7-7', right: 'M5 12h14M12 5l7 7-7 7', plus: 'M12 5v14M5 12h14', x: 'M18 6L6 18M6 6l12 12', dots: 'M5 12h.01M12 12h.01M19 12h.01'
   };
   const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.file}"/></svg>`;
@@ -428,6 +435,7 @@
           ${rec[s.no][0] || `<p class="muted small">${s.no === '01' ? 'Khách đến trực tiếp, không có ticket.' : online && s.no === '02' ? 'Khách mua online nên chuyển thẳng sang CSKH.' : 'Chưa có dữ liệu ở công đoạn này.'}</p>`}
           ${rec[s.no].length > 1 ? `<details><summary>${rec[s.no].length - 1} lần trước</summary>${rec[s.no].slice(1).join('')}</details>` : ''}</section>${i < 2 ? `<div class="fa" aria-hidden="true">${ic('right')}</div>` : ''}`).join('')}</div>
       <div class="auto">${ic('zap')}<p>${groups.length ? `Nhóm chăm sóc tự động hiện tại: ${groups.map(x => `<b>${x[1]}</b> (${x[2].toLowerCase()})`).join(', ')}.` : 'Hiện không có kịch bản tự động nào chạy cho khách này.'}</p></div>
+      ${m.br ? m.br.cardsOf(cid, { role, name: ctx.who }).map(x => `<div class="auto">${ic(x.b.icon)}<p>Đang ở nhánh <b>${esc(x.b.name)}</b>, bước <b>${esc(x.step.n)}</b>.</p><button type="button" class="btn sm ghost" data-go="b:${x.b.id}:${x.k.id}">Mở</button></div>`).join('') : ''}
       <div class="two"><section><h3>Lịch sử hành trình</h3><ol class="hist">${acts.map(a => `<li class="c${a.stage}"><time>${m.fmtTime(a.when)}<small>${m.fmtDay(a.when)}</small></time><div><b>${esc(a.by)}</b><span>${esc(a.text)}</span></div></li>`).join('') || '<li>Chưa có hoạt động</li>'}</ol></section>
         <section><h3>Các lần bàn giao</h3>${H.map(h => `<div class="ho"><b>${esc(h.fromStaff)} → ${h.toStaff ? esc(h.toStaff) : `${STAGE_NAME[h.to]} (chờ nhận)`}</b><span>${m.fmtWhen(h.when)} · ${esc(h.content)}</span>${h.status === 'cho' ? pill('Chờ tiếp nhận', 's-wait') : h.status === 'nhan' ? pill(esc(h.result), 's-done') : pill(`Trả lại: ${esc(h.result)}`, 'khan')}</div>`).join('') || '<p class="muted">Chưa bàn giao lần nào.</p>'}</section></div>`;
   }
@@ -484,5 +492,5 @@
     }
   }
 
-  g.CRMV = { ITEM, GROUP, STAGES, access, screen, journey, badge, ic, esc, btn, itemsText };
+  g.CRMV = { ITEM, GROUP, STAGES, access, screen, journey, badge, ic, esc, btn, itemsText, table, pill, who, clink, empty, initials, more, STAGE_NAME };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -120,6 +120,6 @@
       if (col === 'nhucau' && !C(id).rating) return A.rate(id);
       quick(() => { m.moveCare(id, col, W()); return 'Đã chuyển bước chăm sóc'; });
     }
-    return { run: (act, id) => A[act](id), drop, close };
+    return { run: (act, id) => A[act](id), drop, close, form, menu, quick, toMs, isoDay };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

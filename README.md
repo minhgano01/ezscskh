@@ -18,6 +18,22 @@ Nút **V1 | V2 | V3** ở góc dưới bên phải đổi bản ngay trong trang
 **Đợt 2:** hội thoại đa kênh, kịch bản cho 21 nhóm khách, mẫu nội dung, đề xuất AI, nhật ký thực thi.
 **Đợt 3:** 8 báo cáo. Các mục thuộc đợt 2 và 3 đã có trong menu, mở ra thấy nội dung dự kiến.
 
+### Nhánh mở: nút "Thêm nhánh"
+
+Mọi vai trò đều tạo được nhánh mới từ Trung tâm CRM, không cần lập trình. Chọn một trong 6 mẫu (Marketing & Ưu đãi, Bảo hành & Khiếu nại, Cộng tác viên, Công nợ & Trả góp, Đào tạo học viên, Khách doanh nghiệp) hoặc tự ghép từ đầu, tối đa 6 khối mỗi nhánh:
+
+| Khối | Dùng để |
+|---|---|
+| Danh sách khách | Lọc khách theo 11 điều kiện (số ngày chưa đến, còn nợ, nguồn, nhóm chăm sóc…), khách phải đúng mọi điều kiện |
+| Quy trình | Bảng 2 đến 7 bước tự đặt, mỗi thẻ là một khách hoặc một việc, chương trình |
+| Việc cần làm | Giao việc, đặt hạn, đánh dấu xong |
+| Tin nhắn tự động | Soạn sẵn theo danh sách hoặc theo bước, nhân viên duyệt rồi mới gửi; một khách không nhận hai tin trong ngày từ các nhánh |
+| Chi phí theo nguồn | Nhập chi phí quảng cáo, tự tính tiền trên mỗi khách đến |
+
+- **Vòng đời:** nhân viên tạo → chờ duyệt → Quản lý duyệt chạy thử → chính thức → lưu làm mẫu chung (không mang theo dữ liệu khách). Quản lý tự tạo thì chạy thử ngay.
+- **Giới hạn:** nhánh chỉ đọc dữ liệu của 3 công đoạn, không sửa được công đoạn, bàn giao, doanh thu hay phân quyền gốc. Trung tâm hiện tối đa 3 nhánh, các nhánh khác nằm trong mục Thêm nhánh.
+- **Lưu trữ:** nhánh được lưu trong trình duyệt đang dùng (`localStorage`), máy khác không thấy. Khi nhúng vào EZS cần lưu trên máy chủ.
+
 **Những chỗ tài liệu chưa rõ, đang tạm chọn (chờ sếp chốt):**
 
 | Vấn đề | Đang làm |
@@ -32,11 +48,13 @@ Nút **V1 | V2 | V3** ở góc dưới bên phải đổi bản ngay trong trang
 | `assets/js/crm-store.js` | Dữ liệu mẫu và luật nghiệp vụ, không đụng giao diện |
 | `assets/js/crm-views.js` | Menu và phần vẽ từng màn hình |
 | `assets/js/crm-actions.js` | Biểu mẫu và thao tác |
+| `assets/js/crm-branches.js` | Luật của nhánh mở: mẫu, khối, điều kiện lọc, duyệt, tin nhắn |
+| `assets/js/crm-builder.js` | Màn hình ghép nhánh và từng khối |
 | `assets/js/hub-v3.js` | Điều hướng theo nhánh, kéo thả |
 | `assets/css/crm.css` | Giao diện V3 |
-| `tests/crm-store.test.js` | Kiểm tra luật nghiệp vụ, chạy bằng `node --test` |
+| `tests/*.test.js` | Kiểm tra luật nghiệp vụ và nhánh mở, chạy bằng `node --test` |
 
-Dữ liệu chỉ nằm trong trình duyệt, tải lại trang là về ban đầu.
+Dữ liệu mẫu tải lại trang là về ban đầu, trừ các nhánh tự tạo.
 
 ## Cách xem
 

@@ -6,7 +6,11 @@
   const $ = (s, el = ROOT) => el.querySelector(s);
   const active = () => document.body.dataset.ver === VER;
   const layer = $('.layer'), svg = $('.edges'), work = $('.work'), topBar = $('.hub-top'), dialog = document.getElementById('crm-dialog');
-  const m = X.createStore();
+  const m = X.extendBranches(X.createStore()), br = m.br;
+  /* Nhánh tự tạo được lưu trong trình duyệt này; dữ liệu mẫu còn lại vẫn về ban đầu khi tải lại trang */
+  const KEY = 'ezs-crm-v3-nhanh';
+  try { const saved = localStorage.getItem(KEY); if (saved) br.load(saved); } catch (e) { /* không đọc được thì bắt đầu trống */ }
+  const keep = () => { try { localStorage.setItem(KEY, br.dump()); } catch (e) { /* trình duyệt chặn lưu thì chỉ giữ trong phiên này */ } };
   const st = { open: false, path: ['root'], role: 'ql', ui: {}, key: '' };
   const ctx = () => ({ m, role: st.role, who: X.ROLES[st.role].who, ui: st.ui });
   const els = new Map([['root', $('.core')]]), paths = new Map();
@@ -18,13 +22,20 @@
     clearTimeout(toast.h); toast.h = setTimeout(() => { t.hidden = true; }, 3200);
   }
   const act = window.createCrmActions({ m, ctx, refresh: () => render(), toast, dialog });
+  const me = () => ({ role: st.role, name: ctx().who });
+  const bld = window.createCrmBuilder({ m, ctx, ui: act, toast, refresh: top => { render(); if (top) { work.scrollTop = 0; if (ROOT.classList.contains('tree')) window.scrollTo(0, 0); } }, go: id => go(pathOf(id)) });
+  const run = (a, id) => bld.has(a) ? bld.run(a, id) : act.run(a, id);
 
   /* ---------- Cây chức năng ---------- */
   const SUB = { 'tiem-nang': 'Khách mới, chưa chốt lịch', ticket: 'Bảng quy trình 6 bước', 'lien-he': 'Gọi lại, việc quá hạn', 'dat-lich': 'Xác nhận, đổi lịch, check-in', 'khong-den': 'Đặt lại lịch', 'ban-giao-1': 'Sang Tư vấn spa', 'cho-tu-van': 'Khách đã đến spa', deal: 'Bảng quy trình chốt gói', 'bao-gia': 'Gói, số lượng, ưu đãi', 'chua-chot': 'Hẹn liên hệ lại', 'thanh-cong': 'Đơn hàng, thực thu', 'ban-giao-2': 'Sang CSKH', 'can-cham-soc': 'Bảng quy trình 5 bước', 'lieu-trinh': 'Buổi đã dùng, còn lại', 'lich-cham-soc': 'Việc đến hạn', 'phan-hoi': 'Đánh giá thấp, khiếu nại', 'tai-mua': 'Gia hạn, mua lại', 'lau-khong': 'Quá chu kỳ chưa đến', 'gioi-thieu': 'Khách mới từ khách cũ', 'nhom-khach': '21 nhóm theo tài liệu' };
-  const ROOT_KIDS = ['s01', 's02', 's03', 'ai', 'tong-quan', 'bc', 'cau-hinh'];
+  const CORE = ['s01', 's02', 's03', 'ai', 'tong-quan', 'bc', 'cau-hinh'];
+  const openIds = () => br.pinned(me()).map(b => 'n:' + b.id);
+  const branchAt = id => m.S.branches.find(b => b.id === id.split(':')[1]);
   const groupOpen = id => GROUP[id].kids.some(k => access(k, st.role) !== 'n');
   function getNode(id) {
-    if (id === 'root') return { id, label: 'Trung tâm CRM', kids: ROOT_KIDS };
+    if (id === 'root') return { id, label: 'Trung tâm CRM', kids: [...CORE, ...openIds(), 'them-nhanh'] };
+    if (id === 'them-nhanh') { const l = br.visible(me()), w = st.role === 'ql' ? l.filter(b => b.status === 'cho').length : 0; return { id, label: 'Thêm nhánh', icon: 'plus', add: true, badge: w, sub: w ? `${w} nhánh chờ duyệt` : l.length ? `Đã có ${l.length} nhánh` : 'Tự ghép chức năng' }; }
+    if (/^[nbe]:/.test(id)) return openNode(id);
     if (id.startsWith('c:')) return { id, label: m.byId('cust', id.slice(2)).name, icon: 'user' };
     if (GROUP[id]) {
       const x = GROUP[id], lock = !groupOpen(id), n = lock ? 0 : x.kids.reduce((a, k) => a + (access(k, st.role) !== 'n' ? V.badge(k, ctx()) : 0), 0);
@@ -33,14 +44,27 @@
     const x = ITEM[id], a = access(id, st.role), lock = a === 'n';
     return { id, label: x.name, icon: lock ? 'lock' : x.i, lock, badge: lock ? 0 : V.badge(id, ctx()), sub: lock ? 'Không có quyền xem' : x.dot > 1 ? `Làm ở đợt ${x.dot}` : x.sub || SUB[id], no: null, g: x.g };
   }
-  const pathOf = id => id === 'root' ? ['root'] : GROUP[id] || !ITEM[id].g ? ['root', id] : ['root', ITEM[id].g, id];
+  /* Nhánh tự tạo: n:<nhánh>, b:<nhánh>:<khối>, e:<nhánh> là màn hình sửa */
+  function openNode(id) {
+    const b = branchAt(id), w = me();
+    if (!b || !br.canSee(b, w)) return { id, label: b ? b.name : 'Nhánh đã xóa', icon: 'lock', sub: 'Không có quyền xem', lock: true };
+    if (id[0] === 'e') return { id, label: 'Sửa nhánh', icon: 'sliders', sub: 'Đổi tên, khối, quyền', lock: !br.canEdit(b, w) };
+    if (id[0] === 'n') return { id, label: b.name, icon: b.icon, own: true, sub: b.status === 'chinhthuc' ? b.goal : X.B_STATUS[b.status][0], badge: br.badge(b, w), kids: [...b.blocks.map(k => `b:${b.id}:${k.id}`), ...(br.canEdit(b, w) ? ['e:' + b.id] : [])] };
+    const k = b.blocks.find(x => x.id === id.split(':')[2]);
+    if (!k) return { id, label: 'Khối đã bỏ', icon: 'lock', sub: '', lock: true };
+    const n = br.count(b, k);
+    return { id, label: k.name, icon: X.BLOCKS[k.t].i, badge: br.urgent(b, k), sub: { loc: `${n} khách khớp`, buoc: `${n} thẻ, ${(k.steps || []).length} bước`, viec: `${n} việc chưa xong`, tin: n ? `${n} tin chờ duyệt` : 'Không có tin chờ', so: 'Tự tính theo 9 nguồn khách' }[k.t] };
+  }
+  const isOpen = id => /^[nbe]:/.test(id);
+  const pathOf = id => isOpen(id) ? (id[0] === 'n' ? ['root', id] : ['root', 'n:' + id.split(':')[1], id]) : id === 'root' ? ['root'] :
+    GROUP[id] || !(ITEM[id] || {}).g ? ['root', id] : ['root', ITEM[id].g, id];
   const colorOf = path => { const s = Object.values(STAGES).find(x => path.includes(x.id)); return s ? 'c' + s.no : ''; };
 
   /* ---------- Bố cục ---------- */
   const meas = document.createElement('canvas').getContext('2d');
   const textW = t => { meas.font = '600 14px "Be Vietnam Pro", system-ui, sans-serif'; return Math.ceil(meas.measureText(t).width) + 4; };
   function computeLayout() {
-    const W = ROOT.clientWidth, H = window.innerHeight, tree = W < 1060 || H < 540, p = st.path, n = p.length, cur = getNode(p[n - 1]);
+    const W = ROOT.clientWidth, H = window.innerHeight, tree = W < 1140 || H < 570, p = st.path, n = p.length, cur = getNode(p[n - 1]);
     const L = { nodes: {}, edges: [], W, H, tree, work: null };
     if (!st.open) { L.nodes.root = { x: W / 2, y: H / 2, size: tree ? 184 : 210 }; return L; }
     const leaf = n > 1 && !cur.kids;
@@ -67,8 +91,9 @@
         ['s01', 's02', 's03'].forEach((id, i) => { L.nodes[id] = { x: W / 2, y: y + 42, w, stage: true, from: 'root', delay: 0.08 + i * 0.05 }; L.edges.push(i ? [cur.kids[i - 1], id, 'vflow'] : ['root', id, 'vert']); y += 84 + 30; });
         y -= 6;
         const cw = (w - 12) / 2;
-        ['tong-quan', 'ai', 'bc', 'cau-hinh'].forEach((id, i) => { L.nodes[id] = { x: left + cw / 2 + (i % 2) * (cw + 12), y: y + 68 + Math.floor(i / 2) * 150, w: cw, vert: true, from: 'root', delay: 0.24 + i * 0.04 }; });
-        L.bottom = y + 300 + 70;
+        const low = ['tong-quan', 'ai', 'bc', 'cau-hinh', ...openIds(), 'them-nhanh'];
+        low.forEach((id, i) => { L.nodes[id] = { x: left + cw / 2 + (i % 2) * (cw + 12), y: y + 68 + Math.floor(i / 2) * 150, w: cw, vert: true, from: 'root', delay: 0.24 + i * 0.04 }; });
+        L.bottom = y + Math.ceil(low.length / 2) * 150 + 70;
         return L;
       }
       L.nodes.root = { x: left + 24, y: y + 24, size: 48, mini: true, bar: true, lab: true, lw: 200 }; y += 48 + 20;
@@ -78,11 +103,14 @@
       return L;
     }
     if (n === 1) {
-      const cx = W / 2, cy = H / 2 + 14, rx = Math.min(W / 2 - 165, 430), ry = Math.max(150, Math.min(H / 2 - 126, 260)), k = 0.55;
+      const cx = W / 2, cy = H / 2 + 14, rx = Math.min(W / 2 - 165, 430), ry = Math.max(150, Math.min(H / 2 - 126, 260)), k = 0.55, lo = 0.52, mine = openIds();
       L.nodes.root = { x: cx, y: cy, size: Math.min(160, ry * 0.92), small: true };
       const put = (id, x, y, o, i) => { L.nodes[id] = { x: cx + x, y: cy + y, from: 'root', delay: 0.1 + i * 0.045, ...o }; L.edges.push(['root', id, 'line']); };
       put('s01', -rx, -ry * k, { w: 288, stage: true }, 0); put('s02', 0, -ry, { w: 288, stage: true }, 1); put('s03', rx, -ry * k, { w: 288, stage: true }, 2);
-      put('cau-hinh', rx, ry * k, { w: 240, kid: true }, 3); put('bc', 132, ry, { w: 240, kid: true }, 4); put('tong-quan', -132, ry, { w: 240, kid: true }, 5); put('ai', -rx, ry * k, { w: 240, kid: true }, 6);
+      put('cau-hinh', rx, ry * lo, { w: 240, kid: true }, 3); put('bc', 132, ry, { w: 240, kid: true }, 4); put('tong-quan', -132, ry, { w: 240, kid: true }, 5); put('ai', -rx, ry * lo, { w: 240, kid: true }, 6);
+      /* Nhánh tự tạo lần lượt vào 3 chỗ trống; nút Thêm nhánh luôn ở bên phải, ngang tâm */
+      put('them-nhanh', rx + 20, 0, { w: 240, kid: true }, 7);
+      [[-rx - 20, 0], [-396, ry], [396, ry]].forEach(([x, y], i) => { if (mine[i]) put(mine[i], x, y, { w: 240, kid: true }, 8 + i); });
       L.edges.push(['s01', 's02', 'flow'], ['s02', 's03', 'flow']);
       return L;
     }
@@ -110,6 +138,9 @@
     return el;
   }
   function render() {
+    keep();
+    /* Khối hoặc nhánh đang xem vừa bị xóa thì lùi về cấp còn tồn tại */
+    while (st.path.length > 1 && isOpen(st.path[st.path.length - 1]) && getNode(st.path[st.path.length - 1]).lock) st.path = st.path.slice(0, -1);
     renderTop();
     const L = computeLayout();
     ROOT.classList.toggle('open', st.open); ROOT.classList.toggle('tree', L.tree); ROOT.classList.toggle('leaf', !!L.work);
@@ -126,7 +157,7 @@
         el.style.setProperty('--w', Math.round(p.w) + 'px'); el.style.setProperty('--dot', (p.size || 60) + 'px');
         el.setAttribute('aria-label', n.label + (n.sub ? '. ' + n.sub : ''));
         for (const s of ['01', '02', '03']) el.classList.toggle('c' + s, n.no === s || (GROUP[ITEM[id]?.g] || {}).no === s);
-        el.classList.toggle('vert', !!p.vert); el.classList.toggle('stage-n', !!p.stage); el.classList.toggle('kid', !!p.kid); el.classList.toggle('off', !!n.lock);
+        el.classList.toggle('vert', !!p.vert); el.classList.toggle('stage-n', !!p.stage); el.classList.toggle('kid', !!p.kid); el.classList.toggle('off', !!n.lock); el.classList.toggle('add', !!n.add); el.classList.toggle('own', !!n.own);
         el.setAttribute('aria-disabled', String(!!n.lock));
       }
       el.classList.toggle('mini', !!p.mini); el.classList.toggle('inbar', !!p.bar); el.classList.toggle('cur', !!p.cur); el.classList.toggle('nolab', !!p.mini && !p.lab);
@@ -163,10 +194,11 @@
   }
 
   function renderWork(key) {
-    const C = ctx(), cust = key.startsWith('c:'), item = cust ? null : ITEM[key], gid = item && item.g;
+    const C = ctx(), cust = key.startsWith('c:'), own = isOpen(key), item = cust || own ? null : ITEM[key], gid = own ? 'n:' + key.split(':')[1] : item && item.g;
     const kb = work.querySelector('.kb'), sx = kb ? kb.scrollLeft : 0, tb = work.querySelector('.wtabs'), tx = tb ? tb.scrollLeft : 0, same = st.key === key;
-    const tabs = gid ? `<nav class="wtabs" aria-label="Chức năng cùng nhóm">${GROUP[gid].kids.map(k => { const lock = access(k, st.role) === 'n', b = lock ? 0 : V.badge(k, C); return `<button type="button" data-go="${k}" class="${k === key ? 'on' : ''}" ${lock ? 'disabled' : ''} ${k === key ? 'aria-current="page"' : ''}>${lock ? ic('lock') : ''}${esc(ITEM[k].name)}${b ? `<em>${b}</em>` : ''}</button>`; }).join('')}</nav>` : '';
-    work.innerHTML = `${tabs}<div class="wbody ${same ? '' : 'fresh'} ${colorOf(st.path)}">${cust ? V.journey(C, key.slice(2)) : V.screen(key, C)}</div>`;
+    const tabs = gid ? `<nav class="wtabs" aria-label="Chức năng cùng nhóm">${(own ? getNode(gid) : GROUP[gid]).kids.map(k => { const nd = getNode(k), lock = nd.lock, b = nd.badge; return `<button type="button" data-go="${k}" class="${k === key ? 'on' : ''}" ${lock ? 'disabled' : ''} ${k === key ? 'aria-current="page"' : ''}>${lock ? ic('lock') : ''}${esc(nd.label)}${b ? `<em>${b}</em>` : ''}</button>`; }).join('')}</nav>` : '';
+    work.innerHTML = `${tabs}<div class="wbody ${same ? '' : 'fresh'} ${colorOf(st.path)}">${cust ? V.journey(C, key.slice(2)) : key === 'them-nhanh' ? bld.screen() : key[0] === 'e' && own ? bld.screen(key.slice(2)) : own ? bld.blockScreen(...key.split(':').slice(1)) : V.screen(key, C)}</div>`;
+    bld.live(work);
     if (same) { const k2 = work.querySelector('.kb'); if (k2) k2.scrollLeft = sx; const t2 = work.querySelector('.wtabs'); if (t2) t2.scrollLeft = tx; }
     else {
       work.scrollTop = 0; if (ROOT.classList.contains('tree')) window.scrollTo(0, 0);
@@ -177,11 +209,12 @@
 
   /* ---------- Thanh trên cùng ---------- */
   function renderTop() {
-    const n = st.path.length, S = m.S, g0 = GROUP[st.path[1]], leaf = n > 1 && !getNode(st.path[n - 1]).kids;
+    const n = st.path.length, b0 = n > 1 && isOpen(st.path[1]) ? branchAt(st.path[1]) : null, g0 = b0 ? { goal: b0.goal || b0.name, kids: b0.blocks } : GROUP[st.path[1]], leaf = n > 1 && !getNode(st.path[n - 1]).kids;
     const role = `<label class="role">${ic('eye')}<span>Vai trò</span><select data-ui="role" aria-label="Xem với vai trò">${Object.entries(X.ROLES).map(([k, r]) => `<option value="${k}" ${k === st.role ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label>`;
     const left = leaf ? '' : n === 1 ? `<div><b>${m.today()}</b><span class="sum">Bạn đang là ${X.ROLES[st.role].who}${st.role === 'ql' ? '' : ', ' + X.ROLES[st.role].name}</span></div>`
-      : `<div><b>${esc(g0.goal)}</b><span class="sum">${g0.obj ? `Quản lý bằng ${g0.obj}` : `${g0.kids.length} chức năng`}</span></div>`;
-    const html = `${left}<div class="ht-r">${n > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}${role}</div>`;
+      : `<div><b>${esc(g0.goal)}</b><span class="sum">${b0 ? `${X.B_STATUS[b0.status][0]}, ${esc(b0.by)} tạo` : g0.obj ? `Quản lý bằng ${g0.obj}` : `${g0.kids.length} chức năng`}</span></div>`;
+    const ok = b0 && !leaf && b0.status === 'cho' && st.role === 'ql' ? `<button class="btn primary sm" type="button" data-act="bApprove" data-id="${b0.id}">Duyệt chạy thử</button>` : '';
+    const html = `${left}<div class="ht-r">${ok}${n > 1 ? `<button class="btn ghost sm" data-up type="button">${ic('left')}Quay lại</button>` : ''}${role}</div>`;
     topBar.classList.toggle('slim', leaf);
     if (topBar._html !== html) { topBar.innerHTML = html; topBar._html = html; }
   }
@@ -248,14 +281,18 @@
     }
     if (d.go) { const n = getNode(d.go); return n.lock ? denied(n) : go(pathOf(d.go)); }
     if (d.cust) return openCust(d.cust);
-    if (d.act) return act.run(d.act, d.id);
+    if (d.bd) return bld.click(d.bd, d.id, work);
+    if (d.act) return run(d.act, d.id);
     if (d.role) return setRole(d.role);
     if (d.up !== undefined) return up();
     if (d.ui) { st.ui[d.ui] = d.v; return render(); }
     if (d.cfg) { const c = m.S.cfg; c[d.cfg] = Math.min(+d.hi, Math.max(+d.lo, Math.round((c[d.cfg] + +d.d) * 10) / 10)); return render(); }
   });
+  ROOT.addEventListener('input', e => { if (e.target.dataset.bf && e.target.tagName !== 'SELECT') bld.input(e.target, work); });
   ROOT.addEventListener('change', e => {
     const d = e.target.dataset;
+    if (d.bf) { if (e.target.tagName === 'SELECT') bld.input(e.target, work); return; }
+    if (d.cost) return bld.cost(d.cost, e.target.value);
     if (d.ui === 'role') return setRole(e.target.value);
     if (d.ui) { st.ui[d.ui] = e.target.value; return render(); }
     if (d.cfgsw) { m.S.cfg[d.cfgsw] = e.target.checked; toast(e.target.checked ? 'Page / Telesale được tạo đơn online' : 'Đã tắt quyền tạo đơn online của Page / Telesale'); render(); }
@@ -266,7 +303,7 @@
   let drag = null;
   ROOT.addEventListener('dragstart', e => { const c = e.target.closest('[data-drag]'); if (!c) return; drag = c.dataset.drag.split(':'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.drag); requestAnimationFrame(() => c.classList.add('drag')); });
   ROOT.addEventListener('dragover', e => { const c = drag && e.target.closest('.kcol'); ROOT.querySelectorAll('.kcol.over').forEach(x => { if (x !== c) x.classList.remove('over'); }); if (c) { e.preventDefault(); c.classList.add('over'); } });
-  ROOT.addEventListener('drop', e => { const c = drag && e.target.closest('.kcol'); if (!c) return; e.preventDefault(); const [k, id] = drag; act.drop(k, id, c.dataset.col); });
+  ROOT.addEventListener('drop', e => { const c = drag && e.target.closest('.kcol'); if (!c) return; e.preventDefault(); const [k, id] = drag; k === 'bcard' ? bld.drop(id, c.dataset.col) : act.drop(k, id, c.dataset.col); });
   ROOT.addEventListener('dragend', () => { drag = null; ROOT.querySelectorAll('.drag,.over').forEach(x => x.classList.remove('drag', 'over')); });
 
   let rt;
