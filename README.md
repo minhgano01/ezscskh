@@ -7,10 +7,32 @@ Chưa dùng AI. Trang được làm độc lập để sau này nhúng vào CRM.
 > Đây là bản dựng để hình dung và trao đổi. Toàn bộ khách hàng, số liệu và hành động trên trang là **dữ liệu mẫu**. Trang chưa kết nối máy chủ và chưa gửi tin thật.
 
 
-## Bản V3: CRM 3 công đoạn (mặc định khi mở trang)
+## Bản V4: trang quản trị dạng web (mặc định khi mở trang)
+
+Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu thao tác), menu ngang 6 mục:
+
+| Menu | Trạng thái |
+|---|---|
+| Chat đa kênh | Hộp thư chung cho tin nhắn và bình luận Facebook, TikTok, Zalo, Shopee (Shopee là đánh giá sản phẩm). Lưu số điện thoại thì automation tạo ticket |
+| Page/Telesales | Danh sách ticket đang chăm sóc và màn chi tiết: tiến trình, ghi cuộc gọi, ghi chú, việc cần làm, lịch hẹn, automation sắp chạy |
+| Tư vấn tại cơ sở, CSKH, Thống kê - Báo cáo | Màn trắng, chờ thiết kế |
+| Cài đặt | Cài đặt tiến trình (bước, thứ tự, thời gian nhắc, điều kiện vào bước, lý do đóng) và Cài đặt Automation (Khi, Nếu, Thì) |
+
+- **Mở thẳng một màn:** `#v4-chat`, `#v4-ticket`, `#v4-ticket-TK00141`, `#v4-cai-dat-tien-trinh`, `#v4-cai-dat-automation`.
+- **Automation chạy thật trên dữ liệu mẫu** với 4 sự kiện: khách để lại số điện thoại, có ticket mới, ticket vào bước, khách không đến. Các sự kiện khác tạo và lưu được, nhưng cần máy chủ mới kích hoạt.
+- **Cần nối khi triển khai:** API của từng kênh, tổng đài, lưu trữ và đăng nhập. Phần cần thay nằm trong `v4-store.js`, giao diện chỉ gọi các hàm ở đó. Cần kiểm tra quyền nhắn riêng, ẩn bình luận của từng kênh.
+
+| File | Nội dung |
+|---|---|
+| `assets/js/v4-store.js` | Dữ liệu mẫu và luật nghiệp vụ, không đụng giao diện |
+| `assets/js/v4-app.js` | Khung trang, menu, tìm kiếm, thông báo, điều hướng |
+| `assets/js/v4-chat.js`, `v4-ticket.js`, `v4-settings.js` | Từng màn hình |
+| `assets/css/v4.css` | Giao diện V4, mọi lớp nằm trong `.v4` |
+
+## Bản V3: CRM 3 công đoạn
 
 Làm theo tài liệu "Mô hình CRM xuyên suốt 3 công đoạn của Spa": **01 Page / Telesale → 02 Tư vấn & Bán hàng → 03 Chăm sóc sau bán**, dùng chung một hồ sơ khách.
-Nút **V1 | V2 | V3** ở góc dưới bên phải đổi bản ngay trong trang. Mở thẳng một bản: `index.html#v1`, `#v2`, `#v3`; Bảng quản lý chi tiết: `#quan-ly`.
+Nút **V1 | V2 | V3 | V4** (góc dưới bên phải, riêng V4 nằm cuối menu ngang) đổi bản ngay trong trang. Mở thẳng một bản: `index.html#v1`, `#v2`, `#v3`; Bảng quản lý chi tiết: `#quan-ly`.
 
 **Điều hướng:** Trung tâm CRM → công đoạn → chức năng → khách hàng. Ở cấp chức năng, nhánh thu gọn lên đầu trang và màn hình làm việc mở rộng bên dưới.
 
