@@ -3,8 +3,7 @@
   const { $, $$, esc, ic, mark, ava, chip, store, S, when, opts } = V.ui, ui = V.ui, { A, C, I, F } = V;
   const st = { stage: '', quick: '', src: '', owner: '', q: '', tab: 'call', me: 'Mai Anh', tag: '' }; /* me: bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay */
   const cus = t => store.get.cust(t.cust), srcMark = s => { const k = Object.keys(V.CHANNELS).find(x => V.CHANNELS[x].n === s); return k ? mark(k) : `<span class="zmk oth">${ic(s === 'Hotline' ? 'phone' : s === 'Giới thiệu' ? 'users' : 'store')}</span>`; };
-  const late = t => { const k = store.nextTask(t); return !!k && k.due < store.now(); };
-  const QUICK = { late: ['Việc quá hạn', late], today: ['Có việc hôm nay', t => { const k = store.nextTask(t); return !!k && V.day0(k.due) <= V.day0(store.now()); }], stuck: ['Đứng yên quá lâu', t => store.stuck(t) > 0], none: ['Chưa có người phụ trách', t => !t.owner] };
+  const QUICK = { none: ['Chưa có người phụ trách', t => !t.owner] };
   const pill = t => t.closed ? '<span class="zpill" style="--c:#8A8178">Đã đóng</span>' : `<span class="zpill" style="--c:${store.stageOf(t).color}">${esc(store.stageOf(t).n)}</span>`;
   const mine = () => S.tickets;
   const pass = t => (!st.src || t.src === st.src) && (!st.owner || t.owner === st.owner) && (!st.tag || t.tags.includes(st.tag)) && (!st.q || V.plain(`${cus(t).name} ${cus(t).phone} ${t.id} ${t.need}`).includes(V.plain(st.q)) || (V.digits(st.q).length > 2 && cus(t).phone.includes(V.digits(st.q))));
@@ -22,7 +21,7 @@
     const act = mine().filter(store.isActive), B = act.filter(pass), end = mine().filter(t => !store.isActive(t)).filter(pass), q = st.quick && QUICK[st.quick][1];
     const L = (st.stage === 'end' ? end : B.filter(t => (!st.stage || t.stage === st.stage) && (!q || q(t)))).sort(byDue);
     $('#z-tn').textContent = act.length;
-    $('.zquick').innerHTML = Object.entries(QUICK).map(([k, [n, f]]) => { const c = B.filter(f).length; return `<button type="button" data-a="tquick" data-v="${k}" aria-pressed="${st.quick === k}"${c || st.quick === k ? '' : ' disabled'}>${n}<b class="${k === 'late' && c ? 'hot' : ''}">${c}</b></button>`; }).join('');
+    $('.zquick').innerHTML = Object.entries(QUICK).map(([k, [n, f]]) => { const c = B.filter(f).length; return `<button type="button" data-a="tquick" data-v="${k}" aria-pressed="${st.quick === k}"${c || st.quick === k ? '' : ' disabled'}>${n}<b>${c}</b></button>`; }).join('');
     $('.zstages').innerHTML = [['', 'Tất cả', B.length], ...store.stages().slice(0, -1).map(s => [s.id, s.n, B.filter(t => t.stage === s.id).length, s.color]), ['end', 'Đã kết thúc', end.length]].map(([k, n, c, col]) => `<button type="button" data-a="tstage" data-v="${k}" aria-pressed="${st.stage === k}">${col ? `<i class="zdot" style="--c:${col}"></i>` : ''}${esc(n)}<b>${c}</b></button>`).join('');
     $('.ztable').innerHTML = L.length ? `<table><thead><tr><th>Khách hàng</th><th>Tag riêng</th><th>Nguồn</th><th>Ghi chú - Nhu cầu</th><th>Tiến trình</th><th>Lịch sử chăm sóc gần nhất</th><th>Phụ trách</th><th class="r">Ngày tạo</th><th><span class="zsr">Thao tác</span></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>` : `<div class="zempty">${ic('ticket')}<p>Không có ticket nào khớp bộ lọc.</p><button class="zbtn sm" type="button" data-a="tclear">Bỏ lọc</button></div>`;
     $('.zfoot').innerHTML = `<span>Đang hiện ${L.length} ticket</span>`;
