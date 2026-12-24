@@ -14,15 +14,15 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 | Menu | Trạng thái |
 |---|---|
 | Chat đa kênh | Hộp thư chung cho tin nhắn và bình luận Facebook, TikTok, Zalo, Shopee (Shopee là đánh giá sản phẩm). Lưu số điện thoại thì automation tạo ticket |
-| Page/Telesales | Danh sách ticket đang chăm sóc và màn chi tiết: tiến trình, ghi cuộc gọi, ghi chú, việc cần làm, lịch hẹn, automation sắp chạy |
+| Page/Telesales | Danh sách ticket đang chăm sóc và màn chi tiết: trạng thái, ghi cuộc gọi, ghi chú, việc cần làm, lịch hẹn, automation sắp chạy |
 | Tư vấn tại cơ sở, CSKH, Thống kê - Báo cáo | Màn trắng, chờ thiết kế |
-| Cài đặt | Cài đặt tiến trình (bước, thứ tự, thời gian nhắc, điều kiện vào bước, lý do đóng) và Cài đặt Automation (Khi, Nếu, Thì) |
+| Cài đặt | Cài đặt tiến trình (trạng thái, thứ tự, thời gian nhắc, mục tiêu chăm sóc, lý do đóng) và Cài đặt Automation (Khi, Nếu, Thì) |
 
 - **Tag riêng:** trong chi tiết ticket, mỗi nhân viên tự tạo bộ tag (tên, màu) để phân loại, có cột "Tag riêng" ở danh sách để xem, gắn nhanh và lọc. Bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay ở ô "Tag của".
 - **Bảng lịch:** mục đầu tiên của menu, hiện lịch hẹn theo tuần lấy từ ticket (`v4-calendar.js`), bấm một lịch để mở ticket.
 - **Ghi chú tạm:** mỗi menu có một ô ghi chú ngay dưới menu ngang, bấm để xem và sửa. Lưu trong trình duyệt đang dùng (`localStorage`), máy khác không thấy.
 - **Mở thẳng một màn:** `#v4-chat`, `#v4-ticket`, `#v4-ticket-TK00141`, `#v4-cai-dat-tien-trinh`, `#v4-cai-dat-automation`.
-- **Automation chạy thật trên dữ liệu mẫu** với 4 sự kiện: khách để lại số điện thoại, có ticket mới, ticket vào bước, khách không đến. Các sự kiện khác tạo và lưu được, nhưng cần máy chủ mới kích hoạt.
+- **Automation chạy thật trên dữ liệu mẫu** với 5 sự kiện: khách để lại số điện thoại, có ticket mới, khách đặt lịch hẹn, ticket chuyển trạng thái, khách không đến. Các sự kiện khác tạo và lưu được, nhưng cần máy chủ mới kích hoạt.
 - **Cần nối khi triển khai:** API của từng kênh, tổng đài, lưu trữ và đăng nhập. Phần cần thay nằm trong `v4-store.js`, giao diện chỉ gọi các hàm ở đó. Cần kiểm tra quyền nhắn riêng, ẩn bình luận của từng kênh.
 
 | File | Nội dung |

@@ -27,7 +27,6 @@
   const SERVICES = ['Trị nám Laser 10 buổi', 'Trị mụn chuyên sâu 6 buổi', 'Triệt lông body bảo hành 2 năm', 'Giảm béo 30 ngày', 'Chăm sóc da cơ bản 5 buổi', 'Gội đầu dưỡng sinh 20 buổi', 'Tư vấn và soi da'];
   const CALLS = ['Khách nghe máy', 'Không nghe máy', 'Hẹn gọi lại', 'Sai số'];
   const COLORS = ['#8A8178', '#3B82C4', '#7C6BD6', '#EA9420', '#2AA7AF', '#3C9A5F', '#D6568C', '#D9483B'];
-  const REQS = { phone: 'Có số điện thoại', need: 'Đã ghi nhu cầu', call: 'Đã ghi cuộc gọi', booking: 'Đã có lịch hẹn' };
   const QUICK = [
     { n: 'Chào khách', x: 'Dạ em chào chị ạ. Chị đang quan tâm dịch vụ nào để em tư vấn kỹ hơn cho mình ạ?' },
     { n: 'Xin số điện thoại', x: 'Chị cho em xin số điện thoại, chuyên viên bên em gọi tư vấn miễn phí cho mình ngay ạ.' },
@@ -40,8 +39,8 @@
   const TRIGGERS = {
     newmsg: { n: 'Khách nhắn tin lần đầu', d: 'chat' }, cmt: { n: 'Có bình luận mới', d: 'chat' },
     phone: { n: 'Khách để lại số điện thoại', d: 'chat' }, noreply: { n: 'Tin nhắn chưa được trả lời sau', d: 'chat', p: 'num', u: 'phút', v: 10 },
-    ticket: { n: 'Có ticket mới', d: 'page' }, stage: { n: 'Ticket vào bước', d: 'page', p: 'stage' },
-    stuck: { n: 'Ticket đứng yên một bước quá', d: 'page', p: 'num', u: 'giờ', v: 24 }, before: { n: 'Trước giờ hẹn', d: 'page', p: 'num', u: 'giờ', v: 24 },
+    ticket: { n: 'Có ticket mới', d: 'page' }, book: { n: 'Khách đặt lịch hẹn', d: 'page' }, stage: { n: 'Ticket chuyển sang trạng thái', d: 'page', p: 'stage' },
+    stuck: { n: 'Ticket giữ một trạng thái quá', d: 'page', p: 'num', u: 'giờ', v: 24 }, before: { n: 'Trước giờ hẹn', d: 'page', p: 'num', u: 'giờ', v: 24 },
     noshow: { n: 'Khách không đến theo lịch', d: 'page' }, checkin: { n: 'Khách check-in tại cơ sở', d: 'spa' },
     after: { n: 'Sau khi khách mua', d: 'cskh', p: 'num', u: 'ngày', v: 1 }, birth: { n: 'Đến sinh nhật khách', d: 'cskh' }
   };
@@ -55,11 +54,9 @@
     dm: { n: 'Nhắn riêng từ bình luận', p: 'area', v: 'Dạ em gửi chị bảng giá ạ.' }, hide: { n: 'Ẩn bình luận' },
     ticket: { n: 'Tạo ticket cho Page/Telesales' }, assign: { n: 'Giao cho', p: 'staff', v: 'Chia đều' },
     tag: { n: 'Gắn nhãn', p: 'tag', v: 'Cần gọi gấp' }, task: { n: 'Tạo việc cần làm', p: 'text', v: 'Gọi tư vấn cho khách' },
-    stage: { n: 'Chuyển ticket sang bước', p: 'stage' }, notify: { n: 'Báo cho', p: 'who', v: 'Người phụ trách' },
+    stage: { n: 'Chuyển ticket sang trạng thái', p: 'stage' }, notify: { n: 'Báo cho', p: 'who', v: 'Người phụ trách' },
     wait: { n: 'Chờ', p: 'wait', v: { n: 1, u: 'giờ' } }
   };
-  /* Nhóm khách cần chăm sóc tự động của Page/Telesales: [mã, tên nhóm, mục tiêu chăm sóc, màu] */
-  const CARE = [['klh', 'Để lại thông tin, không liên hệ được', 'Tạo tương tác', COLORS[1]], ['kph', 'Đang tư vấn, khách không phản hồi', 'Khôi phục tư vấn', COLORS[2]], ['cdl', 'Đã tư vấn, chưa đặt lịch', 'Chốt lịch', COLORS[3]], ['cdn', 'Đã đặt lịch, chưa đến ngày hẹn', 'Nhắc lịch', COLORS[5]], ['kden', 'Đặt lịch không đến, không liên hệ được', 'Đặt lại lịch', COLORS[7]], ['huy', 'Hủy lịch, chưa đặt lại', 'Khôi phục lịch hẹn', COLORS[6]]].map(([id, n, goal, color]) => ({ id, n, goal, color }));
   const DEPTS = { chat: 'Chat đa kênh', page: 'Page/Telesales', spa: 'Tư vấn tại cơ sở', cskh: 'CSKH' };
   const WAIT = { phút: MIN, giờ: HOUR, ngày: DAY };
 
@@ -82,9 +79,10 @@
     const work = t => { const x = new Date(t).getHours(); return x < 8 || x > 20 ? t - 12 * HOUR : t; }, h = n => work(BASE - n * HOUR);
 
     /* ---------- Cài đặt ---------- */
-    const st = (id, n, color, limit, req = []) => ({ id, n, color, limit, req });
+    const st = (id, n, color, limit, goal = '') => ({ id, n, color, limit, goal });
     const pipes = {
-      page: { n: 'Page/Telesales', stages: [st('moi', 'Tiếp nhận mới', COLORS[0], 2), st('lienhe', 'Đang liên hệ', COLORS[1], 24, ['phone']), st('tuvan', 'Đang tư vấn', COLORS[2], 72, ['phone', 'need']), st('datlich', 'Đã đặt lịch', COLORS[3], 0, ['booking']), st('xacnhan', 'Đã xác nhận lịch', COLORS[4], 0, ['booking']), st('daden', 'Khách đã đến', COLORS[5], 0, ['booking'])], reasons: ['Không có nhu cầu', 'Sai số điện thoại', 'Ở quá xa', 'Giá chưa phù hợp', 'Đã chọn nơi khác'] },
+      /* 6 nhóm khách cần chăm sóc tự động. Đặt lịch thì tự sang cdn, khách không đến thì tự sang kden */
+      page: { n: 'Page/Telesales', stages: [st('klh', 'Để lại thông tin, không liên hệ được', COLORS[1], 24, 'Tạo tương tác'), st('kph', 'Đang tư vấn, khách không phản hồi', COLORS[2], 72, 'Khôi phục tư vấn'), st('cdl', 'Đã tư vấn, chưa đặt lịch', COLORS[3], 72, 'Chốt lịch'), st('cdn', 'Đã đặt lịch, chưa đến ngày hẹn', COLORS[5], 0, 'Nhắc lịch'), st('kden', 'Đặt lịch không đến, không liên hệ được', COLORS[7], 24, 'Đặt lại lịch'), st('huy', 'Hủy lịch, chưa đặt lại', COLORS[6], 72, 'Khôi phục lịch hẹn')], reasons: ['Không có nhu cầu', 'Sai số điện thoại', 'Ở quá xa', 'Giá chưa phù hợp', 'Đã chọn nơi khác'] },
       spa: { n: 'Tư vấn tại cơ sở', stages: [st('den', 'Khách đã đến', COLORS[0], 1), st('tiepnhan', 'Tiếp nhận tư vấn', COLORS[1], 2), st('baogia', 'Báo giá', COLORS[3], 24), st('chot', 'Chốt gói', COLORS[5], 0)], reasons: ['Cần hỏi ý gia đình', 'Cân nhắc chi phí', 'Muốn trải nghiệm thử trước'] },
       cskh: { n: 'CSKH', stages: [st('moi', 'Khách vừa mua', COLORS[0], 24), st('saumua', 'Chăm sóc sau mua', COLORS[1], 72), st('sudung', 'Theo dõi liệu trình', COLORS[4], 0), st('danhgia', 'Đánh giá hài lòng', COLORS[3], 72), st('tailap', 'Khách quay lại mua', COLORS[5], 0)], reasons: ['Ngừng liệu trình', 'Chuyển nơi ở', 'Không liên hệ được'] }
     };
@@ -94,7 +92,7 @@
       { id: 'r3', n: 'Ẩn bình luận có số điện thoại', on: false, runs: 0, tr: { k: 'cmt' }, ifs: [{ k: 'hasphone' }], acts: [{ k: 'hide' }] },
       { id: 'r4', n: 'Có số điện thoại thì tạo ticket', on: true, runs: 71, tr: { k: 'phone' }, ifs: [], acts: [{ k: 'ticket' }, { k: 'assign', v: 'Chia đều' }, { k: 'task', v: 'Gọi khách trong 15 phút' }] },
       { id: 'r5', n: 'Nhắc khi trả lời chậm', on: true, runs: 38, tr: { k: 'noreply', v: 10 }, ifs: [{ k: 'hour', v: 'in' }], acts: [{ k: 'notify', v: 'Người phụ trách' }, { k: 'wait', v: { n: 20, u: 'phút' } }, { k: 'notify', v: 'Quản lý' }] },
-      { id: 'r6', n: 'Xác nhận sau khi đặt lịch', on: true, runs: 52, tr: { k: 'stage', v: 'datlich' }, ifs: [], acts: [{ k: 'msg', v: 'Dạ em đã giữ lịch {giờ hẹn} cho {tên khách} tại {cơ sở}. Hẹn gặp chị ạ.' }, { k: 'task', v: 'Gọi xác nhận lịch hẹn' }] },
+      { id: 'r6', n: 'Xác nhận sau khi đặt lịch', on: true, runs: 52, tr: { k: 'book' }, ifs: [], acts: [{ k: 'msg', v: 'Dạ em đã giữ lịch {giờ hẹn} cho {tên khách} tại {cơ sở}. Hẹn gặp chị ạ.' }, { k: 'task', v: 'Gọi xác nhận lịch hẹn' }] },
       { id: 'r7', n: 'Nhắc lịch trước 1 ngày', on: true, runs: 47, tr: { k: 'before', v: 24 }, ifs: [], acts: [{ k: 'msg', v: 'Dạ em nhắc {tên khách} lịch hẹn {giờ hẹn} tại {cơ sở} ạ. Chị cần đổi giờ thì nhắn em nhé.' }] },
       { id: 'r8', n: 'Khách không đến thì hẹn lại', on: true, runs: 12, tr: { k: 'noshow' }, ifs: [], acts: [{ k: 'tag', v: 'Cần gọi gấp' }, { k: 'task', v: 'Gọi hẹn lại lịch' }] },
       { id: 'r9', n: 'Báo tư vấn viên khi khách đến', on: false, runs: 0, tr: { k: 'checkin' }, ifs: [], acts: [{ k: 'notify', v: 'Tư vấn tại cơ sở' }] },
@@ -131,13 +129,11 @@
     ];
     let tkNo = 130;
     D.forEach(([name, ph, tags, src, need, value, stage, hrs, owner, tasks, calls, bk, b, closed], i) => {
-      const c = addCust(name, '0900000' + ph, tags), created = h(Math.max(hrs, ...calls.map(x => x[0])) + 1.5 + (i % 4) * 3), P = pipes.page.stages;
-      const t = { id: 'TK' + String(++tkNo).padStart(5, '0'), cust: c.id, src, need, value, stage, stageAt: h(hrs), owner, created, b, closed: closed || null, tasks: tasks.map(([x, d]) => ({ id: uid('v'), x, due: BASE + d * HOUR, done: false })), log: [], booking: bk === null ? null : { at: roundHalf(BASE + bk * HOUR), sv: SERVICES[[/nám/i, /mụn/i, /triệt lông/i, /giảm béo/i, /chăm sóc da/i, /gội/i, /./].findIndex(r => r.test(need))], st: stage === 'daden' ? 'den' : 'cho' }, sched: [] };
+      const c = addCust(name, '0900000' + ph, tags), created = h(Math.max(hrs, ...calls.map(x => x[0])) + 1.5 + (i % 4) * 3);
+      const t = { id: 'TK' + String(++tkNo).padStart(5, '0'), cust: c.id, src, need, value, stage: '', arrived: stage === 'daden', stageAt: h(hrs), owner, created, b, closed: closed || null, tasks: tasks.map(([x, d]) => ({ id: uid('v'), x, due: BASE + d * HOUR, done: false })), log: [], booking: bk === null ? null : { at: roundHalf(BASE + bk * HOUR), sv: SERVICES[[/nám/i, /mụn/i, /triệt lông/i, /giảm béo/i, /chăm sóc da/i, /gội/i, /./].findIndex(r => r.test(need))], st: stage === 'daden' ? 'den' : 'cho' }, sched: [] };
       t.log.push({ t: created, k: 'create', x: `Tạo ticket từ ${src}`, who: i % 3 ? 'Tự động' : owner || 'Tự động' });
       calls.forEach(([a, r, n]) => t.log.push({ t: h(a) - 4 * MIN, k: 'call', x: r, note: n, who: owner }));
       if (t.booking) t.log.push({ t: h(hrs) - 2 * MIN, k: 'book', x: `Đặt lịch ${hm(t.booking.at)} ngày ${dm(t.booking.at)}`, note: t.booking.sv, who: owner });
-      const at = P.findIndex(s => s.id === stage);
-      if (at > 0) t.log.push({ t: h(hrs), k: 'stage', x: `Chuyển sang ${P[at].n}`, who: owner });
       if (closed) t.log.push({ t: h(hrs - 1), k: 'close', x: `Đóng ticket: ${closed}`, who: owner });
       if (t.booking && t.booking.st === 'cho' && t.booking.at - 24 * HOUR > BASE) t.sched.push({ id: uid('q'), at: t.booking.at - 24 * HOUR, x: 'Gửi tin nhắc lịch hẹn', rule: 'Nhắc lịch trước 1 ngày' });
       t.created = t.log[0].t = Math.min(t.created, ...t.log.slice(1).map(x => x.t - 10 * MIN));
@@ -178,7 +174,7 @@
       'Ngọc Lan': [tg('g4', 'Đi cùng người nhà', COLORS[1]), tg('g5', 'Cần gửi ảnh', COLORS[6]), tg('g8', 'Tiềm năng', COLORS[5])], 'Hải Yến': [tg('g6', 'Đang so sánh giá', COLORS[7])], Administrator: []
     };
     tickets.forEach(t => { t.tags = []; });
-    [['Phạm Hồng Nhung', 'klh'], ['Hoàng Bích Ngọc', 'kph'], ['Kiều Thanh Hằng', 'cdl'], ['Vũ Minh Châu', 'cdl'], ['Ngô Diệu Linh', 'cdl'], ['Bùi Thị Mai', 'cdn'], ['Hồ Ngọc Vy', 'cdn'], ['Tạ Thu Huyền', 'cdn'], ['Lâm Bảo Ngân', 'kden'], ['Tô Hoài An', 'huy']].forEach(([n, k]) => { tickets.find(t => t.cust === cid(n)).care = k; });
+    [['Phạm Hồng Nhung', 'klh'], ['Hoàng Bích Ngọc', 'kph'], ['Kiều Thanh Hằng', 'cdl'], ['Vũ Minh Châu', 'cdl'], ['Ngô Diệu Linh', 'cdl'], ['Bùi Thị Mai', 'cdn'], ['Hồ Ngọc Vy', 'cdn'], ['Tạ Thu Huyền', 'cdn'], ['Phan Thị Yến', 'cdn'], ['Trịnh Hải Yến', 'cdn'], ['Lâm Bảo Ngân', 'kden'], ['Tô Hoài An', 'huy']].forEach(([n, k]) => { tickets.find(t => t.cust === cid(n)).stage = k; });
     [['Hoàng Bích Ngọc', 'g7'], ['Hoàng Bích Ngọc', 'g3'], ['Phạm Hồng Nhung', 'g7'], ['Đỗ Hải Yến', 'g8'], ['Hồ Ngọc Vy', 'g1'], ['Kiều Thanh Hằng', 'g1'], ['Kiều Thanh Hằng', 'g2'], ['Vũ Minh Châu', 'g4'], ['Vũ Minh Châu', 'g5'], ['Ngô Diệu Linh', 'g6']].forEach(([n, g]) => tickets.find(t => t.cust === cid(n)).tags.push(g));
 
     const S = { pipes, rules, custs, tickets, convs, tagSets };
@@ -189,11 +185,10 @@
       byPhone: p => custs.find(c => c.phone && c.phone === digits(p))
     };
     const stages = () => S.pipes.page.stages;
-    const stageIx = t => Math.max(0, stages().findIndex(s => s.id === t.stage));
-    const stageOf = t => stages()[stageIx(t)];
-    const isActive = t => !t.closed && stageIx(t) < stages().length - 1;
+    const stageOf = t => stages().find(s => s.id === t.stage) || null; /* null: chưa chọn trạng thái */
+    const isActive = t => !t.closed && !t.arrived;
     const nextTask = t => t.tasks.filter(x => !x.done).sort((a, b) => a.due - b.due)[0] || null;
-    const stuck = t => { const s = stageOf(t), hrs = (now() - t.stageAt) / HOUR; return isActive(t) && s.limit > 0 && hrs > s.limit ? Math.floor(hrs) : 0; };
+    const stuck = t => { const s = stageOf(t), hrs = (now() - t.stageAt) / HOUR; return s && isActive(t) && s.limit > 0 && hrs > s.limit ? Math.floor(hrs) : 0; };
     const lastMsg = c => c.msgs.filter(x => x.f === 'in' || x.f === 'out').at(-1);
     const waiting = c => { const l = lastMsg(c); return !c.done && !!l && l.f === 'in'; };
     const openTicket = custId => tickets.find(t => t.cust === custId && isActive(t));
@@ -226,7 +221,7 @@
             else if (a.k === 'assign') { if (t && !t.owner) { t.owner = a.v === 'Chia đều' ? STAFF[rr++ % STAFF.length] : a.v; if (o.conv && !o.conv.owner) o.conv.owner = t.owner; say(`Giao cho ${t.owner}`); } }
             else if (a.k === 'tag') { if (o.cust && !o.cust.tags.includes(a.v)) { o.cust.tags.push(a.v); say(`Gắn nhãn ${a.v}`); } }
             else if (a.k === 'task') { if (t && !t.tasks.some(z => !z.done && z.x === a.v)) { t.tasks.push({ id: uid('v'), x: a.v, due: now() + 15 * MIN, done: false }); say(`Tạo việc: ${a.v}`); } }
-            else if (a.k === 'stage') { if (t && stages().some(s => s.id === a.v) && t.stage !== a.v) { try { moveStage(t.id, a.v, r.n); } catch (e) { say(`Chưa chuyển bước được: ${e.message}`); } } }
+            else if (a.k === 'stage') { if (t && stages().some(s => s.id === a.v) && t.stage !== a.v) { try { moveStage(t.id, a.v, r.n); } catch (e) { say(`Chưa chuyển trạng thái được: ${e.message}`); } } }
             else if (a.k === 'msg') { const c = o.conv || convsOf(o.cust?.id).find(x => x.kind === 'msg'); if (c) c.msgs.push({ id: uid('m'), f: 'out', t: now(), x: fill(a.v, o), who: 'Tự động', st: 'Đã gửi' }); if (t) t.log.push({ t: now(), k: 'auto', x: c ? 'Gửi tin nhắn cho khách' : 'Chưa gửi được tin: khách chưa có hội thoại', note: fill(a.v, o), who: r.n }); }
             else if (a.k === 'notify') say(`Báo cho ${a.v.toLowerCase()}`);
           });
@@ -260,7 +255,7 @@
 
     /* ---------- Ticket ---------- */
     function makeTicket(cust, o, who) {
-      const t = { id: 'TK' + String(++tkNo).padStart(5, '0'), cust: cust.id, src: o.src, need: o.need || '', value: +o.value || 0, stage: stages()[0].id, stageAt: now(), owner: o.owner || '', created: now(), b: o.b || 'hn', closed: null, tasks: [], log: [{ t: now(), k: 'create', x: `Tạo ticket từ ${o.src}`, who }], booking: null, sched: [], tags: [] };
+      const t = { id: 'TK' + String(++tkNo).padStart(5, '0'), cust: cust.id, src: o.src, need: o.need || '', value: +o.value || 0, stage: '', arrived: false, stageAt: now(), owner: o.owner || '', created: now(), b: o.b || 'hn', closed: null, tasks: [], log: [{ t: now(), k: 'create', x: `Tạo ticket từ ${o.src}`, who }], booking: null, sched: [], tags: [] };
       tickets.push(t); fire('ticket', { ticket: t, cust }); return t;
     }
     function newTicket(o, who = 'Administrator') {
@@ -269,22 +264,23 @@
       const cur = openTicket(c.id); must(!cur, cur ? `${c.name} đang có ticket ${cur.id}. Mở ticket đó để làm tiếp.` : '');
       return { ticket: makeTicket(c, o, who), cust: c, existed };
     }
-    const missing = (t, s) => s.req.filter(r => r === 'phone' ? !get.cust(t.cust).phone : r === 'need' ? !t.need : r === 'call' ? !t.log.some(x => x.k === 'call') : r === 'booking' ? !(t.booking && t.booking.st !== 'huy' && t.booking.st !== 'vang') : false);
+    /* stage rỗng là bỏ trạng thái */
     function moveStage(id, stage, who = 'Administrator') {
-      const t = get.ticket(id), L = stages(), from = stageIx(t), to = L.findIndex(s => s.id === stage); must(to >= 0, 'Không tìm thấy bước này.'); must(!t.closed, 'Ticket đã đóng. Mở lại trước khi chuyển bước.');
-      if (to === from) return t;
-      if (to > from) { const miss = [...new Set(L.slice(from + 1, to + 1).flatMap(s => missing(t, s)))]; must(!miss.length, `Chưa chuyển được sang ${L[to].n}. Còn thiếu: ${miss.map(r => REQS[r].toLowerCase()).join(', ')}.`); }
-      t.stage = stage; t.stageAt = now(); t.log.push({ t: now(), k: 'stage', x: `Chuyển sang ${L[to].n}`, who });
-      if (to === L.length - 1 && t.booking) t.booking.st = 'den';
-      fire('stage', { ticket: t, cust: get.cust(t.cust) }, stage); return t;
+      const t = get.ticket(id), s = stages().find(x => x.id === stage); must(s || !stage, 'Không tìm thấy trạng thái này.'); must(!t.closed, 'Ticket đã đóng. Mở lại trước khi chuyển trạng thái.');
+      if (t.stage === stage) return t; t.stage = stage; t.stageAt = now(); t.log.push({ t: now(), k: 'stage', x: s ? `Chuyển trạng thái: ${s.n}` : 'Bỏ trạng thái', who });
+      if (s) fire('stage', { ticket: t, cust: get.cust(t.cust) }, stage); return t;
     }
-    function logCall(id, { result, note, stage, care, again }, who = 'Administrator') {
+    const autoStage = (t, id, who) => { if (stages().some(s => s.id === id)) moveStage(t.id, id, who); }; /* người dùng đã xóa trạng thái đó thì giữ nguyên */
+    function arrive(id, who = 'Administrator') {
+      const t = get.ticket(id); must(t.booking && t.booking.st === 'cho', 'Ticket chưa có lịch hẹn đang chờ.');
+      t.booking.st = 'den'; t.arrived = true; t.sched = []; t.log.push({ t: now(), k: 'book', x: 'Khách đã đến', who }); return t;
+    }
+    function logCall(id, { result, note, stage, again }, who = 'Administrator') {
       const t = get.ticket(id); must(CALLS.includes(result), 'Chọn kết quả cuộc gọi.'); must(!again || again > now(), 'Giờ gọi lại phải sau thời điểm hiện tại.');
-      if (stage && stage !== t.stage) { const L = stages(), a = stageIx(t), b = L.findIndex(s => s.id === stage); const miss = b > a ? [...new Set(L.slice(a + 1, b + 1).flatMap(s => missing(t, s)))].filter(r => r !== 'call') : []; must(!miss.length, `Chưa chuyển được sang ${L[b].n}. Còn thiếu: ${miss.map(r => REQS[r].toLowerCase()).join(', ')}.`); }
       t.log.push({ t: now(), k: 'call', x: result, note: String(note || '').trim(), who });
       t.tasks.filter(x => !x.done && /^gọi/i.test(x.x) && x.due < now() + HOUR).forEach(x => { x.done = true; });
       if (again) t.tasks.push({ id: uid('v'), x: 'Gọi lại theo hẹn', due: again, done: false });
-      if (stage && stage !== t.stage) moveStage(id, stage, who); if (care !== undefined && care !== (t.care || '')) setCare(id, care, who); return t;
+      if (stage !== undefined) moveStage(id, stage, who); return t;
     }
     function addNote(id, x, who = 'Administrator') { must(String(x || '').trim(), 'Nhập nội dung ghi chú.'); get.ticket(id).log.push({ t: now(), k: 'note', x: 'Ghi chú', note: x.trim(), who }); }
     function addCusNote(cid, x, who = 'Administrator') { must(String(x || '').trim(), 'Nhập nội dung ghi chú.'); get.cust(cid).notes.push({ t: now(), x: x.trim(), who }); }
@@ -295,17 +291,16 @@
     function toggleTask(id, tid) { const x = get.ticket(id).tasks.find(v => v.id === tid); x.done = !x.done; return x; }
     function book(id, at, sv, who = 'Administrator') {
       const t = get.ticket(id); must(!t.closed, 'Ticket đã đóng.'); must(at && at > now(), 'Giờ hẹn phải sau thời điểm hiện tại.'); must(sv, 'Chọn dịch vụ.');
-      const re = !!t.booking; t.booking = { at, sv, st: 'cho' }; t.care = 'cdn'; /* trạng thái đi theo lịch hẹn */ t.sched = t.sched.filter(q => q.rule !== 'Nhắc lịch trước 1 ngày');
+      const re = !!t.booking && t.booking.st === 'cho'; t.booking = { at, sv, st: 'cho' }; t.arrived = false; t.sched = t.sched.filter(q => q.rule !== 'Nhắc lịch trước 1 ngày');
       t.log.push({ t: now(), k: 'book', x: `${re ? 'Đổi lịch sang' : 'Đặt lịch'} ${hm(at)} ngày ${dm(at)}`, note: sv, who });
       const r = S.rules.find(x => x.on && x.tr.k === 'before'); if (r && at - r.tr.v * HOUR > now()) t.sched.push({ id: uid('q'), at: at - r.tr.v * HOUR, x: 'Gửi tin nhắc lịch hẹn', rule: r.n });
       t.tasks.filter(x => !x.done && /(đặt|chốt|hẹn lại) lịch/i.test(x.x)).forEach(x => { x.done = true; });
-      const L = stages(), b = L.findIndex(s => s.req.includes('booking')); if (b > stageIx(t)) moveStage(id, L[b].id, who);
+      autoStage(t, 'cdn', who); if (!re) fire('book', { ticket: t, cust: get.cust(t.cust) });
       return t;
     }
     function noShow(id, who = 'Administrator') {
       const t = get.ticket(id); must(t.booking && t.booking.st === 'cho', 'Ticket chưa có lịch hẹn đang chờ.'); t.booking.st = 'vang'; t.log.push({ t: now(), k: 'book', x: 'Khách không đến', who }); t.sched = [];
-      const L = stages(), b = L.findIndex(s => s.req.includes('booking')); if (b > 0 && stageIx(t) >= b) { t.stage = L[b - 1].id; t.stageAt = now(); t.log.push({ t: now(), k: 'stage', x: `Quay lại ${L[b - 1].n}`, who }); }
-      t.care = 'kden'; fire('noshow', { ticket: t, cust: get.cust(t.cust) }); return t;
+      autoStage(t, 'kden', who); fire('noshow', { ticket: t, cust: get.cust(t.cust) }); return t;
     }
     function close(id, reason, who = 'Administrator') { const t = get.ticket(id); must(reason, 'Chọn lý do đóng ticket.'); t.closed = reason; t.sched = []; t.log.push({ t: now(), k: 'close', x: `Đóng ticket: ${reason}`, who }); return t; }
     function reopen(id, who = 'Administrator') { const t = get.ticket(id); const cur = openTicket(t.cust); must(!cur, cur ? `Khách đang có ticket ${cur.id}.` : ''); t.closed = null; t.stageAt = now(); t.log.push({ t: now(), k: 'stage', x: 'Mở lại ticket', who }); return t; }
@@ -324,36 +319,35 @@
       const gone = S.tagSets[who].filter(g => !L.some(x => x.id === g.id)).map(g => g.id); tickets.forEach(t => { t.tags = t.tags.filter(x => !gone.includes(x)); }); S.tagSets[who] = L;
     }
     function addTag(who, n, tid) { const L = S.tagSets[who], g = { id: uid('g'), n, color: COLORS[(L.length + 1) % COLORS.length] }; saveTags(who, [...L, g]); if (tid) get.ticket(tid).tags.push(g.id); return g; }
-    /* mỗi ticket thuộc tối đa một nhóm chăm sóc; chọn lại nhóm đang có thì bỏ */
-    function setCare(tid, id, who = 'Administrator') { const t = get.ticket(tid); t.care = t.care === id ? '' : id; t.log.push({ t: now(), k: 'care', x: t.care ? `Xếp nhóm chăm sóc: ${CARE.find(g => g.id === id).n}` : 'Bỏ nhóm chăm sóc', who }); return t; }
     function toggleTag(tid, id) { const T = get.ticket(tid).tags, i = T.indexOf(id); if (i < 0) T.push(id); else T.splice(i, 1); }
 
     /* ---------- Cài đặt ---------- */
-    const countIn = (key, sid) => key === 'page' ? tickets.filter(t => !t.closed && t.stage === sid).length : 0;
+    const countIn = (key, sid) => key === 'page' ? tickets.filter(t => isActive(t) && t.stage === sid).length : 0;
     function savePipe(key, draft, moves = {}) {
-      const L = draft.stages.map(s => ({ ...s, n: s.n.trim() })); must(L.length >= 2, 'Tiến trình cần ít nhất 2 bước.'); must(L.every(s => s.n), 'Có bước chưa đặt tên.');
-      must(new Set(L.map(s => plain(s.n))).size === L.length, 'Có hai bước trùng tên.'); must(L.every(s => s.limit >= 0), 'Thời gian nhắc không được âm.');
+      const W = key === 'page' ? 'trạng thái' : 'bước';
+      const L = draft.stages.map(s => ({ ...s, n: s.n.trim() })); must(L.length >= 2, `Tiến trình cần ít nhất 2 ${W}.`); must(L.every(s => s.n), `Có ${W} chưa đặt tên.`);
+      must(new Set(L.map(s => plain(s.n))).size === L.length, `Có hai ${W} trùng tên.`); must(L.every(s => s.limit >= 0), 'Thời gian nhắc không được âm.');
       const gone = S.pipes[key].stages.filter(s => !L.some(x => x.id === s.id));
-      gone.forEach(s => must(!countIn(key, s.id) || L.some(x => x.id === moves[s.id]), `Bước ${s.n} đang có ticket. Chọn bước nhận các ticket đó.`));
-      gone.forEach(s => tickets.forEach(t => { if (key === 'page' && t.stage === s.id && t.closed) t.stage = moves[s.id] || L[0].id; else if (key === 'page' && t.stage === s.id) { t.stage = moves[s.id]; t.log.push({ t: now(), k: 'stage', x: `Chuyển sang ${L.find(x => x.id === moves[s.id]).n}, do tiến trình thay đổi`, who: 'Administrator' }); } }));
-      /* automation trỏ tới bước đã xóa thì tắt, để người dùng chọn lại */
+      gone.forEach(s => must(!countIn(key, s.id) || L.some(x => x.id === moves[s.id]), `“${s.n}” đang có ticket. Chọn ${W} nhận các ticket đó.`));
+      gone.forEach(s => tickets.forEach(t => { if (key === 'page' && t.stage === s.id && !isActive(t)) t.stage = moves[s.id] || ''; else if (key === 'page' && t.stage === s.id) { t.stage = moves[s.id]; t.log.push({ t: now(), k: 'stage', x: `Chuyển trạng thái: ${L.find(x => x.id === moves[s.id]).n}, do tiến trình thay đổi`, who: 'Administrator' }); } }));
+      /* automation trỏ tới trạng thái đã xóa thì tắt, để người dùng chọn lại */
       const off = key !== 'page' ? [] : S.rules.filter(r => gone.some(s => (r.tr.k === 'stage' && r.tr.v === s.id) || r.acts.some(a => a.k === 'stage' && a.v === s.id))); off.forEach(r => { r.on = false; });
       S.pipes[key] = { ...S.pipes[key], stages: L, reasons: draft.reasons.map(x => x.trim()).filter(Boolean) }; return { off: off.map(r => r.n) };
     }
     const deptOf = r => TRIGGERS[r.tr.k].d;
     function checkRule(r) {
       must(r.n.trim(), 'Đặt tên cho kịch bản.'); must(r.acts.some(a => a.k !== 'wait'), 'Thêm ít nhất một việc ở phần Thì.');
-      const okStage = v => stages().some(s => s.id === v); must(r.tr.k !== 'stage' || okStage(r.tr.v), 'Chọn bước ở phần Khi.'); must(TRIGGERS[r.tr.k].p !== 'num' || r.tr.v > 0, 'Thời gian ở phần Khi phải lớn hơn 0.');
+      const okStage = v => stages().some(s => s.id === v); must(r.tr.k !== 'stage' || okStage(r.tr.v), 'Chọn trạng thái ở phần Khi.'); must(TRIGGERS[r.tr.k].p !== 'num' || r.tr.v > 0, 'Thời gian ở phần Khi phải lớn hơn 0.');
       r.ifs.forEach(c => { must(c.k !== 'ch' || c.v.length, 'Chọn ít nhất một kênh.'); must(c.k !== 'kw' || String(c.v).trim(), 'Nhập từ khóa cần tìm.'); });
-      r.acts.forEach(a => { must(!['msg', 'reply', 'dm', 'task'].includes(a.k) || String(a.v || '').trim(), `Nhập nội dung cho việc “${ACTS[a.k].n}”.`); must(a.k !== 'stage' || okStage(a.v), 'Chọn bước cần chuyển tới.'); must(a.k !== 'wait' || a.v.n > 0, 'Thời gian chờ phải lớn hơn 0.'); });
+      r.acts.forEach(a => { must(!['msg', 'reply', 'dm', 'task'].includes(a.k) || String(a.v || '').trim(), `Nhập nội dung cho việc “${ACTS[a.k].n}”.`); must(a.k !== 'stage' || okStage(a.v), 'Chọn trạng thái cần chuyển tới.'); must(a.k !== 'wait' || a.v.n > 0, 'Thời gian chờ phải lớn hơn 0.'); });
     }
     function saveRule(d) { checkRule(d); const r = { ...d, n: d.n.trim() }, i = S.rules.findIndex(x => x.id === r.id); if (i >= 0) S.rules[i] = { ...r, runs: S.rules[i].runs }; else S.rules.push(r); return r; }
     function toggleRule(id) { const r = S.rules.find(x => x.id === id); if (!r.on) checkRule(r); r.on = !r.on; return r; }
     function removeRule(id) { const i = S.rules.findIndex(x => x.id === id); return S.rules.splice(i, 1)[0]; }
     const blankRule = () => ({ id: uid('r'), n: 'Kịch bản mới', on: false, runs: 0, tr: { k: 'newmsg' }, ifs: [], acts: [{ k: 'msg', v: ACTS.msg.v }] });
 
-    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, setCare, addCusNote, addInterest, usesOf, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
+    return { S, now, get, stages, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, arrive, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, addCusNote, addInterest, usesOf, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
   }
 
-  g.V4 = { createStore, V4Error, CHANNELS, PAGES, BRANCHES, SOURCES, STAFF, TAGS, SERVICES, CALLS, COLORS, REQS, QUICK, TRIGGERS, CONDS, HOURS, ACTS, CARE, DEPTS, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
+  g.V4 = { createStore, V4Error, CHANNELS, PAGES, BRANCHES, SOURCES, STAFF, TAGS, SERVICES, CALLS, COLORS, QUICK, TRIGGERS, CONDS, HOURS, ACTS, DEPTS, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
 })(globalThis);
