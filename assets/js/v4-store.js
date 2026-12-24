@@ -104,7 +104,7 @@
 
     /* ---------- Khách và ticket mẫu ---------- */
     const custs = [], tickets = [];
-    const addCust = (name, phone, tags = [], note = '') => { const c = { id: 46100 + custs.length, name, phone: phone ? digits(phone) : '', tags: [...tags], note }; custs.push(c); return c; };
+    const addCust = (name, phone, tags = [], note = '') => { const c = { id: 46100 + custs.length, name, phone: phone ? digits(phone) : '', tags: [...tags], note, notes: [], pf: { type: 'Khách mới', birth: '', wallet: 0, card: 0, point: 0, interest: [], cards: [], low: [], orders: [] } }; custs.push(c); return c; };
     /* [tên, số cuối điện thoại, nhãn, nguồn, nhu cầu, giá trị, bước, số giờ ở bước, phụ trách, việc [nội dung, giờ tính từ bây giờ], cuộc gọi [giờ trước, kết quả, ghi chú], lịch hẹn giờ tính từ bây giờ, cơ sở] */
     const D = [
       ['Trần Kim Oanh', '101', ['Hỏi giá', 'Trị mụn'], 'Facebook', 'Trị mụn ẩn vùng trán', 3600000, 'moi', 1.2, 'Mai Anh', [['Gọi khách trong 15 phút', -1]], [], null, 'hn'],
@@ -145,6 +145,14 @@
     });
     function roundHalf(t) { return Math.round(t / (30 * MIN)) * 30 * MIN; }
     const cid = n => custs.find(c => c.name === n).id;
+
+    /* Hồ sơ mẫu của khách cũ: cards [tên, đã dùng, tổng buổi, bảo hành, số ngày từ khi mua, số ngày giữa hai buổi], low [tên, đã mua, còn mấy ngày], orders [mã, nội dung, số ngày trước, tổng, đã trả] */
+    const NW = 'Không có bảo hành', ago = n => work(BASE - n * DAY);
+    Object.entries({
+      'Hoàng Bích Ngọc': { birth: '14/02/1991', wallet: 500000, card: 2000000, point: 118, interest: ['Trị nám Laser 10 buổi'], cards: [['Chăm sóc da cơ bản 5 buổi tặng 1 buổi', 4, 6, NW, 62, 14], ['Gội đầu dưỡng sinh 10 buổi tặng 3 buổi', 0, 13, NW, 20, 7], ['Triệt lông body bảo hành 2 năm', 8, 8, 'Có bảo hành đến 12/2027', 380, 40]], low: [['Kem chống nắng dịu nhẹ SPF50+ 50ml', 55, 5]], orders: [['DH000231', 'Gội đầu dưỡng sinh 10 buổi tặng 3 buổi', 20, 2500000, 1500000], ['DH000204', 'Kem chống nắng dịu nhẹ SPF50+ 50ml', 55, 390000, 390000], ['DH000198', 'Chăm sóc da cơ bản 5 buổi tặng 1 buổi', 62, 2500000, 2500000], ['DH000057', 'Triệt lông body bảo hành 2 năm', 380, 8400000, 8400000]] },
+      'Kiều Thanh Hằng': { birth: '09/08/1987', point: 36, interest: ['Trị nám Laser 10 buổi'], cards: [['Trị mụn chuyên sâu 6 buổi', 6, 6, NW, 210, 14]], orders: [['DH000122', 'Trị mụn chuyên sâu 6 buổi', 210, 3600000, 3600000]] },
+      'Phan Thị Yến': { birth: '21/11/1994', point: 25, cards: [['Chăm sóc da cơ bản 5 buổi tặng 1 buổi', 2, 6, NW, 34, 14], ['Giảm béo 30 ngày', 0, 1, 'Có bảo hành, chưa kích hoạt', 6, 7]], orders: [['DH000240', 'Giảm béo 30 ngày', 6, 5000000, 5000000], ['DH000219', 'Chăm sóc da cơ bản 5 buổi tặng 1 buổi', 34, 2500000, 2500000]] }
+    }).forEach(([n, o]) => Object.assign(custs.find(c => c.name === n).pf, o, { type: 'Khách cũ', cards: o.cards.map(([n, used, total, w, d, step]) => ({ n, used, total, w, d: ago(d), step })), low: (o.low || []).map(([n, d, e]) => ({ n, d: ago(d), end: BASE + e * DAY })), orders: o.orders.map(([id, x, d, total, paid]) => ({ id, x, d: ago(d), total, paid })) }));
 
     /* ---------- Hội thoại mẫu ---------- */
     const convs = [], m = (f, mins, x, o = {}) => ({ id: uid('m'), f, t: work(BASE - mins * MIN), x, ...o });
@@ -279,6 +287,10 @@
       if (stage && stage !== t.stage) moveStage(id, stage, who); return t;
     }
     function addNote(id, x, who = 'Administrator') { must(String(x || '').trim(), 'Nhập nội dung ghi chú.'); get.ticket(id).log.push({ t: now(), k: 'note', x: 'Ghi chú', note: x.trim(), who }); }
+    function addCusNote(cid, x, who = 'Administrator') { must(String(x || '').trim(), 'Nhập nội dung ghi chú.'); get.cust(cid).notes.push({ t: now(), x: x.trim(), who }); }
+    function addInterest(cid, x) { const L = get.cust(cid).pf.interest; must(SERVICES.includes(x), 'Chọn sản phẩm, dịch vụ.'); must(!L.includes(x), 'Sản phẩm này đã có trong danh sách.'); L.push(x); }
+    /* các buổi đã làm, suy ra từ số buổi đã dùng của từng thẻ, mới nhất lên trước */
+    const usesOf = c => c.pf.cards.flatMap(x => Array.from({ length: x.used }, (_, i) => ({ n: x.n, no: `${i + 1}/${x.total}`, d: x.d + (i + 1) * x.step * DAY, b: tickets.find(t => t.cust === c.id).b }))).sort((a, b) => b.d - a.d);
     function addTask(id, x, due) { must(String(x || '').trim(), 'Nhập nội dung việc cần làm.'); must(due, 'Chọn thời hạn.'); get.ticket(id).tasks.push({ id: uid('v'), x: x.trim(), due, done: false }); }
     function toggleTask(id, tid) { const x = get.ticket(id).tasks.find(v => v.id === tid); x.done = !x.done; return x; }
     function book(id, at, sv, who = 'Administrator') {
@@ -340,7 +352,7 @@
     function removeRule(id) { const i = S.rules.findIndex(x => x.id === id); return S.rules.splice(i, 1)[0]; }
     const blankRule = () => ({ id: uid('r'), n: 'Kịch bản mới', on: false, runs: 0, tr: { k: 'newmsg' }, ifs: [], acts: [{ k: 'msg', v: ACTS.msg.v }] });
 
-    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, setCare, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
+    return { S, now, get, stages, stageIx, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openTicket, convsOf, send, privateReply, savePhone, newTicket, moveStage, logCall, addNote, addTask, toggleTask, book, noShow, close, reopen, setOwner, editTicket, tagsOn, saveTags, addTag, toggleTag, setCare, addCusNote, addInterest, usesOf, missing, countIn, savePipe, deptOf, saveRule, toggleRule, removeRule, blankRule, fill, uid };
   }
 
   g.V4 = { createStore, V4Error, CHANNELS, PAGES, BRANCHES, SOURCES, STAFF, TAGS, SERVICES, CALLS, COLORS, REQS, QUICK, TRIGGERS, CONDS, HOURS, ACTS, CARE, DEPTS, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };

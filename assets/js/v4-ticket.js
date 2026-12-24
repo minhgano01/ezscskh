@@ -1,7 +1,7 @@
 /* V4 – Page/Telesales: danh sách ticket đang chăm sóc và màn chi tiết một ticket. */
 (function (V) {
   const { $, $$, esc, ic, mark, ava, chip, store, S, when, opts } = V.ui, ui = V.ui, { A, C, I, F } = V;
-  const st = { stage: '', src: '', owner: '', q: '', tab: 'call', me: 'Mai Anh', tag: '' }; /* me: bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay */
+  const st = { stage: '', src: '', owner: '', q: '', tab: 'call', part: 'care', last: '', me: 'Mai Anh', tag: '' }; /* me: bản mẫu chưa có đăng nhập nên chọn nhân viên bằng tay */
   const cus = t => store.get.cust(t.cust), srcMark = s => { const k = Object.keys(V.CHANNELS).find(x => V.CHANNELS[x].n === s); return k ? mark(k) : `<span class="zmk oth">${ic(s === 'Hotline' ? 'phone' : s === 'Giới thiệu' ? 'users' : 'store')}</span>`; };
   const pill = t => t.closed ? '<span class="zpill" style="--c:#8A8178">Đã đóng</span>' : `<span class="zpill" style="--c:${store.stageOf(t).color}">${esc(store.stageOf(t).n)}</span>`;
   const mine = () => S.tickets;
@@ -9,7 +9,7 @@
   const pass = t => hit(t) && (!st.owner || t.owner === st.owner) && (!st.tag || t.tags.includes(st.tag));
   const byDue = (a, b) => (store.nextTask(a)?.due ?? 9e15) - (store.nextTask(b)?.due ?? 9e15); /* việc gần hạn lên trước */
 
-  V.views.ticket = (el, arg) => { const t = arg && store.get.ticket(arg); if (t) detail(el, t); else { el.innerHTML = `<section class="zcard ztk"></section>`; listView(); } };
+  V.views.ticket = (el, arg) => { const t = arg && store.get.ticket(arg); if (st.last !== arg) { st.last = arg; st.part = 'care'; } if (t) detail(el, t); else { el.innerHTML = `<section class="zcard ztk"></section>`; listView(); } };
 
   /* ---------- Danh sách ---------- */
   function listView() {
@@ -56,16 +56,18 @@
   const LOG = { create: 'ticket', call: 'phone', note: 'note', stage: 'steps', book: 'cal', auto: 'bolt', close: 'x', own: 'user', care: 'bolt' };
   function detail(el, t) {
     const c = cus(t), L = store.stages(), at = store.stageIx(t), calls = t.log.filter(x => x.k === 'call').length, cv = store.convsOf(c.id), n = store.stuck(t), all = S.tickets.filter(x => x.cust === c.id && x.id !== t.id);
-    el.innerHTML = `
+    const top = `<header class="zcard zd-top"><div class="zhead"><button class="zsq bare" type="button" data-a="go" data-v="ticket" aria-label="Về danh sách ticket">${ic('left')}</button>${ava(c.name)}<div class="zd-who"><h1>${esc(c.name)}</h1><small>${V.phoneFmt(c.phone)}</small></div><button class="zsq bare" type="button" data-a="tedit" aria-label="Sửa thông tin" title="Sửa thông tin">${ic('edit')}</button><span class="zcode">${t.id}</span><span class="zmut">tạo ${when(t.created)}</span><span class="zgrow"></span>${t.closed ? `<button class="zbtn pri" type="button" data-a="treopen">${ic('undo')}<span>Mở lại ticket</span></button>` : `<button class="zbtn pri" type="button" data-a="tbook">${ic('cal')}<span>${t.booking && t.booking.st === 'cho' ? 'Đổi lịch hẹn' : 'Đặt lịch'}</span></button>`}</div>
+      <div class="zparts" role="group" aria-label="Phần thông tin">${[['care', 'Chăm sóc và phân loại', 'ticket'], ['cus', 'Thông tin khách hàng', 'user']].map(([k, n, i]) => `<button type="button" data-a="tpart" data-v="${k}" aria-pressed="${st.part === k}">${ic(i)}<span>${n}</span></button>`).join('')}</div></header>`;
+    if (st.part === 'cus') { el.innerHTML = top; return V.cusView(el, t); }
+    el.innerHTML = top + `
     <div class="zd-l">
-      <div class="zcard zcus"><div class="zcus-h">${ava(c.name, null, 'big')}<div><h3>${esc(c.name)}</h3><a href="tel:${c.phone}">${V.phoneFmt(c.phone)}</a></div><button class="zsq bare" type="button" data-a="tedit" aria-label="Sửa thông tin">${ic('edit')}</button></div><div class="ztags">${chip('#' + c.id, 'id')}${c.tags.map(x => chip(esc(x), 'tg')).join('')}</div></div>
+      <div class="zcard"><dl class="zkv pad"><div class="wide"><dt><label for="z-care">Trạng thái</label></dt><dd>${store.isActive(t) ? `<select id="z-care" class="zsel" data-c="tcaresel">${opts([['', 'Chưa chọn'], ...V.CARE.map(g => [g.id, g.n])], t.care || '')}</select>` : pill(t)}</dd></div><div><dt>Nguồn</dt><dd>${srcMark(t.src)}${esc(t.src)}</dd></div><div><dt>Nhu cầu</dt><dd>${esc(t.need) || '<span class="zmut">Chưa ghi</span>'}</dd></div><div><dt>Cơ sở</dt><dd>${V.BRANCHES[t.b]}</dd></div><div><dt>Nhãn chung</dt><dd class="ztags">${c.tags.map(x => chip(esc(x), 'tg')).join('') || '<span class="zmut">Chưa có</span>'}</dd></div><div><dt><label for="z-own">Phụ trách</label></dt><dd><select id="z-own" class="zsel" data-c="town">${opts([['', 'Chưa giao'], ...V.STAFF], t.owner)}</select></dd></div></dl></div>
       <div class="zcard zpad zmytag"></div>
-      <div class="zcard"><dl class="zkv pad"><div><dt>Nguồn</dt><dd>${srcMark(t.src)}${esc(t.src)}</dd></div><div><dt>Nhu cầu</dt><dd>${esc(t.need) || '<span class="zmut">Chưa ghi</span>'}</dd></div><div><dt>Cơ sở</dt><dd>${V.BRANCHES[t.b]}</dd></div><div><dt><label for="z-own">Phụ trách</label></dt><dd><select id="z-own" class="zsel" data-c="town">${opts([['', 'Chưa giao'], ...V.STAFF], t.owner)}</select></dd></div></dl></div>
       <div class="ztiles">${[['phone', 'Cuộc gọi', calls], ['chat', 'Hội thoại', cv.length], ['clock', 'Theo dõi', Math.max(1, Math.ceil((store.now() - t.created) / V.DAY)) + ' ngày'], ['steps', 'Ở bước này', dur(store.now() - t.stageAt)]].map(([i, a, b]) => `<div class="zcard"><span class="zib">${ic(i)}</span><span><small>${a}</small><b>${b}</b></span></div>`).join('')}</div>
       ${cv.length ? `<div class="zcard">${cv.map(x => `<button type="button" class="zitem" data-a="go" data-v="chat" data-x="${x.id}">${mark(V.PAGES[x.page].ch)}<span><b>${x.kind === 'cmt' ? 'Bình luận' : 'Tin nhắn'} ${V.CHANNELS[V.PAGES[x.page].ch].n}</b><small>${esc(store.lastMsg(x).x)}</small></span>${ic('right')}</button>`).join('')}</div>` : ''}
       ${all.length ? `<div class="zcard">${all.map(x => `<button type="button" class="zitem" data-a="go" data-v="ticket" data-x="${x.id}"><span class="zib">${ic('ticket')}</span><span><b>Ticket ${x.id}</b><small>${esc(x.closed ? 'Đã đóng' : store.stageOf(x).n)}</small></span>${ic('right')}</button>`).join('')}</div>` : ''}
     </div>
-    <section class="zcard zd-m"><header class="zhead"><button class="zsq bare" type="button" data-a="go" data-v="ticket" aria-label="Về danh sách ticket">${ic('left')}</button><h1>Ticket</h1><span class="zcode">${t.id}</span><span class="zmut">tạo ${when(t.created)}</span><span class="zgrow"></span>${t.closed ? `<button class="zbtn pri" type="button" data-a="treopen">${ic('undo')}<span>Mở lại ticket</span></button>` : `<button class="zbtn pri" type="button" data-a="tbook">${ic('cal')}<span>${t.booking && t.booking.st === 'cho' ? 'Đổi lịch hẹn' : 'Đặt lịch'}</span></button>`}</header>
+    <section class="zcard zd-m">
       ${t.closed ? `<div class="zwarn mg">${ic('info')}Ticket đã đóng. Lý do: ${esc(t.closed)}.</div>` : ''}
       <ol class="zsteps">${L.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'on' : ''}" style="--c:${s.color}"><button type="button" data-a="tmove" data-v="${s.id}"${t.closed ? ' disabled' : ''}${i === at ? ' aria-current="step"' : ''} title="${i === at ? 'Bước hiện tại' : 'Chuyển sang ' + esc(s.n)}"><i>${i < at ? ic('check') : i + 1}</i><span>${esc(s.n)}</span></button></li>`).join('')}</ol>
       ${n ? `<div class="zwarn mg">${ic('clock')}Ticket đã ở bước ${esc(store.stageOf(t).n)} ${dur(store.now() - t.stageAt)}, quá mức ${store.stageOf(t).limit} giờ trong Cài đặt tiến trình.</div>` : ''}
@@ -74,6 +76,8 @@
     <div class="zd-r"></div>`;
     act(t); log(t); right(t); myTags(t);
   }
+  A.tpart = el => { st.part = el.dataset.v; ui.render(); $(`[data-a=tpart][data-v=${st.part}]`).focus(); };
+  C.tcaresel = el => { store.setCare(T().id, el.value); again(); $('#z-care').focus(); };
   function myTags(t) {
     const L = S.tagSets[st.me];
     $('.zmytag').innerHTML = `<header><h4><label for="z-me">Tag của</label></h4><select id="z-me" class="zsel" data-c="tme">${opts(Object.keys(S.tagSets), st.me)}</select>${L.length ? `<button class="zsq bare" type="button" data-a="ttags" aria-label="Sửa bộ tag" title="Sửa bộ tag">${ic('edit')}</button>` : ''}</header>

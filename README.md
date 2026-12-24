@@ -30,6 +30,7 @@ Giao diện theo đúng phần mềm EZS (thẻ trắng, nền kem, cam là màu
 | `assets/js/v4-store.js` | Dữ liệu mẫu và luật nghiệp vụ, không đụng giao diện |
 | `assets/js/v4-app.js` | Khung trang, menu, ghi chú theo menu, điều hướng |
 | `assets/js/v4-chat.js`, `v4-ticket.js`, `v4-settings.js` | Từng màn hình |
+| `assets/js/v4-customer.js` | Phần Thông tin khách hàng trong chi tiết ticket |
 | `assets/css/v4.css` | Giao diện V4, mọi lớp nằm trong `.v4` |
 
 ## Bản V3: CRM 3 công đoạn
