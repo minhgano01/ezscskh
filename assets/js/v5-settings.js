@@ -6,7 +6,7 @@
 
   V.views['cai-dat'] = (el, arg) => {
     el.innerHTML = `<nav class="zcard zsub" aria-label="Cài đặt">${ui.SUB.map(([k, n, i]) => `<a class="zitem" href="#v5-cai-dat-${k}" data-a="go" data-v="cai-dat" data-x="${k}"${arg === k ? ' aria-current="page"' : ''}><span class="zib">${ic(i)}</span><b>${n}</b>${ic('right')}</a>`).join('')}</nav><div class="zset"></div>`;
-    if (arg === 'automation') auto(true); else if (arg === 'nhan') labels(true); else if (arg === 'phan-quyen') perm(true); else { loadPipe(st.pipe); pipe(); }
+    if (arg === 'automation') auto(true); else if (arg === 'nhan') labels(true); else if (arg === 'phong-kham') V.clinicView(true); else if (arg === 'phan-quyen') perm(true); else { loadPipe(st.pipe); pipe(); }
   };
   const guard = fn => ui.dirty ? ui.confirm('Bỏ thay đổi chưa lưu?', 'Các thay đổi trên màn hình này chưa được lưu.', 'Bỏ thay đổi', () => { ui.dirty = null; fn(); }) : fn();
   const saveBar = (dirty, a, b) => `<div class="zsave"${dirty ? '' : ' hidden'}><span>Có thay đổi chưa lưu</span><span class="zgrow"></span><button class="zbtn" type="button" data-a="${a}">Bỏ thay đổi</button><button class="zbtn pri" type="button" data-a="${b}">Lưu thay đổi</button></div>`;
@@ -130,7 +130,7 @@
   function perm(first) {
     if (first) { st.pm = { p: copy(S.perms), off: S.limits.off }; st.pmWas = JSON.stringify(st.pm); ui.dirty = null; }
     $('.zset').innerHTML = `<section class="zcard zperm"><header class="zhead"><h1>Phân quyền</h1><span class="zgrow"></span><label class="zoffl">Chuyên viên tự giảm giá tối đa <input class="zin num" type="number" min="0" max="100" value="${st.pm.off}" data-i="pmoff"> %</label></header>
-      <p class="zmut">Nhân viên chỉ thấy khách mình phụ trách và khách chưa giao của bộ phận mình. Chuyên viên tư vấn chỉ thấy khách ở cơ sở của mình. Đổi tài khoản ở góc phải menu để xem thử.</p>
+      <p class="zmut">Nhân viên chỉ thấy khách mình phụ trách và khách chưa giao của bộ phận mình. Chuyên viên tư vấn chỉ thấy khách ở cơ sở của mình. Bệnh án chỉ bác sĩ, điều dưỡng đúng cơ sở mở được, bảng này chỉ mở phần tóm tắt buổi laser. Đổi tài khoản ở góc phải menu để xem thử.</p>
       <div class="ztable"><table><thead><tr><th>Chức năng</th>${R3.map(r => `<th>${V.DEPTS[r]}</th>`).join('')}<th>Quản lý</th></tr></thead><tbody>${V.FNS.map(([k, n]) => `<tr><td><b>${n}</b></td>${R3.map(r => `<td data-l="${V.DEPTS[r]}"><select class="zsel lv${st.pm.p[r][k]}" data-c="pmset" data-v="${r}" data-x="${k}" aria-label="${n}, ${V.DEPTS[r]}">${opts(['1', 'x', 'd', 'q', 'c', '0'].map(v => [v, V.LEVELS[v]]), st.pm.p[r][k])}</select></td>`).join('')}<td data-l="Quản lý">Được làm</td></tr>`).join('')}</tbody></table></div>${saveBar(false, 'pmreset', 'pmsave')}</section>`; ptouch();
   }
   const ptouch = () => { const d = JSON.stringify(st.pm) !== st.pmWas; ui.dirty = d || null; $('.zperm .zsave').hidden = !d; };

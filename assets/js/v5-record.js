@@ -82,10 +82,14 @@
 
   /* ---------- Chi tiết ---------- */
   const LOG = { create: 'plus', call: 'phone', note: 'note', stage: 'steps', book: 'cal', auto: 'bolt', close: 'x', own: 'user', give: 'reply', talk: 'chat', msg: 'send', quote: 'wallet', order: 'bag', session: 'check', survey: 'star', issue: 'alert', task: 'check' };
+  /* Tóm tắt buổi laser từ bệnh án điện tử, chỉ hiện khi khách có bệnh án và tài khoản được xem */
+  const brief = c => store.lv('emr') !== '0' && ui.emr.basOf(c.id).length > 0;
   function detail(el, t) {
+    if (st.part === 'emr' && !brief(cus(t))) st.part = 'care';
     const c = cus(t), p = P(t.k), ed = store.canEdit(t), live = store.isActive(t), on = ed && live && t.got !== false, n = store.stuck(t), h = lastCare(t), g = lastNote(t), cv = store.convsOf(c.id), all = store.recsOf(c.id).filter(x => x.id !== t.id).reverse();
     const top = `<header class="zcard zd-top"><div class="zhead"><button class="zsq bare" type="button" data-a="go" data-v="${ui.VIEW[t.k]}" aria-label="Về danh sách">${ic('left')}</button>${ava(c.name)}<div class="zd-who"><h1>${esc(c.name)}</h1><small>${V.phoneFmt(c.phone)}</small></div>${ed ? `<button class="zsq bare" type="button" data-a="tedit" aria-label="Sửa thông tin" title="Sửa thông tin">${ic('edit')}</button>` : ''}<span class="zcode">${V.KIND[t.k]} ${t.id}</span><span class="zgrow"></span>${!ed ? '' : t.closed ? `<button class="zbtn pri" type="button" data-a="treopen">${ic('undo')}<span>Mở lại</span></button>` : p.cta(t)}</div>
-      <div class="zparts" role="group" aria-label="Phần thông tin">${[['care', p.part, ui.ICON[t.k]], ['cus', 'Thông tin khách hàng', 'user'], ...(store.lv('trip') === '0' ? [] : [['trip', 'Hành trình', 'steps']])].map(([k, x, i]) => `<button type="button" data-a="tpart" data-v="${k}" aria-pressed="${st.part === k}">${ic(i)}<span>${x}</span></button>`).join('')}</div></header>`;
+      <div class="zparts" role="group" aria-label="Phần thông tin">${[['care', p.part, ui.ICON[t.k]], ['cus', 'Thông tin khách hàng', 'user'], ...(store.lv('trip') === '0' ? [] : [['trip', 'Hành trình', 'steps']]), ...(brief(c) ? [['emr', 'Buổi laser', 'beam']] : [])].map(([k, x, i]) => `<button type="button" data-a="tpart" data-v="${k}" aria-pressed="${st.part === k}">${ic(i)}<span>${x}</span></button>`).join('')}</div></header>`;
+    if (st.part === 'emr') { el.innerHTML = top; return V.briefView(el, t); }
     if (st.part !== 'care') { el.innerHTML = top; return st.part === 'cus' ? V.cusView(el, t, on) : V.tripView(el, t); }
     const sec = (x, body) => `<section><h4>${x}</h4>${body}</section>`;
     /* cùng tên, cùng thứ tự với các cột ở danh sách */
@@ -168,7 +172,7 @@
   A.tcancel = () => ui.dialog('Khách hủy lịch hẹn', `<label class="zfl">Khách hủy vì sao<textarea class="zin" name="x" rows="2" placeholder="Không bắt buộc"></textarea></label>`, { ok: 'Ghi nhận hủy', form: 'tcancel', danger: true, cancel: 'Quay lại' });
   F.tcancel = f => { store.cancelBook(T().id, f.x.value); ui.close(); again(); ui.toast('Đã hủy lịch hẹn'); };
   A.tcame = () => {
-    const t = T(), g = lastNote(t); if (t.k !== 'page') { store.came(t.id); again(); return ui.toast(t.k === 'cskh' ? 'Đã ghi nhận một buổi sử dụng' : 'Khách đã quay lại tư vấn'); }
+    const t = T(), g = lastNote(t); if (t.k !== 'page') { store.came(t.id); again(); return ui.toast(t.k !== 'cskh' ? 'Khách đã quay lại tư vấn' : t.log.at(-1).k === 'book' ? t.log.at(-1).x : 'Đã ghi nhận một buổi sử dụng'); }
     ui.dialog('Bàn giao sang Tư vấn tại cơ sở', `<label class="zfl">Người tiếp nhận<select class="zsel" name="who">${people('spa', t.b)}</select></label><label class="zfl">Nội dung bàn giao<textarea class="zin" name="x" rows="4">${esc(`Nhu cầu: ${t.need || 'chưa ghi'}${g ? `. ${g.note}` : ''}`)}</textarea></label><p class="zmut">Ticket hoàn thành và chuyển vào mục Đã kết thúc. Lịch sử trao đổi đi kèm khách sang bộ phận tư vấn.</p>`, { ok: 'Khách đã đến, bàn giao', form: 'tcame' });
   };
   F.tcame = f => { const d = store.arrive(T().id, { owner: f.who.value, x: f.x.value }); ui.close(); again(); ui.counts(); ui.toast(`Đã bàn giao, mở Deal ${d.id}`); };

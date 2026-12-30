@@ -110,12 +110,16 @@
   const host = globalThis.claude?.use; let dl; if (host) globalThis.claude.use('downloads').then(x => { dl = x; }, () => { dl = null; });
   async function saveXls(title, head, rows) {
     if (!rows.length) return ui.toast('Danh sách đang trống, chưa có gì để xuất.', true);
-    const d = new Date(store.now()), name = `${title} ${String(d.getDate()).padStart(2, '0')}-${d.getMonth() + 1}-${d.getFullYear()}.xlsx`, blob = new Blob([V.xlsx(head, rows)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const d = new Date(store.now()), name = `${title} ${String(d.getDate()).padStart(2, '0')}-${d.getMonth() + 1}-${d.getFullYear()}.xlsx`;
+    return ui.saveFile(name, new Blob([V.xlsx(head, rows)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `Đã xuất ${rows.length} dòng`);
+  }
+  /* Lưu một tệp bất kỳ, dùng chung cho danh sách Excel và hồ sơ bệnh án */
+  ui.saveFile = async (name, blob, ok) => {
     if (host) {
       if (!dl) return ui.toast('Chỗ xem này chưa cho tải tệp. Bạn thử lại sau ít giây, hoặc mở trang bằng trình duyệt trên máy tính.', true);
-      try { await dl.save({ filename: name, data: blob }); ui.toast(`Đã xuất ${rows.length} dòng`); } catch (e) { ui.toast(e?.code === 'declined' ? 'Bạn chưa cho lưu tệp, danh sách chưa được xuất.' : 'Chưa lưu được tệp. Bạn thử lại hoặc mở trang bằng trình duyệt trên máy tính.', true); }
+      try { await dl.save({ filename: name, data: blob }); ui.toast(ok); } catch (e) { ui.toast(e?.code === 'declined' ? 'Bạn chưa cho lưu tệp nên chưa xuất được.' : 'Chưa lưu được tệp. Bạn thử lại hoặc mở trang bằng trình duyệt trên máy tính.', true); }
       return undefined;
     }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4e3); return ui.toast(`Đã xuất ${rows.length} dòng`);
-  }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4e3); return ui.toast(ok);
+  };
 })(globalThis.V5);

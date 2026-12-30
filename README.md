@@ -18,15 +18,16 @@ Giữ nguyên giao diện và phần Chat, Page/Telesales của V4, bổ sung ph
 | Page/Telesales | Như V4. Khách đến thì bấm "Đã đến", điền phiếu bàn giao, hệ thống mở Deal cho Tư vấn tại cơ sở. Thêm nút "Khách hủy" |
 | Tư vấn tại cơ sở | Tiếp nhận khách, nhu cầu thực tế, báo giá, ưu đãi (vượt mức thì chờ quản lý duyệt), Chốt Deal thành đơn hàng, Chưa chốt, Thất bại, khách đến trực tiếp |
 | CSKH | Tự nhận khách từ đơn hàng, theo dõi số buổi, đánh giá hài lòng, phản hồi, mua thêm, giới thiệu bạn, nhu cầu mới, đơn mua online |
+| Bệnh án | Bệnh án điện tử, Lịch laser, Phiếu laser, Liên thông. Chỉ bác sĩ, điều dưỡng đúng cơ sở ghi được, Quản lý chỉ xem |
 | Thống kê - Báo cáo | Tổng quan, 3 bộ phận, Nguồn khách, Phối hợp nhân viên, Automation. Nhân viên chỉ thấy "KPI của tôi" |
-| Cài đặt | Tiến trình của 3 bộ phận kèm mẫu tin, Automation kèm nhật ký chạy, Nhãn dùng chung theo nhóm, Phân quyền |
+| Cài đặt | Tiến trình của 3 bộ phận kèm mẫu tin, Automation kèm nhật ký chạy, Nhãn dùng chung theo nhóm, Phòng khám và liên thông, Phân quyền |
 
 - **Ba màn danh sách** (Page/Telesales, Tư vấn tại cơ sở, CSKH) đều có thêm: Bộ lọc nâng cao, Lịch nhắc chung, Lịch sử chăm sóc chung, và nút Công cụ (chuyển khách sang nhân viên khác, nhập danh sách số điện thoại, xuất Excel). Mặc định chỉ Quản lý thấy nút Công cụ, đổi được trong Phân quyền ở chức năng "Chuyển, nhập, xuất nhiều khách".
 - **Đặt lịch** chọn được cơ sở, nhân viên làm, giường, nhiều dịch vụ và khách đi cùng. Người hoặc giường đang bận thì không chọn được.
 - **Hành trình:** phần thứ ba trong chi tiết mỗi khách, ghép ticket, Deal, hồ sơ chăm sóc theo từng lượt. Mỗi đơn hàng chỉ tính doanh thu một lần.
 - **Đổi tài khoản** ở góc phải menu để xem thử từng vai trò. Đây là bản mẫu, chưa có đăng nhập thật.
 - **Automation** chỉ chạy cho đúng bộ phận đang phụ trách. Khi bàn giao, tin và việc đang chờ của bộ phận cũ tự dừng, xem ở Nhật ký chạy.
-- **Mở thẳng một màn:** `v5.html#v5-lich`, `#v5-chat`, `#v5-ticket`, `#v5-ticket-nhac`, `#v5-cskh-lich-su`, `#v5-tu-van`, `#v5-tu-van-TV00040`, `#v5-cskh`, `#v5-cskh-CS00042`, `#v5-bao-cao-nguon`, `#v5-cai-dat-nhan`, `#v5-cai-dat-phan-quyen`.
+- **Mở thẳng một màn:** `v5.html#v5-lich`, `#v5-chat`, `#v5-ticket`, `#v5-ticket-nhac`, `#v5-cskh-lich-su`, `#v5-tu-van`, `#v5-tu-van-TV00040`, `#v5-cskh`, `#v5-cskh-CS00042`, `#v5-bao-cao-nguon`, `#v5-cai-dat-nhan`, `#v5-cai-dat-phan-quyen`, `#v5-benh-an`, `#v5-benh-an-lich`, `#v5-benh-an-phieu`, `#v5-benh-an-lien-thong`, `#v5-benh-an-BA00002`, `#v5-cai-dat-phong-kham`.
 - **Chưa làm so với tài liệu:** phần AI (tự phân loại khách, tự viết nội dung, đề xuất ưu đãi), hiện dùng gợi ý và mẫu tin soạn sẵn. Bảng số liệu tháng trong báo cáo là số minh họa của tài liệu, cộng thêm thao tác trên trang.
 - **Cần nối khi triển khai:** API các kênh, tổng đài, bán hàng (POS), lịch, danh sách nhân viên làm dịch vụ và giường, đăng nhập và lưu trữ. Dữ liệu trên trang trở về ban đầu khi tải lại, trừ ô ghi chú.
 
@@ -39,8 +40,32 @@ Giữ nguyên giao diện và phần Chat, Page/Telesales của V4, bổ sung ph
 | `assets/js/v5-booking.js` | Đặt lịch hẹn, dùng chung cho 3 bộ phận |
 | `assets/js/v5-deal.js`, `v5-care.js`, `v5-trip.js` | Tư vấn tại cơ sở, CSKH, Hành trình |
 | `assets/js/v5-chat.js`, `v5-customer.js`, `v5-calendar.js`, `v5-report.js`, `v5-settings.js` | Các màn còn lại |
+| `assets/js/v5-emr-store.js` | Dữ liệu mẫu và luật của bệnh án, phiếu laser, đơn thuốc, giấy phép |
+| `assets/js/v5-emr-export.js` | Dựng gói đơn thuốc, xuất XML/JSON, cổng gửi thử `V.gateway` |
+| `assets/js/v5-emr.js`, `v5-clinic.js` | Menu Bệnh án, trang Cài đặt Phòng khám và liên thông |
 | `assets/css/v5.css` | Giao diện V5, mọi lớp nằm trong `.v5` |
-| `tests/v5-store.test.js` | Kiểm tra luật nghiệp vụ, chạy `node --test tests/*.test.js` |
+| `tests/v5-store.test.js`, `v5-emr.test.js` | Kiểm tra luật nghiệp vụ, chạy `node --test tests/*.test.js` |
+
+### Bệnh án, phiếu laser và liên thông Bộ Y tế
+
+Thử nhanh: mở `v5.html#v5-benh-an-lich`, đổi tài khoản ở góc phải sang **Bích Liên** (điều dưỡng) hoặc **BS. Quốc Huy** (bác sĩ).
+
+1. **Lập bệnh án:** hành chính, tiền sử, dị ứng, khám, loại da. Khách ký phiếu đồng ý ngay trên màn hình. Chỉ bác sĩ ghi được chẩn đoán ICD-10 và chỉ định laser.
+2. **Bác sĩ ký:** đủ mục mới ký được. Ký xong bệnh án khóa, chỉ thêm được mục bổ sung, đính chính kèm lý do, nội dung đã ký giữ nguyên. Mọi lần mở, sửa, ký đều vào Nhật ký.
+3. **Ghi buổi laser:** hỏi chống chỉ định, bắn thử, máy và thông số, phản ứng, ảnh trước và sau. Có mục cần cân nhắc thì điều dưỡng gửi bác sĩ, bác sĩ cho phép mới lưu được. Thông số vượt giới hạn của máy hoặc máy quá hạn bảo dưỡng thì không lưu được.
+4. **Lưu phiếu:** trừ một buổi trong gói ở CSKH và nhắc CSKH gọi khách. CSKH chỉ thấy tóm tắt ở thẻ "Buổi laser", không thấy chẩn đoán, tiền sử, ảnh.
+5. **Đơn thuốc và Liên thông:** bác sĩ kê đơn, hệ thống gửi (thử), đơn lỗi nằm trong hàng đợi để gửi lại. Bệnh án đã ký xuất được XML hoặc JSON, bệnh án thiếu mục thì báo rõ thiếu gì.
+
+Cơ sở chưa khai đủ giấy phép hoạt động, mã cơ sở khám chữa bệnh và người chịu trách nhiệm chuyên môn thì không bật được bệnh án. Gói laser ở đó vẫn trừ buổi theo cách cũ trong CSKH.
+
+**Đang giả lập, chưa dùng cho khách thật:**
+
+- Gửi đơn thuốc chỉ chạy trong trình duyệt, không gọi ra ngoài. Chữ ký của bác sĩ và khách không có giá trị pháp lý.
+- Dữ liệu, ảnh và nhật ký mất khi tải lại trang. Phân quyền chạy ở trình duyệt nên chỉ để minh họa.
+- Mã ICD-10, danh mục thuốc, giới hạn máy, danh sách chống chỉ định, lời dặn và nội dung phiếu đồng ý đều là mẫu. Cần bác sĩ và người phụ trách pháp lý duyệt.
+- Tệp XML đặt tên trường theo bảng 1, 2, 3 của QĐ 3176/QĐ-BYT, phiếu laser là phần thêm riêng. Tệp chưa đủ trường và chưa qua bộ kiểm tra của Bộ Y tế, các trường còn thiếu được liệt kê ở màn Liên thông.
+
+**Cần nối khi triển khai:** máy chủ lưu bệnh án có mã hóa, sao lưu, nhật ký không sửa được và phân quyền ở máy chủ; chữ ký số; mã liên thông của cơ sở và bác sĩ do Hệ thống đơn thuốc quốc gia cấp (giữ ở máy chủ, không để trong trình duyệt); danh mục dùng chung của Bộ Y tế. Phần cần thay nằm ở `V.gateway` và các hàm trong `v5-emr-store.js`. Kho mã này đang công khai nên không đưa dữ liệu khách thật hay mật khẩu vào.
 
 ## Bản V4: trang quản trị dạng web (mặc định khi mở trang)
 

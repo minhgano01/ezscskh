@@ -23,10 +23,11 @@
     sp1: { ch: 'shopee', n: 'Spa Demo Official', b: 'sg' }
   };
   const SOURCES = ['Facebook', 'TikTok', 'Zalo', 'Shopee', 'Website', 'Hotline', 'Giới thiệu', 'Trực tiếp'];
-  /* r: nhóm nhân sự (ql là quản lý), b: chỉ làm ở một cơ sở */
+  /* r: nhóm nhân sự (ql là quản lý, yk là người hành nghề của phòng khám, chỉ dùng menu Bệnh án), b: chỉ làm ở một cơ sở, job: chức danh y khoa */
   const USERS = {
     Administrator: { r: 'ql' }, 'Mai Anh': { r: 'page' }, 'Ngọc Lan': { r: 'page' }, 'Hải Yến': { r: 'page' },
-    'Thu Trang': { r: 'spa', b: 'hn' }, 'Minh Hà': { r: 'spa', b: 'sg' }, 'Ngọc Anh': { r: 'cskh' }, 'Thanh Vy': { r: 'cskh' }
+    'Thu Trang': { r: 'spa', b: 'hn' }, 'Minh Hà': { r: 'spa', b: 'sg' }, 'Ngọc Anh': { r: 'cskh' }, 'Thanh Vy': { r: 'cskh' },
+    'BS. Quốc Huy': { r: 'yk', b: 'hn', job: 'bs' }, 'Bích Liên': { r: 'yk', b: 'hn', job: 'dd' }, 'BS. Lan Chi': { r: 'yk', b: 'sg', job: 'bs' }
   };
   const team = r => Object.keys(USERS).filter(n => USERS[n].r === r), TEAM = { page: team('page'), spa: team('spa'), cskh: team('cskh') }, STAFF = [...TEAM.page, ...TEAM.spa, ...TEAM.cskh];
   /* Nhãn dùng chung lúc đầu: nhóm, rồi [tên, màu, hệ thống tự gắn khi nào]. Quản lý sửa ở Cài đặt */
@@ -38,10 +39,10 @@
   /* Kỹ thuật viên trực tiếp làm dịch vụ, giường và phòng của từng cơ sở */
   const TECHS = { hn: ['Bích Liên', 'Thanh Mai', 'Kim Chi', 'Thúy Vy'], sg: ['Hồng Đào', 'Mỹ Hạnh', 'Tuyết Nhi'] };
   const BEDS = { hn: ['Phòng soi da', 'Giường 1', 'Giường 2', 'Giường 3', 'Giường 4'], sg: ['Phòng soi da', 'Giường 1', 'Giường 2', 'Giường 3'] };
-  /* p: giá, n: số buổi, step: số ngày giữa hai buổi, days: sản phẩm dùng trong bao nhiêu ngày, m: số phút một lần làm */
+  /* p: giá, n: số buổi, step: số ngày giữa hai buổi, days: sản phẩm dùng trong bao nhiêu ngày, m: số phút một lần làm, laser: gói làm bằng máy laser, trừ buổi qua phiếu laser */
   const CATALOG = {
-    'Trị nám Laser 10 buổi': { m: 60, p: 15000000, n: 10, step: 14 }, 'Trị mụn chuyên sâu 6 buổi': { m: 75, p: 3600000, n: 6, step: 14 },
-    'Triệt lông body bảo hành 2 năm': { m: 90, p: 8400000, n: 8, step: 40, w: 'Có bảo hành 2 năm' }, 'Giảm béo 30 ngày': { m: 60, p: 5000000, n: 8, step: 4, w: 'Có bảo hành, chưa kích hoạt' },
+    'Trị nám Laser 10 buổi': { m: 60, p: 15000000, n: 10, step: 14, laser: 'nam' }, 'Trị mụn chuyên sâu 6 buổi': { m: 75, p: 3600000, n: 6, step: 14 },
+    'Triệt lông body bảo hành 2 năm': { m: 90, p: 8400000, n: 8, step: 40, w: 'Có bảo hành 2 năm', laser: 'long' }, 'Giảm béo 30 ngày': { m: 60, p: 5000000, n: 8, step: 4, w: 'Có bảo hành, chưa kích hoạt' },
     'Chăm sóc da cơ bản 5 buổi': { m: 60, p: 2500000, n: 5, step: 14 }, 'Gội đầu dưỡng sinh 20 buổi': { m: 60, p: 4000000, n: 20, step: 7 }, 'Tư vấn và soi da': { m: 30, p: 0, n: 0 },
     'Chăm sóc da chuyên sâu 10 buổi': { m: 90, p: 12000000, n: 10, step: 7 }, 'Kem chống nắng dịu nhẹ SPF50+ 50ml': { p: 390000, days: 60 }, 'Serum phục hồi da 30ml': { p: 650000, days: 60 }
   };
@@ -66,14 +67,14 @@
     { d: '', n: 'Cảm ơn', x: 'Dạ em cảm ơn chị. Cần hỗ trợ thêm chị cứ nhắn em nhé ạ.' }
   ];
 
-  /* ---------- Phân quyền: 17 chức năng, 3 nhóm nhân sự. Quản lý được làm mọi việc ---------- */
+  /* ---------- Phân quyền: 18 chức năng, 3 nhóm nhân sự. Quản lý được làm mọi việc ---------- */
   const LEVELS = { 1: 'Được làm', x: 'Chỉ xem', d: 'Đề xuất', q: 'Theo quyền', c: 'Theo công đoạn', 0: 'Không' };
   const FNS = [
     ['chat', 'Tiếp nhận hội thoại mới', '1', '0', '0'], ['ticket', 'Tạo ticket mới', '1', '1', '1'], ['src', 'Quản lý nguồn khách', 'x', 'x', 'x'], ['online', 'Tư vấn online trước bán', '1', '0', '0'],
     ['book', 'Đặt lịch khách đến', '1', '1', '1'], ['noshow', 'Theo dõi khách không đến', '1', 'x', '0'], ['receive', 'Tiếp nhận khách đã đến', 'x', '1', '0'], ['deal', 'Tạo Deal', '0', '1', 'd'],
     ['quote', 'Báo giá và chốt gói', '0', '1', '0'], ['order', 'Tạo đơn hàng', '0', '1', 'q'], ['unsold', 'Chăm sóc khách chưa mua', 'c', '1', '0'], ['after', 'Chăm sóc sau bán', 'x', 'x', '1'],
     ['plan', 'Theo dõi liệu trình', '0', 'x', '1'], ['rebuy', 'Tạo cơ hội tái mua', '1', '1', '1'], ['trip', 'Xem lịch sử hành trình', '1', '1', '1'], ['kpi', 'Xem KPI cá nhân', '1', '1', '1'],
-    ['bulk', 'Chuyển, nhập, xuất nhiều khách', '0', '0', '0']
+    ['emr', 'Xem tóm tắt buổi laser', '0', 'x', 'x'], ['bulk', 'Chuyển, nhập, xuất nhiều khách', '0', '0', '0']
   ];
 
   /* p: loại ô nhập đi kèm, u: đơn vị, d: bộ phận dùng kịch bản (all là dùng chung) */
@@ -342,7 +343,7 @@
 
     /* ---------- Người dùng và quyền ---------- */
     let me = 'Administrator'; const setMe = n => { must(USERS[n], 'Không tìm thấy nhân viên này.'); me = n; };
-    const role = (w = me) => USERS[w]?.r || 'ql', lv = (fn, w = me) => role(w) === 'ql' ? '1' : S.perms[role(w)][fn], can = (fn, w = me) => !['0', 'x'].includes(lv(fn, w));
+    const role = (w = me) => USERS[w]?.r || 'ql', lv = (fn, w = me) => role(w) === 'ql' ? '1' : S.perms[role(w)]?.[fn] || '0', can = (fn, w = me) => !['0', 'x'].includes(lv(fn, w));
     const near = (cust, w = me) => recs().some(t => t.cust === cust && t.owner === w);
     /* phạm vi dữ liệu: khách mình phụ trách, và khách chưa giao thuộc bộ phận, cơ sở của mình */
     const inScope = (t, w = me) => role(w) === 'ql' || t.owner === w || (role(w) === t.k && !t.owner && (!USERS[w].b || USERS[w].b === t.b)) || near(t.cust, w);
@@ -556,17 +557,25 @@
       if (act.some(x => age(lastUse(x)) > 2.5 * x.step)) return 'lau'; if (act.some(x => x.total - x.used <= 2)) return 'saphet'; if (idle.length) return 'chua'; if (act.length) return 'dang';
       if (p.low.some(x => (x.end - now()) / DAY < 10)) return 'chuky'; if (p.orders.reduce((s, x) => s + x.paid, 0) >= 30e6) return 'vip'; return age(last) > 60 ? 'vang' : 'vmsp';
     }
-    function session(id, i = 0) {
-      need('plan'); const t = W(id), x = get.cust(t.cust).pf.cards[i]; must(x && x.used < x.total, 'Gói này đã dùng hết số buổi.'); x.uses.push(now()); x.used++; t.need = x.n;
-      t.log.push({ t: now(), k: 'session', x: `Làm buổi ${x.used}/${x.total}`, note: x.n, who: me }); if (t.booking?.st === 'cho' && day0(t.booking.at) <= day0(now())) t.booking.st = 'den';
+    /* Bệnh án điện tử đặt luật này: gói laser ở phòng khám đủ điều kiện chỉ trừ buổi qua phiếu laser */
+    let sheetOnly = () => false; const setSheetRule = f => { sheetOnly = f; }, bySheet = (t, x) => sheetOnly(t, x);
+    function session(id, i = 0, sheet = '') {
+      need('plan'); const t = W(id), x = get.cust(t.cust).pf.cards[i]; must(x && x.used < x.total, 'Gói này đã dùng hết số buổi.'); must(sheet || !sheetOnly(t, x), 'Gói laser chỉ trừ buổi khi kỹ thuật viên lưu phiếu laser ở menu Bệnh án.'); x.uses.push(now()); x.used++; t.need = x.n;
+      t.log.push({ t: now(), k: 'session', x: `Làm buổi ${x.used}/${x.total}`, note: sheet ? `${x.n}, phiếu laser ${sheet}` : x.n, who: me }); if (t.booking?.st === 'cho' && day0(t.booking.at) <= day0(now())) t.booking.st = 'den';
       quiet(() => autoStage(t, groupOf(t))); fire('session', { ticket: t, cust: get.cust(t.cust) }); return x;
     }
     /* Khách đến theo lịch ở công đoạn 02 và 03 */
     function came(id) {
       const t = held(id); t.booking.st = 'den'; t.sched = t.sched.filter(q => q.k !== 'before'); if (t.k === 'spa') { t.log.push({ t: now(), k: 'book', x: 'Khách quay lại tư vấn', who: me }); autoStage(t, 'dtv'); return t; }
       /* mỗi dịch vụ khách đặt mà có thẻ thì trừ một buổi */
-      const L = get.cust(t.cust).pf.cards; let n = 0; guestsOf(t.booking)[0].items.forEach(({ sv }) => { const i = Math.max(L.findIndex(x => x.n.startsWith(sv) && x.used < x.total), L.findIndex(x => x.n === sv && x.used < x.total)); if (i >= 0) { session(id, i); n++; } });
-      if (!n) t.log.push({ t: now(), k: 'book', x: 'Khách đã đến', note: t.booking.sv, who: me }); return t;
+      const L = get.cust(t.cust).pf.cards; let n = 0, wait = 0; guestsOf(t.booking)[0].items.forEach(({ sv }) => { const i = Math.max(L.findIndex(x => x.n.startsWith(sv) && x.used < x.total), L.findIndex(x => x.n === sv && x.used < x.total)); if (i >= 0 && sheetOnly(t, L[i])) wait++; else if (i >= 0) { session(id, i); n++; } });
+      if (!n || wait) t.log.push({ t: now(), k: 'book', x: wait ? 'Khách đã đến, chờ kỹ thuật viên lưu phiếu laser' : 'Khách đã đến', note: t.booking.sv, who: me }); return t;
+    }
+    /* Phiếu laser vừa lưu: trừ một buổi (i là vị trí thẻ, null là buổi lẻ) và nhắc CSKH gọi nếu da phản ứng */
+    const caseOf = (cust, b) => cases.find(t => t.cust === cust && !t.closed && t.b === b) || cases.find(t => t.cust === cust && !t.closed);
+    function laserCall(cust, b, [hrs, x]) { const t = caseOf(cust, b) || openRecs(cust).at(-1); if (t) t.tasks.push({ id: uid('v'), x, due: now() + hrs * HOUR, done: false }); return t; }
+    function laserDone(cust, b, i, { sheet, late }) {
+      quiet(() => { const t = caseOf(cust, b), x = i === null ? null : get.cust(cust).pf.cards[i]; if (t && x) session(t.id, i, sheet); else if (x) { x.uses.push(now()); x.used++; } if (t && !x) t.log.push({ t: now(), k: 'session', x: 'Làm một buổi laser lẻ', note: `Phiếu laser ${sheet}`, who: me }); }); if (late) laserCall(cust, b, late);
     }
     function survey(id, { score, note: x }) { need('after'); const t = W(id); must(score >= 1 && score <= 5, 'Chọn số điểm khách chấm.'); t.survey = { score, note: String(x || '').trim(), at: now() }; t.log.push({ t: now(), k: 'survey', x: `Khách chấm ${score}/5 điểm`, note: t.survey.note, who: me }); if (score <= 3) fire('low', { ticket: t, cust: get.cust(t.cust) }); return t; }
     function issue(id, { kind, x, to }) { need('after'); const t = W(id); must(ISSUES.includes(kind), 'Chọn loại phản hồi.'); must(String(x || '').trim(), 'Nhập nội dung khách phản hồi.'); const p = { id: uid('ph'), kind, x: x.trim(), to: to || '', st: 'mo', res: '', at: now(), by: me }; t.issues.push(p); t.log.push({ t: now(), k: 'issue', x: to ? `Chuyển ${to} hỗ trợ: ${kind}` : `Ghi nhận phản hồi: ${kind}`, note: p.x, who: me }); return p; }
@@ -722,7 +731,7 @@
     function savePerms(p, off) { must(role() === 'ql', 'Chỉ quản lý sửa được phân quyền.'); must(off >= 0 && off <= 100, 'Mức ưu đãi từ 0 đến 100%.'); S.perms = p; S.limits.off = off; }
 
     return { S, now, get, recs, recsOf, stages, stageOf, isActive, nextTask, stuck, lastMsg, waiting, openOf, openTicket, openRecs, convsOf, giveTo, orderOf, who: () => me, setMe, role, lv, can, inScope, canEdit, seeConv, send, sendTip, privateReply, savePhone, newTicket, moveStage, arrive, receive, logCall, addNote, addTask, toggleTask, book, noShow, missed, cancelBook, came, close, reopen, setOwner, editTicket, walkIn, talk, quote, sumOf, approve, win, hold, groupOf, session, survey, issue, solve, wants, refer, resell, online, trip, cardOf, itemOf, tagsOn, saveTags, addTag, toggleTag, setOf, addCusNote, addInterest, usesOf, countIn, savePipe, deptOf, pipeOf, saveRule, toggleRule, removeRule, blankRule, savePerms, fill, uid,
-      minsOf, guestsOf, slotsOf, taken, clash, away, lastCome, checkFilter, fits, reminders, careLog, doTask, heldBy, moveAll, importPlan, importRun, labelAll, labelOf, usedBy, saveLabels };
+      minsOf, guestsOf, slotsOf, taken, clash, away, lastCome, checkFilter, fits, reminders, careLog, setSheetRule, bySheet, laserDone, laserCall, doTask, heldBy, moveAll, importPlan, importRun, labelAll, labelOf, usedBy, saveLabels };
   }
 
   g.V5 = { createStore, V5Error, CHANNELS, PAGES, BRANCHES, SOURCES, USERS, TEAM, STAFF, TECHS, BEDS, CATALOG, SERVICES, GOODS, SOI, CALLS, RESULTS, CARES, TALKS, ISSUES, EXPERTS, COLORS, QUICK, LEVELS, FNS, TRIGGERS, CONDS, HOURS, ACTS, DEPTS, KIND, MIN, HOUR, DAY, money, hm, dm, day0, digits, phoneOk, phoneFmt, findPhone, plain, views: {}, A: {}, C: {}, I: {}, F: {} };
